@@ -1,8 +1,8 @@
 // /js/pages/gallery.ts
 //
-// 全宽瀑布流图库的独立入口。刻意**不 import 任何站点模块**：
-// 这个页面不加载 main.js，因此没有导航栏、页脚、侧边栏、播放器与加载遮罩，
-// 也不会被 SPA 路由接管；它只需要 core.css 提供的设计变量。
+// 全宽瀑布流图库的独立入口。页面刻意不加载 main.js，因此没有导航栏、页脚、
+// 侧边栏、播放器与加载遮罩，也不会被 SPA 路由接管；只复用主站的设计变量、
+// 全站 Tooltip，以及「点击时才懒加载」的主站图片查看器模块。
 //
 // 布局分三步，目标是「自适应铺满、底部不留大空洞」：
 //   1. 算出每张图的宽高比（JSON 给 width/height 最省事，缺失才发一次图片探测）；
@@ -13,7 +13,13 @@
 // 列数随容器宽度分档，且不超过 ceil(图片数 / 2)，保证每列至少约 2 张。
 // 列数不变时只更新高度、不重排 DOM，图片节点全程复用、不重复请求。
 
-/** 与主站 CONFIG.STORAGE_KEYS.THEME_MODE 保持一致（此处不引 core.ts，避免拖入主包） */
+import type { ImageItem } from '/js/ui/image-viewer.js';
+import { initTooltips, hideTooltips } from '/js/ui/tooltip.js';
+
+type ImageViewerModule = typeof import('/js/ui/image-viewer.js');
+type ImageViewerClass = ImageViewerModule['ImageViewer'];
+
+/** 主题读取不引 core.ts，避免首屏拖入主包（与主站 CONFIG.STORAGE_KEYS.THEME_MODE 一致） */
 const THEME_MODE_KEY = 'settings_theme_mode';
 const DATA_URL = '/json/gallery.json';
 /** 图片尺寸探测失败时的兜底比例（正方形），保证布局不塌 */
@@ -53,6 +59,10 @@ let buckets: number[][] = [];
 let columnCount = -1;
 let lastWidth = -1;
 
+/** 传给主站图片查看器的数据，顺序与 JSON / 卡片下标严格一致 */
+let viewerItems: ImageItem[] = [];
+let viewerClassPromise: Promise<ImageViewerClass> | null = null;
+
 function setStatus(title: string, detail: string): void {
   if (!statusEl) return;
   statusEl.replaceChildren();
@@ -72,6 +82,19 @@ function clearStatus(): void {
 function formatDate(raw: string): string {
   // 2026-11-08 -> 2026.11.08；其它写法原样展示（target 是 ES2020，不用 replaceAll）
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw.replace(/-/g, '.') : raw;
+}
+
+/** 按需加载主站的图片查看器模块；首次点击后才发请求，之后复用缓存 */
+function loadViewerClass(): Promise<ImageViewerClass> {
+  if (!viewerClassPromise) {
+    viewerClassPromise = import('/js/ui/image-viewer.js')
+      .then((mod) => mod.ImageViewer)
+      .catch((err) => {
+        viewerClassPromise = null;
+        throw err;
+      });
+  }
+  return viewerClassPromise;
 }
 
 /** JSON 没给宽高时，用一次带超时的图片探测拿到真实比例 */
@@ -105,10 +128,17 @@ async function resolveRatios(items: GalleryItem[]): Promise<number[]> {
   );
 }
 
-function makeCard(item: GalleryItem, ratio: number): { card: HTMLElement; media: HTMLElement } {
+function makeCard(
+  item: GalleryItem,
+  ratio: number,
+  index: number,
+): { card: HTMLElement; media: HTMLElement } {
   const card = document.createElement('article');
   card.className = 'gallery-card';
   card.tabIndex = 0;
+  card.dataset.index = String(index);
+  card.setAttribute('role', 'button');
+  card.setAttribute('data-tooltip', '点击查看大图');
   if (item.id) card.dataset.id = item.id;
 
   const media = document.createElement('div');
@@ -162,12 +192,18 @@ function makeCard(item: GalleryItem, ratio: number): { card: HTMLElement; media:
   }
   if (meta.childElementCount > 0) overlay.appendChild(meta);
 
-  // 无障碍：让读屏软件把整张卡片当作一个可聚焦的图文单元
+  const view = document.createElement('span');
+  view.className = 'gallery-card__view';
+  view.setAttribute('aria-hidden', 'true');
+  view.innerHTML =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+
+  // 无障碍：让读屏软件把整张卡片当作一个可聚焦、可激活的图文单元
   card.setAttribute(
     'aria-label',
-    [item.title, item.description, item.date].filter(Boolean).join('，'),
+    [item.title, item.description, item.date, '点击放大查看'].filter(Boolean).join('，'),
   );
-  card.append(media, overlay);
+  card.append(media, overlay, view);
   return { card, media };
 }
 
@@ -287,8 +323,52 @@ function watchResize(): void {
   }
 }
 
+/** 卡片点击 / 回车 / 空格统一走主站图片查看器 */
+function bindViewerEvents(): void {
+  if (!grid) return;
+
+  const cardFromEvent = (e: Event): HTMLElement | null => {
+    const target = e.target instanceof Element ? e.target : null;
+    const card = target?.closest<HTMLElement>('.gallery-card');
+    return card && grid.contains(card) ? card : null;
+  };
+
+  const openFromCard = (card: HTMLElement): void => {
+    const index = Number(card.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= viewerItems.length) return;
+    void openViewer(index, card);
+  };
+
+  grid.addEventListener('click', (e) => {
+    const card = cardFromEvent(e);
+    if (card) openFromCard(card);
+  });
+
+  grid.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = cardFromEvent(e);
+    if (!card) return;
+    e.preventDefault();
+    openFromCard(card);
+  });
+}
+
+async function openViewer(index: number, card: HTMLElement): Promise<void> {
+  hideTooltips();
+  try {
+    const ViewerClass = await loadViewerClass();
+    const img = card.querySelector('img');
+    const originRect = img?.getBoundingClientRect() ?? card.getBoundingClientRect();
+    new ViewerClass(viewerItems, index, { originRect, loop: true });
+  } catch (err) {
+    console.warn('[Gallery] 图片查看器加载失败:', err);
+  }
+}
+
 async function init(): Promise<void> {
   syncTheme();
+  initTooltips();
+  bindViewerEvents();
   if (!grid) return;
   setStatus('正在整理图片…', '正在读取 /json/gallery.json');
 
@@ -311,9 +391,18 @@ async function init(): Promise<void> {
   }
 
   const resolved = await resolveRatios(items);
+  viewerItems = items.map((item) => {
+    const caption = [item.title, item.description].filter(Boolean).join(' · ');
+    return {
+      src: item.url,
+      alt: caption || '图库图片',
+      title: caption,
+      thumb: item.url,
+    };
+  });
   items.forEach((item, index) => {
     ratios.push(resolved[index]);
-    const { card, media } = makeCard(item, resolved[index]);
+    const { card, media } = makeCard(item, resolved[index], index);
     cards.push(card);
     medias.push(media);
   });

@@ -102,6 +102,7 @@ body.gallery-page {
   background-color: var(--surface-color-secondary);
   box-shadow: var(--shadow-sm);
   outline: none;
+  cursor: zoom-in;
   /* 让 hover 时轻微抬升，但不改变盒高，避免瀑布流错位 */
   transition: box-shadow 0.35s ease, filter 0.35s ease;
 }
@@ -115,6 +116,40 @@ body.gallery-page {
 .gallery-card:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: -2px;
+}
+
+/* 右上角轻量提示：与全站 Tooltip 一起说明「可点开」 */
+.gallery-card__view {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-full);
+  background: rgba(16, 16, 20, 0.46);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.9);
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.gallery-card__view svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.gallery-card:hover .gallery-card__view,
+.gallery-card:focus-visible .gallery-card__view {
+  opacity: 1;
+  transform: none;
 }
 
 /* 图片容器用 aspect-ratio 提前占好高度：
@@ -255,6 +290,11 @@ body.gallery-page {
     gap: 4px 8px;
     font-size: 0.68rem;
   }
+
+  .gallery-card__view {
+    opacity: 0.9;
+    transform: none;
+  }
 }
 
 /* 高度 < 170px 的卡片由 JS 标上 .is-short：收掉两行简介，避免浮层盖满整张图 */
@@ -295,7 +335,8 @@ body.gallery-page {
 @media (prefers-reduced-motion: reduce) {
   .gallery-card,
   .gallery-card__media img,
-  .gallery-card__overlay {
+  .gallery-card__overlay,
+  .gallery-card__view {
     transition: none;
   }
 }
