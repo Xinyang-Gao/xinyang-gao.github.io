@@ -852,19 +852,19 @@ class AggregatedGenerator(OutputGenerator):
                                     <div class="requirements-grid">
                                         <div class="requirement-item">
                                             <div class="requirement-title">双向奔赴</div>
-                                            <p class="requirement-desc">先加上我的链接，再告诉我你的，这样我们就是朋友啦！</p>
+                                            <p class="requirement-desc">互相添加链接~</p>
                                         </div>
                                         <div class="requirement-item">
                                             <div class="requirement-title">让我认识你</div>
-                                            <p class="requirement-desc">名字、简介、头像，缺一不可哦，不然我怎么记住你呢？</p>
+                                            <p class="requirement-desc">记得写上网站的名字、简介、头像等……</p>
                                         </div>
                                         <div class="requirement-item">
                                             <div class="requirement-title">做个好邻居</div>
-                                            <p class="requirement-desc">原创为主，不搞违规，和谐相处，友谊长存。</p>
+                                            <p class="requirement-desc">既然我们要做朋友，那就不能搞违规、不能色色……！和谐相处，方能友谊长存</p>
                                         </div>
                                         <div class="requirement-item">
                                             <div class="requirement-title">常来常往</div>
-                                            <p class="requirement-desc">偶尔更新一下，让我们知道你还在，内容不限，期待你的独特分享！</p>
+                                            <p class="requirement-desc">记得偶尔更新一下呦~</p>
                                         </div>
                                     </div>
                                 </div>
