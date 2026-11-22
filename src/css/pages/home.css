@@ -13,6 +13,9 @@
   position: relative;
   /* 天空是 fixed 背景，这里不能给底色，否则会糊住云朵 */
   background: transparent;
+  /* 抬头文字光晕的默认值；下方按天色 / 主题覆写 */
+  --headline-glow: 0 0 26px rgba(255, 255, 255, 0.2);
+  --headline-shadow: var(--sky-text-shadow);
 }
 
 /* 统一的三段高度：优先 svh（移动端地址栏收起时不跳） */
@@ -35,70 +38,152 @@
 }
 
 /* ============================================
-   第一屏：天空 —— 左上角 时间（主）→ 站名 → 欢迎语
+   第一屏：天空 —— 四层景深，与渐变天空联动
+   眉标(最弱) → 站名(主角) → 一句简介 → 时间刻度
+   各层 data-depth 由 home-manager 驱动差速视差，
+   --stage-progress 让文字随滚动从天色里浮出来。
    ============================================ */
 .home-sky {
+  --stage-progress: 0;
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  /* 上下留白对称：抬头区才会真正落在屏幕正中（上面多出的 nav-height 由两侧同时承担） */
+  /* 上下留白对称：抬头区才会真正落在屏幕正中 */
   padding: calc(var(--nav-height) + clamp(12px, 3vh, 30px)) clamp(20px, 6vw, 72px)
            calc(var(--nav-height) + clamp(12px, 3vh, 30px));
 }
 
-.sky-headline {
-  max-width: min(680px, 92vw);
-  margin: 0 auto;
+/* 随滚动渐显的柔光：越往下滑，文字所在的层次越从天空中分离出来 */
+.home-sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(58% 42% at 50% 44%,
+    color-mix(in srgb, var(--bg-color) 46%, transparent) 0%,
+    color-mix(in srgb, var(--bg-color) 18%, transparent) 55%,
+    transparent 78%);
+  opacity: calc(var(--stage-progress) * 0.9);
 }
 
-/* ---------- ① 时间：绝对主角 ----------
-   整块抬头区里唯一的"大字"，等宽 + 细字重，像仪表盘读数 */
-.headline-clock {
-  margin: 0 0 clamp(10px, 1.8vh, 18px);
-  display: flex;
-  flex-direction: column;
+.sky-headline {
+  position: relative;
+  max-width: min(720px, 92vw);
+  margin: 0 auto;
 }
-.clock-time {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: clamp(2.4rem, 8.5vw, 4.8rem);
-  font-weight: 300;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-color);
-  text-shadow: var(--sky-text-shadow);
+.sky-headline > [data-depth] {
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
 }
-/* ---------- ② 状态条：日期 · 运行时间 · 天气 ----------
-   一行等宽小字，统一为次级灰色，是时钟的"副刻度"。
-   刻意压成一行：不让它长成第二块内容，抢走时钟的主角位。 */
-.headline-status {
+
+/* ---------- ① 眉标 / 问候（最弱的一层） ---------- */
+.headline-kicker {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0 clamp(6px, 1.3vw, 11px);
-  margin: 0 0 clamp(18px, 3.4vh, 34px);
+  gap: 0 10px;
+  margin: 0 0 clamp(14px, 2.4vh, 24px);
   font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 1.35vw, 0.82rem);
+  font-size: clamp(0.62rem, 1.25vw, 0.75rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-shadow: var(--sky-text-shadow);
+}
+.kicker-dot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-color);
+}
+.headline-greeting {
+  color: var(--accent-color);
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+/* ---------- ② 站名：绝对主角 ---------- */
+.headline-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  text-align: center;
+}
+.headline-title::after { display: none; }
+.headline-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 7.2vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.16;
+  color: var(--text-color);
+  text-shadow: var(--headline-shadow), var(--headline-glow);
+  transition: opacity 0.45s ease;
+}
+/* 欢迎遮罩的 LOGO 飞抵此处时，整个抬头区交叉淡入接管：
+   飞行途中文字不抢戏，抵达后一次性浮现，不会出现「站名先消失」的空白帧 */
+.sky-headline.is-morph-target { opacity: 0; }
+.sky-headline.is-morph-target.is-morph-visible {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+/* ---------- ③ 一句简介 ---------- */
+.headline-tagline {
+  margin: clamp(12px, 2vh, 22px) 0 0;
+  font-size: clamp(0.88rem, 1.9vw, 1.08rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  text-shadow: var(--sky-text-shadow);
+}
+
+/* ---------- ④ 时间刻度：时间 · 日期 · 天气 ---------- */
+.headline-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(8px, 1.4vw, 14px);
+  min-width: min(360px, 80vw);
+  margin: clamp(20px, 3.6vh, 36px) 0 0;
+  padding-top: clamp(14px, 2.2vh, 22px);
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 1.4vw, 0.84rem);
   letter-spacing: 0.06em;
   line-height: 1.6;
   color: var(--text-secondary);
   text-shadow: var(--sky-text-shadow);
 }
-.headline-status > * { white-space: nowrap; }
+.headline-meta > * { white-space: nowrap; }
 .status-sep { opacity: 0.45; }
-/* 运行时间的数字是这行的重点，提亮并给等宽数字对齐 */
+.clock-time {
+  color: var(--text-color);
+  font-size: 1.15em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
 .uptime-value {
   color: var(--text-color);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
-/* 天气：状态条里的一个"芯片"，与前后用分隔点隔开 */
+/* 天气：时间刻度里的一个"芯片"，与前后用分隔点隔开 */
 .headline-weather {
   display: inline-flex;
   align-items: center;
@@ -113,20 +198,17 @@
 }
 .weather-icon { font-size: 1em; color: var(--accent-color); }
 .weather-text { font-weight: 600; letter-spacing: 0.04em; }
-/* 温度：状态条里唯一提亮的数字，但不与时辰抢层级 */
 .weather-temp {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-color);
 }
-/* 体感温度：比实测温度弱一号 */
 .weather-feels {
   margin-left: 6px;
   opacity: 0.65;
   font-weight: 500;
   font-size: 0.92em;
 }
-
 /* 预警：一枚描边胶囊；完整正文挂 data-tooltip 由站点 tooltip 接管 */
 .weather-alert {
   display: inline-flex;
@@ -142,49 +224,20 @@
 }
 .weather-alert[hidden] { display: none; }
 
-/* ---------- ③ 站名 ---------- */
-.headline-title {
-  margin: 0 0 clamp(6px, 1.2vh, 14px);
-  padding: 0;
-  border: 0;
-  font-size: inherit;
-  text-align: center;
+/* ---------- 天色联动：不同时段换一套光晕 ----------
+   data-* 由 home-manager 从 #sky-backdrop 同步过来，
+   即使天空尚未创建，站点主题也能提供明暗兜底。 */
+.home-stage[data-sky-theme="dark"],
+[data-theme="dark"] .home-stage {
+  --headline-glow: 0 0 34px rgba(255, 255, 255, 0.24);
+  --headline-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
-.headline-title::after { display: none; }
-.headline-name {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(1.15rem, 3vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.25;
-  color: var(--text-color);
-  text-shadow: var(--sky-text-shadow);
+.home-stage[data-sky-phase="night"] {
+  --headline-glow: 0 0 40px rgba(190, 215, 255, 0.3);
 }
-.headline-en {
-  display: block;
-  margin-top: 6px;
-  font-family: var(--font-mono);
-  font-size: clamp(0.6rem, 1.3vw, 0.76rem);
-  font-weight: 400;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  text-shadow: var(--sky-text-shadow);
-}
-
-/* 欢迎语：再次，主题色点缀 */
-.headline-greeting {
-  margin: clamp(10px, 1.8vh, 20px) auto 0;
-  padding-top: clamp(10px, 1.8vh, 20px);
-  /* 一道细分隔线：把"站点信息"和"对你的问候"分成两层 */
-  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  max-width: min(420px, 84%);
-  font-size: clamp(0.85rem, 2vw, 1.02rem);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--accent-color);
-  text-shadow: var(--sky-text-shadow);
+.home-stage[data-sky-phase="dawn"],
+.home-stage[data-sky-phase="dusk"] {
+  --headline-glow: 0 0 32px rgba(255, 190, 160, 0.28);
 }
 
 /* ============================================
@@ -241,6 +294,12 @@
   letter-spacing: 0.03em;
 }
 .air-title::after { display: none; }
+.air-uptime {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
 .air-badge {
   margin-left: auto;
   font-family: var(--font-mono);

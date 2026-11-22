@@ -2,6 +2,7 @@
 import { PageBase } from '/js/core/page-manager.js';
 import { dataService } from '/js/core/data-service.js';
 import { CONFIG, Utils } from '/js/core/core.js';
+import { scrollDispatcher } from '/js/core/scroll-dispatcher.js';
 import { fetchAndReplaceContent } from '/js/router/router.js';
 import { clearGroundContent, setGroundContent } from '/js/ui/ground.js';
 import { ensureWeather, subscribeWeather, type WeatherInfo } from '/js/core/weather-service.js';
@@ -71,6 +72,7 @@ export class HomePageManager extends PageBase {
     this.startLiveClock();
     this.startUptime();
     this.startWeather();
+    this.startHeadlineStage();
     this.setupReveal();
     this.bindQuoteRefresh();
     // 初始加载一条名言（必须 catch：否则异常会变成未处理的 Promise 拒绝）
@@ -244,15 +246,104 @@ export class HomePageManager extends PageBase {
     });
   }
 
-  /* ---------- 动态问候 ---------- */
+  /* ---------- 动态问候（压缩成两三个字，只做眉标点缀） ---------- */
   private startGreetingUpdater(): void {
+    const shortGreeting = (): string => {
+      const h = new Date().getHours();
+      if (h < 5) return '夜深了';
+      if (h < 8) return '早安';
+      if (h < 11) return '早上好';
+      if (h < 14) return '午安';
+      if (h < 18) return '下午好';
+      if (h < 21) return '晚上好';
+      return '晚安';
+    };
     const update = (): void => {
       const el = document.getElementById('dynamic-greeting');
-      if (el) el.textContent = Utils.getGreetingMessage();
+      if (el) el.textContent = shortGreeting();
     };
     update();
     const timer = setInterval(update, 60000);
     this.stack.addInterval(timer);
+  }
+
+  /* ---------- 抬头景深：与渐变天空联动 ---------- */
+
+  /**
+   * 四层文本按 data-depth 做差速视差，越弱的层上移越快、淡出越早；
+   * 同时把滚动进度写进 --stage-progress，让文字背后的柔光随背景一起加深。
+   * 天色 / 时段信息从 #sky-backdrop 同步到 .home-stage，由 CSS 换光晕。
+   */
+  private startHeadlineStage(): void {
+    const sky = document.querySelector<HTMLElement>('.home-sky');
+    const headline = document.querySelector<HTMLElement>('.sky-headline');
+    const stage = document.querySelector<HTMLElement>('.home-stage');
+    if (!sky || !headline) return;
+
+    const layers = Array.from(headline.querySelectorAll<HTMLElement>('[data-depth]')).map((el) => ({
+      el,
+      depth: Number(el.dataset.depth) || 0,
+      lastTy: Number.NaN,
+      lastOpacity: Number.NaN,
+    }));
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    const render = (y: number): void => {
+      const vh = window.innerHeight || 1;
+      const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
+      sky.style.setProperty('--stage-progress', progress.toFixed(3));
+      if (reduce) return;
+
+      for (const layer of layers) {
+        const ty = Math.round(-y * layer.depth * 10) / 10;
+        const opacity =
+          Math.round(Math.max(0, 1 - progress * (0.6 + layer.depth * 1.4)) * 1000) / 1000;
+        if (ty !== layer.lastTy) {
+          layer.el.style.transform = `translate3d(0, ${ty}px, 0)`;
+          layer.lastTy = ty;
+        }
+        if (opacity !== layer.lastOpacity) {
+          layer.el.style.opacity = String(opacity);
+          layer.lastOpacity = opacity;
+        }
+      }
+    };
+
+    const unsubscribe = scrollDispatcher.subscribe(render);
+    this.stack.add(unsubscribe);
+
+    if (!stage) return;
+    const sync = (backdrop: HTMLElement): void => {
+      stage.dataset.skyPhase = backdrop.dataset.phase || 'auto';
+      stage.dataset.skyTheme =
+        backdrop.dataset.theme || document.documentElement.dataset.theme || '';
+      stage.dataset.skyWeather = backdrop.dataset.weather || '';
+    };
+    const attach = (backdrop: HTMLElement): void => {
+      sync(backdrop);
+      const observer = new MutationObserver(() => sync(backdrop));
+      observer.observe(backdrop, {
+        attributes: true,
+        attributeFilter: ['data-phase', 'data-theme', 'data-weather'],
+      });
+      this.stack.addObserver(observer);
+    };
+
+    const backdrop = document.getElementById('sky-backdrop');
+    if (backdrop) {
+      attach(backdrop);
+    } else {
+      // 背景由空闲任务创建，可能晚于本页 mount：等它出现后再挂监听
+      stage.dataset.skyTheme = document.documentElement.dataset.theme || '';
+      const observer = new MutationObserver(() => {
+        const found = document.getElementById('sky-backdrop');
+        if (!found) return;
+        observer.disconnect();
+        attach(found);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      this.stack.addObserver(observer);
+    }
   }
 
   /* ---------- 实时时钟（抬头区主元素） ---------- */

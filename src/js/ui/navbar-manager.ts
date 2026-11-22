@@ -13,10 +13,17 @@ const SITE_NAME = 'GaoXinYang';
 const CSS_PATH = '/css/components/navbar.css';
 const SCROLL_THRESHOLD = 24;
 /**
- * 折叠判定的滚动步长阈值（px）。
+ * 隐藏判定的滚动步长阈值（px）。
  * 只有当累计位移超过它才切换状态，避免触控板/惯性滚动的抖动让导航栏反复开合。
  */
 const COLLAPSE_DELTA = 8;
+/**
+ * 顶部「安全区」：滚动量在此以内时导航栏始终展开。
+ * 首屏不该被一条收走的导航栏打断，也不该让用户为了看菜单特意往上翻。
+ */
+const HIDE_AFTER = 180;
+/** 屏幕顶部唤回热区高度（px）：隐藏后鼠标靠近顶边即自动展开 */
+const REVEAL_ZONE = 56;
 const DESKTOP_BREAKPOINT = CONFIG.BREAKPOINTS.MOBILE;
 
 const NAV_LINKS: ReadonlyArray<{ href: string; page: string; text: string }> = [
@@ -46,12 +53,8 @@ export class NavbarManager {
   private resizeTicking = false;
   /** 上一次判定折叠时的滚动位置（用于累计方向位移） */
   private lastCollapseY = 0;
-  /**
-   * 当前是否处于收起态。
-   * 初值设 false：让 bindShell 里的 setCollapsed(true) 真正加上类
-   * （若初值就是 true，会被"状态未变"的短路挡掉，导航栏永远收不起来）。
-   */
-  private collapsed = false;
+  /** 当前是否整条隐藏。初值 false：首屏默认展开 */
+  private hidden = false;
   private titleHoverTimer: number | undefined;
 
   /** 统一资源清理栈 */
@@ -188,32 +191,39 @@ export class NavbarManager {
       this.scrollTicking = false;
       const y = window.scrollY;
       this.elements.navbar?.classList.toggle('scrolled', y > SCROLL_THRESHOLD);
-      this.updateCollapse(y);
+      this.updateVisibility(y);
     });
   };
 
   /**
-   * 导航栏默认收起成一条线贴顶：向上翻时展开，向下滚回收。
+   * 现代显示逻辑：
+   *  - 顶部安全区内（含首屏）永远展开；
+   *  - 越过安全区后，向下滚动且累计位移够大才整条隐藏，向上滚动立即恢复；
+   *  - 菜单展开 / 导航项聚焦时一律不隐藏，避免用户正在操作时被抽走。
    *
-   * 只有累计位移超过 COLLAPSE_DELTA 才切换状态并重置基准，
-   * 这样细碎抖动不会造成开合闪烁；悬停 / 聚焦 / 移动菜单展开时保持展开，
-   * 避免用户正在操作时导航栏被抽走（CSS 侧也有 :hover 兜底）。
+   * 位移阈值避免触控板惯性滚动带来的开合闪烁。
    */
-  private updateCollapse(y: number): void {
+  private updateVisibility(y: number): void {
     const navbar = this.elements.navbar;
-    const delta = y - this.lastCollapseY;
-    if (Math.abs(delta) < COLLAPSE_DELTA) return;
-
     const busy =
       navbar?.classList.contains('active') || (navbar?.contains(document.activeElement) ?? false);
-    if (!busy) this.setCollapsed(delta > 0);
+
+    if (y <= HIDE_AFTER || busy) {
+      this.setHidden(false);
+      this.lastCollapseY = y;
+      return;
+    }
+
+    const delta = y - this.lastCollapseY;
+    if (Math.abs(delta) < COLLAPSE_DELTA) return;
+    this.setHidden(delta > 0);
     this.lastCollapseY = y;
   }
 
-  private setCollapsed(collapsed: boolean): void {
-    if (this.collapsed === collapsed) return;
-    this.collapsed = collapsed;
-    this.elements.navbar?.classList.toggle('is-collapsed', collapsed);
+  private setHidden(hidden: boolean): void {
+    if (this.hidden === hidden) return;
+    this.hidden = hidden;
+    this.elements.navbar?.classList.toggle('is-hidden', hidden);
   }
 
   private onResize = (): void => {
@@ -226,21 +236,25 @@ export class NavbarManager {
   };
 
   private bindShell(): void {
-    // 收起态只有一条线：点它也算"想用导航"，展开即可（链接点击不受影响）
-    const navbar = this.elements.navbar;
-    if (navbar) {
-      this.stack.addEventListener(navbar, 'click', ((e: MouseEvent) => {
-        if (!this.collapsed) return;
-        if ((e.target as HTMLElement).closest('a, input, .mobile-toggle')) return;
-        this.setCollapsed(false);
-      }) as EventListener);
-    }
+    // 顶部热区：隐藏后鼠标靠近屏幕顶边即唤回，不必先向上滚动
+    this.stack.addEventListener(
+      document,
+      'pointermove',
+      ((e: PointerEvent) => {
+        if (!this.hidden || e.pointerType === 'touch') return;
+        if (e.clientY <= REVEAL_ZONE) {
+          this.setHidden(false);
+          this.lastCollapseY = window.scrollY;
+        }
+      }) as EventListener,
+      { passive: true },
+    );
 
     this.stack.addEventListener(window, 'scroll', this.onScroll, { passive: true });
     this.stack.addEventListener(window, 'resize', this.onResize, { passive: true });
     this.observeMenuToggle();
-    // 默认收起：先置位再跑一次滚动判定（此时位移为 0，不会改变状态）
-    this.setCollapsed(true);
+    // 首屏默认展开；再跑一次判定以同步 scrolled 等初始状态
+    this.setHidden(false);
     this.lastCollapseY = window.scrollY;
     this.onScroll();
   }

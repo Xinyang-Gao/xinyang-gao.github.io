@@ -78,11 +78,64 @@ body.loading {
   text-align: center;
 }
 
-/* ---------- LOGO / 标题 ---------- */
-.loading-title {
+/* ---------- 品牌 LOGO（欢迎动画的主角） ----------
+   容器同时是「飞向首页站名」的 FLIP 载体：
+   translate(-50%, …) 负责居中，末尾的 scale 由 JS 注入目标值，
+   两段 transform 的函数列表保持一致，浏览器才能平滑插值。 */
+.loading-brand {
   position: absolute;
-  top: 50%;
+  /* 略高于屏幕中心：既留出下方给副标题/进度条，也让「飞向站名」有明显位移 */
+  top: 20%;
   left: 50%;
+  width: min(420px, 72vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center center;
+  opacity: 1;
+  transition:
+    transform 1s cubic-bezier(0.34, 1.15, 0.64, 1),
+    opacity 0.6s cubic-bezier(0.4, 0, 0.6, 1);
+  will-change: transform, opacity;
+}
+
+.loading-logo {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f7f6f3;
+  filter: drop-shadow(0 0 32px rgba(255, 255, 255, 0.1));
+}
+
+/* 品牌 SVG：pathLength=1 由 JS 写入，描边进度因此天然归一 */
+.brand-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.brand-path {
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    brandDraw 1s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards,
+    brandFill 0.5s ease 0.95s forwards;
+}
+@keyframes brandDraw { to { stroke-dashoffset: 0; } }
+@keyframes brandFill { to { fill-opacity: 1; stroke-opacity: 0; } }
+
+/* SVG 未就绪时的降级 wordmark（沿用原先的标题） */
+.loading-title {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 8vw, 3.6rem);
@@ -92,25 +145,99 @@ body.loading {
   color: #ffffff;
   text-shadow: 0 0 40px rgba(255, 255, 255, 0.12);
   white-space: nowrap;
+  animation: taglineIn 0.7s ease 0.05s backwards;
+}
+.loading-logo.is-ready .loading-title { display: none; }
 
-  /* 初始：绝对居中 */
-  transform: translate(-50%, -50%) scale(1);
-  transform-origin: center center;
-  opacity: 1;
+.loading-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+  white-space: nowrap;
+  animation: taglineIn 0.7s ease 0.85s backwards;
+}
 
-  transition:
-    transform 1s cubic-bezier(0.34, 1.15, 0.64, 1),
-    opacity 0.6s cubic-bezier(0.4, 0, 0.6, 1),
-    letter-spacing 1s cubic-bezier(0.34, 1.15, 0.64, 1),
-    text-shadow 1s ease;
+.loading-progress {
+  width: 168px;
+  height: 2px;
+  border-radius: var(--radius-full, 2px);
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  animation: taglineIn 0.6s ease 0.95s backwards;
+}
+.loading-progress::after {
+  content: '';
+  display: block;
+  width: 38%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent-color, #ab4f57), transparent);
+  animation: progressSweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes taglineIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes progressSweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(365%); }
 }
 
 /* 更新态：非线性上移 + 缩小，让位给更新内容 */
-#loading-content.updated .loading-title {
+#loading-content.updated .loading-brand {
   transform: translate(-50%, calc(-50% - 180px)) scale(0.55);
   opacity: 0.55;
-  letter-spacing: 0.16em;
-  text-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- 飞向首页站名（FLIP 交接） ----------
+   背景与所有辅助信息先退场，只留 LOGO 沿非线性曲线移动到
+   .headline-name 的位置；首页站名在途中交叉淡入接管。 */
+#loading-overlay.is-morphing {
+  background-color: transparent;
+  pointer-events: none;
+  /* 黑底渐退，首页天空在 LOGO 飞行途中缓缓透出来，不会一下子全露 */
+  transition: background-color 0.4s ease;
+}
+#loading-overlay.is-morphing::before,
+#loading-overlay.is-morphing .loading-glow {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+#loading-overlay.is-morphing .loading-log,
+#loading-overlay.is-morphing .loading-done,
+#loading-overlay.is-morphing .loading-tagline,
+#loading-overlay.is-morphing .loading-progress,
+#loading-overlay.is-morphing .update-info {
+  opacity: 0 !important;
+  transition: opacity 0.25s ease;
+  animation: none;
+}
+#loading-overlay.is-morphing .loading-brand {
+  /* transform 由 JS 以 inline 样式写入目标位置 */
+  opacity: 0;
+  transition:
+    transform 0.95s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.95s cubic-bezier(0.4, 0, 0.6, 1);
+}
+/* LOGO 已交接完毕，遮罩不再需要 0.8s 的拖尾淡出 */
+#loading-overlay.is-morphing.hidden {
+  transition-duration: 0.01ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-path,
+  .loading-title,
+  .loading-tagline,
+  .loading-progress,
+  .loading-progress::after {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+  .loading-brand,
+  #loading-overlay.is-morphing .loading-brand {
+    transition-duration: 0.01ms;
+  }
 }
 
 /* ============================================

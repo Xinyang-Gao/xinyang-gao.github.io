@@ -2,11 +2,10 @@
    components/navbar.css
    ============================================ */
 
-/* ---------- 入场动画 ---------- */
-@keyframes navbarIn {
-  from { opacity: 0; transform: translate(-50%, -14px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
-}
+/* ---------- 入场动画 ----------
+   容器只用 transition（不用 animation）：animation 的 fill-mode 会把
+   transform / opacity 锁在终值，导致后续「滚动隐藏」无法覆盖。
+   位移感由子元素 navPartIn 的交错入场承担。 */
 @keyframes navPartIn {
   from { opacity: 0; transform: translateY(-6px); }
   to   { opacity: 1; transform: none; }
@@ -36,13 +35,20 @@
   border: 1px solid var(--nav-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-nav), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: top 0.35s ease, box-shadow 0.35s ease,
-              border-color 0.35s ease, background-color 0.35s ease;
+  /* 一条 transition 同时服务入场、滚动收紧与整条隐藏；
+     显式列出属性，避免 all 把子元素的交错入场也卷进来 */
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.34s ease,
+              top 0.35s ease,
+              box-shadow 0.35s ease,
+              border-color 0.35s ease,
+              background-color 0.35s ease;
 }
 
-.navbar.initial { opacity: 0; }
-.navbar:not(.initial) {
-  animation: navbarIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* 未入场：轻微上浮 + 透明；JS 移除 .initial 后自然过渡到位 */
+.navbar.initial {
+  opacity: 0;
+  transform: translate(-50%, -14px);
 }
 .navbar:not(.initial) .nav-logo    { animation: navPartIn 0.45s ease 0.08s backwards; }
 .navbar:not(.initial) .nav-actions { animation: navPartIn 0.45s ease 0.22s backwards; }
@@ -54,47 +60,17 @@
   box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-/* ---------- 收起态：贴顶的一条线 ----------
-   默认收起（NavbarManager 初始就加 .is-collapsed）：
-   以导航栏上边缘为界，高度收成一条线，内容淡出；向上翻时由 JS 摘掉本类展开。
-   :hover / :focus-within 是兜底——鼠标移到线上、或用键盘聚焦到导航项时自动张开，
-   不会因为"收着"就点不到。 */
-.navbar {
-  /* 收起 / 展开过渡的属性全部显式列出，不用 all */
-  transition: top 0.35s ease,
-              height 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-              padding 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.35s ease,
-              border-color 0.35s ease,
-              background-color 0.35s ease;
-}
-.navbar > * {
-  transition: opacity 0.22s ease;
-}
-.navbar.is-collapsed {
-  height: 4px;
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow: hidden;
-  box-shadow: none;
-}
-.navbar.is-collapsed > * {
+/* ---------- 现代显示逻辑：整条收走，而不是压成一条线 ----------
+   顶部始终展开；向下滚动越过阈值后整条上移淡出，向上滚动立即回来。
+   鼠标靠近屏幕顶部热区、键盘聚焦、移动菜单展开时都强制展开。 */
+.navbar.is-hidden {
+  transform: translate(-50%, calc(-100% - 26px));
   opacity: 0;
   pointer-events: none;
 }
-/* 兜底展开：悬停、键盘聚焦、移动菜单打开 */
-.navbar.is-collapsed:hover,
-.navbar.is-collapsed:focus-within,
-.navbar.is-collapsed.active {
-  height: var(--nav-height-mobile);
-  padding-top: 5px;
-  padding-bottom: 5px;
-  overflow: visible;
-  box-shadow: var(--shadow-nav), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-.navbar.is-collapsed:hover > *,
-.navbar.is-collapsed:focus-within > *,
-.navbar.is-collapsed.active > * {
+/* 键盘用户 Tab 到导航项时不把导航抽走 */
+.navbar.is-hidden:focus-within {
+  transform: translate(-50%, 0);
   opacity: 1;
   pointer-events: auto;
 }
@@ -438,14 +414,6 @@ nav.title-hovered .nav-title-placeholder.active {
     padding: 6px 14px;
   }
   .navbar.scrolled { top: 10px; }
-  /* 桌面形态更高，收起/展开都要用桌面高度，否则兜底展开会撑成移动端的矮条 */
-  .navbar.is-collapsed:hover,
-  .navbar.is-collapsed:focus-within,
-  .navbar.is-collapsed.active {
-    height: var(--nav-height);
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
   .logo-text { font-size: 1.3rem; }
   .nav-logo-mark { width: 124px; }
   .nav-item { font-size: 0.85rem; padding: 9px 12px; }

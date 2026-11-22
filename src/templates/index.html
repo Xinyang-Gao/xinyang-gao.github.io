@@ -55,22 +55,28 @@
   <div id="router-view">
     <div class="home-stage">
 
-      <!-- 第一屏：天空。屏幕正中，四层主次：
-           ① 时间（绝对主角）→ ② 一行状态条（日期 · 运行时间 · 天气）
-           → ③ 站名 → ④ 欢迎语 -->
+      <!-- 第一屏：天空。四层主次自上而下逐级放大再收束：
+           ① 眉标 / 问候（最弱）→ ② 站名（主角）→ ③ 一句简介
+           → ④ 时间 · 日期 · 天气（等宽刻度）。各层随背景做差速视差。 -->
       <section class="home-sky" aria-label="站点抬头">
         <div class="sky-headline">
-          <p class="headline-clock">
-            <span class="clock-time" id="live-clock" aria-hidden="true">--:--:--</span>
+          <p class="headline-kicker" data-depth="0.30">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span class="kicker-en">GaoXinYang · Personal Site</span>
+            <span class="status-sep" aria-hidden="true">·</span>
+            <span class="headline-greeting" id="dynamic-greeting">你好</span>
           </p>
 
-          <p class="headline-status">
-            <span class="clock-date" id="headlineDate" aria-hidden="true"></span>
+          <h1 class="headline-title" data-depth="0.10">
+            <span class="headline-name">高新炀的小站</span>
+          </h1>
+
+          <p class="headline-tagline" data-depth="0.16">用代码与文字，记录一路上的光。</p>
+
+          <div class="headline-meta" data-depth="0.22">
+            <span class="clock-time" id="live-clock" aria-hidden="true">--:--:--</span>
             <span class="status-sep" aria-hidden="true">·</span>
-            <span class="clock-uptime">
-              已运行
-              <span class="uptime-value" id="home-site-age" aria-hidden="true">—</span>
-            </span>
+            <span class="clock-date" id="headlineDate" aria-hidden="true"></span>
 
             <!-- 真实天气：请求不到时整块隐藏（hidden 由 JS 摘掉） -->
             <span class="headline-weather" id="headlineWeather" hidden>
@@ -85,14 +91,7 @@
                 <span id="weatherAlertText"></span>
               </span>
             </span>
-          </p>
-
-          <h1 class="headline-title">
-            <span class="headline-name">高新炀的小站</span>
-            <span class="headline-en">GaoXinYang · Personal Site</span>
-          </h1>
-
-          <p class="headline-greeting" id="dynamic-greeting">你好</p>
+          </div>
         </div>
       </section>
 
@@ -102,6 +101,7 @@
           <div class="air-head">
             <span class="air-index">01</span>
             <h2 class="air-title">站内一瞥</h2>
+            <span class="air-uptime">已运行 <span class="uptime-value" id="home-site-age" aria-hidden="true">—</span></span>
             <span class="air-badge" id="statsUpdateBadge"></span>
           </div>
 
