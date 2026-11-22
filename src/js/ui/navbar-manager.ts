@@ -6,8 +6,7 @@
 import { CONFIG, Utils, onNavigation } from '/js/core/core.js';
 import { DisposableStack } from '/js/core/disposable-stack.js';
 import { initThemeToggle } from '/js/ui/theme.js';
-import { mountBrandLogo } from '/js/ui/brand-logo.js';
-import type { BrandLogoHandle } from '/js/ui/brand-logo.js';
+import { flyBrand, mountStaticBrand } from '/js/ui/logo-handoff.js';
 
 const SITE_NAME = 'GaoXinYang';
 const CSS_PATH = '/css/components/navbar.css';
@@ -60,8 +59,9 @@ export class NavbarManager {
   /** 统一资源清理栈 */
   private stack = new DisposableStack();
 
-  /** 品牌 LOGO 勾边动画句柄 */
-  private logoDraw: BrandLogoHandle | null = null;
+  /** LOGO 是否已交接进导航栏 / 交接动画是否正在进行 */
+  private logoTransferred = false;
+  private logoTransferring = false;
 
   private elements: NavbarElements = {
     navbar: null,
@@ -154,34 +154,65 @@ export class NavbarManager {
     this.entrancePlayed = true;
   }
 
-  /* ================= 品牌 LOGO ================= */
+  /* ================= 品牌 LOGO 交接 ================= */
 
-  /**
-   * 挂载品牌 SVG（异步加载，挂载后保持隐藏）。
-   * 幂等：多次调用只会触发一次挂载。
-   */
+  /** 幂等挂载静态 LOGO；默认隐藏，由 .has-logo 决定是否显形 */
   private mountLogo(): void {
-    if (this.logoDraw) return;
     const mark = this.elements.navbar?.querySelector<HTMLElement>('.nav-logo-mark');
-    if (!mark) return;
-
-    const handle = mountBrandLogo(mark, { mode: 'manual' });
-    this.logoDraw = handle;
-
-    // SVG 就绪后再切到「LOGO 模式」（隐藏文字降级层）
-    void handle.ready.then(() => this.elements.navbar?.classList.add('logo-ready')).catch(() => {});
-
-    this.stack.add(() => {
-      this.logoDraw?.destroy();
-      this.logoDraw = null;
-      this.elements.navbar?.classList.remove('logo-ready');
-    });
+    if (mark) void mountStaticBrand(mark, 'nav-logo-svg');
   }
 
-  /** 加载覆盖层完全隐藏后：勾边（2s）→ 填充淡入 → 完整显示 */
-  public playLogoDraw(): void {
-    this.mountLogo();
-    this.logoDraw?.play();
+  /**
+   * 首页：标题里的 [LOGO] 即将滚出屏幕时，把它送进导航栏槽位。
+   * 飞行期间导航栏保持展开（否则交接看不见），结束后重置滚动基准，
+   * 避免累计位移突变让导航栏立刻收走。
+   */
+  private async handoffFromHeadline(): Promise<void> {
+    const navbar = this.elements.navbar;
+    const mark = navbar?.querySelector<HTMLElement>('.nav-logo-mark');
+    const logo = document.querySelector<HTMLElement>('#router-view .headline-logo');
+    if (!navbar || !mark || !logo) return;
+
+    this.logoTransferring = true;
+    navbar.classList.add('is-logo-handoff', 'is-receiving-logo');
+    this.setHidden(false);
+    // 跳过过渡让 transform 立即归位，才能量到槽位的最终布局位置
+    const prev = navbar.style.transition;
+    navbar.style.transition = 'none';
+    void navbar.offsetWidth;
+    navbar.style.transition = prev;
+
+    await mountStaticBrand(mark, 'nav-logo-svg');
+    logo.classList.add('is-logo-transferred');
+    await flyBrand(logo, mark, {
+      onSettle: () => {
+        navbar.classList.add('has-logo');
+        navbar.classList.remove('is-receiving-logo');
+      },
+    });
+    navbar.classList.remove('is-logo-handoff');
+    this.logoTransferred = true;
+    this.logoTransferring = false;
+    this.lastCollapseY = window.scrollY;
+  }
+
+  /** 回到首页顶部：LOGO 沿同一条曲线飞回标题，导航栏恢复文字标识 */
+  private async returnLogoToHeadline(): Promise<void> {
+    const navbar = this.elements.navbar;
+    const mark = navbar?.querySelector<HTMLElement>('.nav-logo-mark');
+    const logo = document.querySelector<HTMLElement>('#router-view .headline-logo');
+    if (!navbar || !mark || !logo) return;
+
+    this.logoTransferring = true;
+    navbar.classList.add('is-logo-handoff');
+    navbar.classList.remove('has-logo');
+    await flyBrand(mark, logo, {
+      onSettle: () => logo.classList.remove('is-logo-transferred'),
+    });
+    navbar.classList.remove('is-logo-handoff');
+    this.logoTransferred = false;
+    this.logoTransferring = false;
+    this.lastCollapseY = window.scrollY;
   }
 
   private onScroll = (): void => {
@@ -191,20 +222,42 @@ export class NavbarManager {
       this.scrollTicking = false;
       const y = window.scrollY;
       this.elements.navbar?.classList.toggle('scrolled', y > SCROLL_THRESHOLD);
+      this.checkLogoHandoff(y);
       this.updateVisibility(y);
     });
   };
 
   /**
+   * 首页标题 [LOGO] 即将滚出屏幕 → 交接给导航栏；回到顶部 → 交还。
+   * 用标题 LOGO 的视口位置判定，不依赖导航栏当前是否被收起。
+   */
+  private checkLogoHandoff(y: number): void {
+    const logo = document.querySelector<HTMLElement>('#router-view .headline-logo');
+    if (!logo || this.logoTransferring) return;
+    const top = logo.getBoundingClientRect().top;
+    if (!this.logoTransferred && top <= 110 && y > 120) {
+      void this.handoffFromHeadline();
+    } else if (this.logoTransferred && top >= 190 && y < 160) {
+      void this.returnLogoToHeadline();
+    }
+  }
+
+  /**
    * 现代显示逻辑：
    *  - 顶部安全区内（含首屏）永远展开；
    *  - 越过安全区后，向下滚动且累计位移够大才整条隐藏，向上滚动立即恢复；
+   *  - LOGO 交接动画期间保持展开，否则飞过去的 LOGO 看不见；
    *  - 菜单展开 / 导航项聚焦时一律不隐藏，避免用户正在操作时被抽走。
    *
    * 位移阈值避免触控板惯性滚动带来的开合闪烁。
    */
   private updateVisibility(y: number): void {
     const navbar = this.elements.navbar;
+    if (this.logoTransferring) {
+      this.setHidden(false);
+      this.lastCollapseY = y;
+      return;
+    }
     const busy =
       navbar?.classList.contains('active') || (navbar?.contains(document.activeElement) ?? false);
 

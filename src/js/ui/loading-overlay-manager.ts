@@ -10,6 +10,7 @@
 
 import { CONFIG, storageController, Utils } from '/js/core/core.js';
 import { dataService } from '/js/core/data-service.js';
+import { mountStaticBrand } from '/js/ui/logo-handoff.js';
 
 interface VersionEntry {
   id: number;
@@ -57,16 +58,14 @@ const CHAR_TYPE_INTERVAL = 18;
 /** 单个数据请求的超时（毫秒）：弱网下不让 Promise.allSettled 无限等 */
 const FETCH_TIMEOUT_MS = 6000;
 
-/** 品牌 SVG 资源（与导航栏 / 页脚同源） */
-const BRAND_SVG_SRC = '/assets/svg/GaoXinYang.svg';
 /**
  * 欢迎动画最短展示时长（毫秒）。
  * 勾边 1s + 填充 0.5s ≈ 1.45s，数据再快也不该把动画掐断。
  */
 const MIN_SPLASH_MS = 1500;
-/** SVG 从挂载到「实心完成」的时长（毫秒），LOGO 必须长实了才起飞 */
-const BRAND_ANIM_MS = 1500;
-/** LOGO 飞向首页站名的总时长（毫秒），与 CSS 的 0.95s 过渡对齐 */
+/** SVG 从挂载到「实心完成」的时长（毫秒），留冗余确保 LOGO 长实了才起飞 */
+const BRAND_ANIM_MS = 1650;
+/** LOGO 飞向落点的总时长（毫秒），与 CSS 的 0.95s 过渡对齐 */
 const MORPH_DURATION_MS = 1000;
 
 /**
@@ -350,32 +349,20 @@ export class LoadingOverlayManager {
   private async mountBrandSvg(): Promise<void> {
     const logo = this.logo;
     if (!logo) return;
-    try {
-      const res = await fetch(BRAND_SVG_SRC, { cache: 'force-cache' });
-      if (!res.ok) return;
-      const doc = new DOMParser().parseFromString(await res.text(), 'image/svg+xml');
-      const svg = doc.documentElement;
-      if (svg.localName !== 'svg' || doc.querySelector('parsererror')) return;
-
-      svg.setAttribute('class', 'brand-svg');
-      svg.setAttribute('aria-hidden', 'true');
-      // 源 SVG 只有 width/height 没有 viewBox：去掉固定尺寸后必须补上 viewBox，
-      // 否则 3355×1050 的路径坐标会按 CSS 像素原样绘制，LOGO 会被撑到溢出屏幕。
-      svg.setAttribute('viewBox', '0 0 3355 1050');
-      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      svg.removeAttribute('width');
-      svg.removeAttribute('height');
-      svg.querySelectorAll('path').forEach((path) => {
-        path.setAttribute('pathLength', '1');
-        path.classList.add('brand-path');
-      });
-
-      logo.insertBefore(document.importNode(svg, true), logo.firstChild);
-      logo.classList.add('is-ready');
-      this.brandReadyAt = performance.now() + BRAND_ANIM_MS;
-    } catch (error) {
-      console.warn('[LoadingOverlay] 品牌 SVG 未就绪，保留文字标识：', error);
+    // 与首页标题、导航栏槽位共用同一份 SVG 母版（全站只请求一次）
+    const svg = await mountStaticBrand(logo, 'splash-logo-svg');
+    if (!svg) {
+      console.warn('[LoadingOverlay] 品牌 SVG 未就绪，保留文字标识');
+      return;
     }
+    // 遮罩专属：给静态实心 path 加逐笔勾边 + 填充动画
+    svg.querySelectorAll('path').forEach((path) => {
+      path.setAttribute('pathLength', '1');
+      path.removeAttribute('stroke');
+      path.classList.add('brand-path');
+    });
+    logo.classList.add('is-ready');
+    this.brandReadyAt = performance.now() + BRAND_ANIM_MS;
   }
 
   /** 欢迎动画最短展示兜底：数据秒回也把勾边 + 填充播完 */
@@ -391,15 +378,21 @@ export class LoadingOverlayManager {
     if (rest > 0) await new Promise<void>((resolve) => window.setTimeout(resolve, rest));
   }
 
-  /** 是否可以做「LOGO → 首页站名」交接 */
-  private canMorph(): boolean {
+  /** 是否可以做「LOGO → 首页标题 [LOGO]」交接 */
+  private canMorphToHeadline(): boolean {
     if (this.reduceMotion || !this.brand || !this.overlay) return false;
-    return !!document.querySelector('#router-view .headline-name');
+    return !!document.querySelector('#router-view .headline-logo');
+  }
+
+  /** 是否可以做「LOGO → 导航栏」交接（非首页） */
+  private canMorphToNavbar(): boolean {
+    if (this.reduceMotion || !this.brand || !this.overlay) return false;
+    return !!document.querySelector('.navbar .nav-logo-mark');
   }
 
   /**
-   * FLIP 交接：LOGO 沿非线性曲线移动到首页站名位置，
-   * 途中抬头区交叉淡入接管，形成「LOGO 化作站名」的连续感。
+   * 首页：LOGO 沿非线性曲线落到标题的 [LOGO] 槽位，
+   * 抬头区交叉淡入接管，组成「[LOGO]'s Website」。
    *
    * transform 保持 translate() + scale() 两段结构，与 .updated 态的
    * `translate(-50%, calc(-50% - 180px)) scale(0.55)` 可平滑插值，
@@ -408,26 +401,26 @@ export class LoadingOverlayManager {
   private async morphToHeadline(): Promise<boolean> {
     const overlay = this.overlay;
     const brand = this.brand;
-    const name = document.querySelector<HTMLElement>('#router-view .headline-name');
+    const slot = document.querySelector<HTMLElement>('#router-view .headline-logo');
     const headline = document.querySelector<HTMLElement>('.sky-headline');
-    if (!overlay || !brand || !name || !this.canMorph()) return false;
+    if (!overlay || !brand || !slot || !this.canMorphToHeadline()) return false;
 
     // 更新态可能被用户提前关闭：先等勾边与填充播完，别让空心 LOGO 飞走
     await this.waitBrandReady();
+    // 落位瞬间标题里必须已有同一个图形，否则会露出空槽
+    await mountStaticBrand(slot, 'headline-logo-svg');
 
     const from = brand.getBoundingClientRect();
-    const to = name.getBoundingClientRect();
+    const to = slot.getBoundingClientRect();
     if (!from.width || !from.height || !to.width || !to.height || !brand.offsetWidth) return false;
 
-    // offsetWidth 是布局宽度（不受 transform 影响），用它算最终缩放最稳
-    const scale = Math.min(0.9, Math.max(0.22, (to.width / brand.offsetWidth) * 0.88));
+    const scale = Math.min(0.9, Math.max(0.18, (to.width / brand.offsetWidth) * 0.95));
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height / 2 - (from.top + from.height / 2);
 
     // 飞行途中首页文字不抢戏；黑底渐退后由抬头区整体淡入接管
     headline?.classList.add('is-morph-target');
     overlay.classList.add('is-morphing');
-    // 先让浏览器记录当前 transform（含 .updated 态的缩放），下一帧再写目标值
     void brand.offsetWidth;
     requestAnimationFrame(() => {
       brand.style.transform =
@@ -439,6 +432,48 @@ export class LoadingOverlayManager {
     headline?.classList.add('is-morph-visible');
     await new Promise<void>((resolve) => window.setTimeout(resolve, MORPH_DURATION_MS * 0.55));
     headline?.classList.remove('is-morph-target', 'is-morph-visible');
+    return true;
+  }
+
+  /**
+   * 非首页：LOGO 直接飞进导航栏槽位。
+   * 导航栏原本要等遮罩消失才入场，这里提前让它显形，
+   * 否则交接会落到一个透明的目标上。
+   */
+  private async morphToNavbar(): Promise<boolean> {
+    const overlay = this.overlay;
+    const brand = this.brand;
+    const navbar = document.querySelector<HTMLElement>('.navbar');
+    const mark = navbar?.querySelector<HTMLElement>('.nav-logo-mark');
+    if (!overlay || !brand || !navbar || !mark || !this.canMorphToNavbar()) return false;
+
+    await this.waitBrandReady();
+    await mountStaticBrand(mark, 'nav-logo-svg');
+
+    navbar.classList.remove('initial');
+    navbar.classList.add('is-receiving-logo');
+    void mark.offsetWidth; // 强制布局，保证槽位 rect 稳定
+
+    const from = brand.getBoundingClientRect();
+    const to = mark.getBoundingClientRect();
+    if (!from.width || !from.height || !to.width || !to.height || !brand.offsetWidth) return false;
+
+    const scale = Math.min(0.9, Math.max(0.1, (to.width / brand.offsetWidth) * 0.95));
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+
+    overlay.classList.add('is-morphing');
+    void brand.offsetWidth;
+    requestAnimationFrame(() => {
+      brand.style.transform =
+        `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) ` +
+        `scale(${scale.toFixed(3)})`;
+    });
+
+    await new Promise<void>((resolve) => window.setTimeout(resolve, MORPH_DURATION_MS * 0.5));
+    navbar.classList.add('has-logo');
+    navbar.classList.remove('is-receiving-logo');
+    await new Promise<void>((resolve) => window.setTimeout(resolve, MORPH_DURATION_MS * 0.5));
     return true;
   }
 
@@ -488,7 +523,7 @@ export class LoadingOverlayManager {
 
   /**
    * 统一收尾：幂等（点击 / Enter / Escape / 硬超时 / 异常多方竞争只会生效一次）。
-   * 若当前是首页，先把 LOGO 非线性送到站名位置再收起遮罩；其余情况按原样淡出。
+   * 首页把 LOGO 送到标题的 [LOGO]，其余页面直接送到导航栏；两者都不成立才按原样淡出。
    * @param resolve show() 的 resolve
    * @param userInitiated true 表示用户主动关闭（写入访客记录并广播事件）
    */
@@ -514,7 +549,8 @@ export class LoadingOverlayManager {
 
   /** 交接动画完成（或不需要交接）后，才真正放开页面 */
   private async finish(resolve: () => void, userInitiated: boolean): Promise<void> {
-    const morphed = await this.morphToHeadline();
+    // 首页交给标题 [LOGO]，其余页面直接交给导航栏
+    const morphed = (await this.morphToHeadline()) || (await this.morphToNavbar());
 
     // 交接已把 LOGO 送到站名处，遮罩无需再播 0.8s 淡出拖尾
     if (morphed && this.overlay) this.overlay.style.transition = 'none';
@@ -568,7 +604,7 @@ export class LoadingOverlayManager {
       this.persistVisitRecord(latestWebVersion);
 
       await this.waitMinSplash();
-      if (!this.canMorph()) await this.fadeOutAllPanels();
+      if (!this.canMorphToHeadline() && !this.canMorphToNavbar()) await this.fadeOutAllPanels();
       this.dismiss(resolve, /* userInitiated */ false);
       return;
     }

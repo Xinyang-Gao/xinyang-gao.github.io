@@ -75,8 +75,11 @@
   pointer-events: auto;
 }
 
-/* ---------- Logo：衬线 wordmark ---------- */
+/* ---------- Logo：默认只显示衬线文字，LOGO 槽位留空 ----------
+   槽位始终占据布局宽度（visibility 隐藏而非 display:none），
+   因此欢迎遮罩 / 首页标题交接时都能直接量到稳定的目标 rect。 */
 .nav-logo {
+  position: relative;
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -85,6 +88,10 @@
 }
 .nav-logo::after { content: none; }
 .logo-text {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   display: inline-block;
   font-family: var(--font-serif);
   font-size: 1.15rem;
@@ -93,7 +100,7 @@
   line-height: 1;
   color: var(--text-color);
   white-space: nowrap;
-  transition: color 0.25s ease;
+  transition: color 0.25s ease, opacity 0.3s ease, visibility 0.3s ease;
 }
 .logo-text::first-letter { color: var(--accent-color); }
 .logo-text::after {
@@ -105,26 +112,37 @@
 .nav-logo:hover .logo-text { color: var(--accent-color); }
 .nav-logo:hover .logo-text::after { transform: translateY(-2px); }
 
-/* ---------- Logo：品牌 SVG（覆盖层消失后勾边登场） ---------- */
-/* 容器默认隐藏，样式见 components.css 的 .brand-logo */
+/* ---------- 品牌 SVG 槽位 ---------- */
 .nav-logo-mark {
-  --brand-stroke-width: 30;
+  position: relative;
+  display: block;
   width: 112px;
+  aspect-ratio: 3355 / 1050;
   flex-shrink: 0;
   color: var(--text-color);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, color 0.25s ease;
 }
-/* SVG 就绪后隐藏文字降级层，仅保留给读屏器 */
-.navbar.logo-ready .logo-text {
+.nav-logo-mark .brand-svg {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
+/* LOGO 落位完成 */
+.navbar.has-logo .nav-logo-mark {
+  opacity: 1;
+  visibility: visible;
+}
+.navbar.has-logo .logo-text,
+.navbar.is-receiving-logo .logo-text {
+  opacity: 0;
+  visibility: hidden;
+}
+/* 交接途中：槽位可测、但真 LOGO 还没显形，等待飞行体落位 */
+.navbar.is-receiving-logo .nav-logo-mark { visibility: visible; }
 .nav-logo:hover .nav-logo-mark { color: var(--accent-color); }
 
 /* ---------- 导航菜单 ---------- */

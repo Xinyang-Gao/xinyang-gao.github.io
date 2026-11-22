@@ -152,11 +152,7 @@ export class AppInitializer {
       this.navbarInstance.playEntranceAnimation();
     }
 
-    // 导航栏入场过半后开始勾边（2s），避免两个动画抢视觉焦点
-    window.setTimeout(() => {
-      this.navbarInstance?.playLogoDraw();
-    }, 260);
-
+    // 导航栏 LOGO 不再单独勾边登场：由欢迎遮罩或首页标题的交接动画落位
     document.body.setAttribute('data-loaded', 'true');
     console.log('[AppInitializer] 初始化完成');
 

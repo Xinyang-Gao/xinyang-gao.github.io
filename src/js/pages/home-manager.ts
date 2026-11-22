@@ -3,6 +3,7 @@ import { PageBase } from '/js/core/page-manager.js';
 import { dataService } from '/js/core/data-service.js';
 import { CONFIG, Utils } from '/js/core/core.js';
 import { scrollDispatcher } from '/js/core/scroll-dispatcher.js';
+import { mountStaticBrand } from '/js/ui/logo-handoff.js';
 import { fetchAndReplaceContent } from '/js/router/router.js';
 import { clearGroundContent, setGroundContent } from '/js/ui/ground.js';
 import { ensureWeather, subscribeWeather, type WeatherInfo } from '/js/core/weather-service.js';
@@ -278,6 +279,9 @@ export class HomePageManager extends PageBase {
     const sky = document.querySelector<HTMLElement>('.home-sky');
     const headline = document.querySelector<HTMLElement>('.sky-headline');
     const stage = document.querySelector<HTMLElement>('.home-stage');
+    // 标题里的 [LOGO]：与遮罩、导航栏共用同一份 SVG 母版
+    const logoSlot = document.getElementById('headlineLogo');
+    if (logoSlot) void mountStaticBrand(logoSlot, 'headline-logo-svg');
     if (!sky || !headline) return;
 
     const layers = Array.from(headline.querySelectorAll<HTMLElement>('[data-depth]')).map((el) => ({
