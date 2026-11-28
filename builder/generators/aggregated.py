@@ -597,6 +597,7 @@ class AggregatedGenerator(OutputGenerator):
             <div class="container">
                 <h2>{title}</h2>
                 <p>{desc}</p>
+                <div id="search-container"><input type="text" id="search-input" placeholder="搜索{title}..."><select id="search-field"><option value="all">全部</option><option value="title">标题</option><option value="tag">标签</option><option value="date">日期</option></select></div>
                 {tags_html}
                 <div class="sort-controls"><label for="sort-order">排序方式：</label><select id="sort-order"><option value="updated_asc">按更新时间升序</option><option value="updated_desc" selected>按更新时间降序</option><option value="wordcount_asc">按字数升序</option><option value="wordcount_desc">按字数降序</option><option value="date_asc">按发布日期升序</option><option value="date_desc">按发布日期降序</option></select></div>
                 <div id="{type_name}s-list-container">{list_html}</div>

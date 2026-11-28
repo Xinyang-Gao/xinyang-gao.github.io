@@ -112,6 +112,45 @@
   color: inherit;
 }
 
+/* ---------- 搜索 ---------- */
+#search-container {
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+#search-input {
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  width: 100%;
+  background: var(--surface-color);
+  color: var(--text-color);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+#search-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+#search-field {
+  padding: 8px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  background: var(--surface-color);
+  color: var(--text-color);
+  cursor: pointer;
+  width: 100%;
+  transition: border-color var(--transition-fast);
+}
+#search-field:focus {
+  border-color: var(--accent-color);
+}
+
 /* ---------- 排序控件 ---------- */
 .sort-controls {
   margin: 16px 0;
@@ -1002,6 +1041,13 @@
   .tag { padding: 5px 14px; }
   .tags-filter { padding: 14px 20px; gap: 10px; }
   .tag-button { padding: 5px 14px; }
+  #search-container {
+    flex-direction: row;
+    gap: 14px;
+    align-items: center;
+  }
+  #search-input { width: 280px; flex: 1; }
+  #search-field { width: auto; }
   .sort-controls select { min-width: 160px; }
   .work-details-content { padding: 28px; }
   .work-details-title { font-size: 1.8rem; }
@@ -1015,6 +1061,8 @@
 @media (min-width: 768px) {
   .tags { padding-top: 12px; gap: 12px; }
   .tags-filter { margin: 24px 0; padding: 16px 24px; }
+  #search-container { margin: 24px 0; }
+  #search-input { width: 320px; padding: 12px 20px; }
   .sort-controls { margin: 20px 0; padding: 16px 24px; }
   .sort-controls select { padding: 8px 12px; min-width: 180px; }
   .work-details-content { padding: 36px; }
@@ -1076,9 +1124,15 @@
 
 @media (min-width: 1024px) {
   .tags-filter { margin: 28px 0; }
+  #search-container { margin: 28px 0; }
   .sort-controls { margin: 20px 0; }
   .work-details-envelope { width: 750px; }
   .floating-buttons { bottom: 28px; right: 28px; }
+}
+
+@media (min-width: 481px) and (max-width: 767px) {
+  #search-container { flex-wrap: wrap; }
+  #search-input { width: 100%; }
 }
 
 @media (max-width: 480px) {

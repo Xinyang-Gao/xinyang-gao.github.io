@@ -106,16 +106,18 @@ function collectVersions() {
   for (const name of shards) {
     const versions = itemsFrom(readJson(`json/version/${name}`), 'versions');
     for (const version of versions) {
+      const id = version.id ?? pages.length;
       const changes = (version.changes || [])
         .map((change) => `${change.type || ''} ${change.description || ''}`.trim())
         .filter(Boolean)
         .join(' ');
       pages.push({
-        file: `timeline-version-${version.id ?? pages.length}.html`,
-        title: `版本 ${version.version || version.id}`,
+        file: `timeline-version-${id}.html`,
+        title: `版本 ${version.version || id}`,
         type: '更新日志',
         date: version.date || '',
-        target: '/timeline/',
+        // 每条日志带独立锚点：否则搜索结果按 target 去重后只剩一条
+        target: `/timeline/#version-${id}`,
         body: changes || version.description || '',
       });
     }

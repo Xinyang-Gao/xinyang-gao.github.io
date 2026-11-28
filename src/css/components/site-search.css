@@ -101,6 +101,61 @@
   outline: none;
 }
 
+/* ---------- 页面内联搜索框（时间线 / 404） ---------- */
+.error-search-hint {
+  margin: 26px 0 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: color-mix(in srgb, var(--text-color) 65%, transparent);
+}
+
+.site-search-inline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(300px, 100%);
+}
+.site-search-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--text-color) 68%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.site-search-scope input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent-color);
+  cursor: pointer;
+}
+
+/* 内联结果面板：跟随各自的挂载点，而不是导航栏 */
+.site-search-panel.is-inline {
+  top: calc(100% + 8px);
+  z-index: 20;
+  gap: 8px;
+  padding: 12px;
+}
+[data-site-search][data-align="right"] .site-search-panel.is-inline {
+  right: 0;
+  width: min(520px, calc(100vw - 32px));
+}
+[data-site-search][data-align="center"] .site-search-panel.is-inline {
+  left: 0;
+  width: 100%;
+}
+[data-site-search][data-align="center"] .site-search-inline {
+  width: min(420px, 100%);
+  margin: 0 auto;
+}
+[data-site-search][data-align="center"] .site-search-box {
+  margin-top: 4px;
+}
+
 /* ---------- 状态与结果 ---------- */
 .site-search-status {
   margin: 0;
@@ -194,6 +249,12 @@
   .site-search-panel { padding: 12px; gap: 8px; }
   .site-search-results { max-height: 48vh; }
   .site-search-foot span:last-child { display: none; }
+  .site-search-inline { min-width: 100%; }
+  [data-site-search][data-align] .site-search-panel.is-inline {
+    width: calc(100vw - 32px);
+    right: auto;
+    left: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
