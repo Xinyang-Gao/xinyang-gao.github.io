@@ -10,6 +10,15 @@ import { cssPipeline } from './scripts/css-pipeline.mts';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const r = (...parts: string[]) => resolve(root, ...parts);
 
+/**
+ * MINIFY=0 是「改造前对照 / 本地调试」开关：
+ *   - Vite 回到默认 minify（不启用 Terser 的 mangle / 多轮 compress）
+ *   - scripts/build.mjs 跳过第三步产物压缩
+ * 于是这一轮 dist 恰好等价于引入压缩改造之前的构建产物，
+ * 可以直接与完整构建做同轮次的体积与内容保真对比。
+ */
+const minifyDisabled = process.env.MINIFY === '0' || process.env.MINIFY === 'false';
+
 export default defineConfig({
   root,
   base: '/',
@@ -52,6 +61,33 @@ export default defineConfig({
     target: 'es2020',
     assetsDir: 'assets',
     sourcemap: false,
+    /**
+     * JS 压缩：用 Terser 取代默认的 oxc/esbuild minify。
+     * 除了删空白与注释，Terser 还会做标识符缩短（mangle）和多轮死代码消除，
+     * 压缩率更高。terser 是 Vite 的可选依赖，已加入 devDependencies。
+     *
+     * mangle.toplevel 必须保持 false：产物是多 chunk ESM，chunk 之间的
+     * import/export 名称由 Rollup 生成并相互引用；单独改写某个 chunk 的
+     * 顶层名字会打断跨 chunk 引用。局部变量名缩短不受此限制，照常生效。
+     */
+    minify: minifyDisabled ? undefined : 'terser',
+    terserOptions: {
+      module: true,
+      maxWorkers: 4,
+      compress: {
+        passes: 2,
+        drop_debugger: true,
+        // 保留 console.*：站点依赖它输出调试与第三方库状态
+        drop_console: false,
+      },
+      mangle: {
+        toplevel: false,
+      },
+      format: {
+        // 保留 /*! LICENSE */ 等许可声明，其余注释一律移除
+        comments: /^!/,
+      },
+    },
     // 产物体积统计需要额外压缩计算，CI 上无意义且拖慢构建
     reportCompressedSize: false,
     chunkSizeWarningLimit: 1024,

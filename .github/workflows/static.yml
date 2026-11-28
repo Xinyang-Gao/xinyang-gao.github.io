@@ -101,9 +101,10 @@ jobs:
           PY
 
       # ---------- 构建 ----------
-      # 说明：npm run build 由 scripts/build.mjs 串起两侧：
+      # 说明：npm run build 由 scripts/build.mjs 串起三步：
       #       1) python run.py --ci（GitHub Actions 自动注入 CI=true）
-      #       2) vite build（TS 打包 + CSS 压缩合并）
+      #       2) vite build（TS 打包 + Terser 压缩 JS + Lightning CSS 压缩合并 CSS）
+      #       3) scripts/minify-assets.mjs（压缩 HTML / 静态 CSS / 静态 JS 并写压缩报告）
       #       uv run --no-sync 把 .venv/bin 加进 PATH，编排脚本里的 python 才会
       #       解析到装好依赖的解释器；SKIP_NETWORK 让内容侧彻底离线。
       #       CI 每次都是全新检出，不存在 .build_state.json，天然等价于全量构建，
@@ -113,6 +114,12 @@ jobs:
         run: uv run --no-sync npm run build
         env:
           SKIP_NETWORK: "true"
+
+      # ---------- 质量门禁：压缩有效性 ----------
+      # 校验 minify-report.json、HTML 无注释、OG/LD+JSON 完整、本地资源未断链、
+      # 压缩后的 JS/CSS 仍可解析。压缩步骤静默失败或把页面压坏时在这里拦下。
+      - name: Verify minified output
+        run: npm run verify:minified
 
       # ---------- 质量门禁：产物冒烟检查 ----------
       # 关键产物缺失（生成器静默失败、增量误判）时拒绝部署半成品
@@ -157,6 +164,11 @@ jobs:
             || { echo "::error::index.html 缺少 OG 标签"; missing=1; }
           grep -q 'rel="canonical"' dist/index.html \
             || { echo "::error::index.html 缺少 canonical"; missing=1; }
+          # 产物压缩必须执行过，且 HTML 注释已被移除
+          test -s dist/json/minify-report.json \
+            || { echo "::error::缺少压缩报告 dist/json/minify-report.json"; missing=1; }
+          ! grep -q '<!--' dist/index.html \
+            || { echo "::error::index.html 仍含 HTML 注释，压缩未生效"; missing=1; }
           # favicon 不得回退到未压缩的大文件（205KB 事故回归保护）
           fav_size=$(stat -c %s dist/favicon.ico)
           if [ "$fav_size" -gt 50000 ]; then

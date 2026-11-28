@@ -9,7 +9,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/Xinyang-Gao/xinyang-gao.github.io/issues"
   },
@@ -26,11 +26,15 @@
     "format:check": "biome format src/js scripts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run lint:py",
     "build:content": "python run.py",
-    "build:frontend": "vite build"
+    "build:frontend": "vite build",
+    "minify": "node scripts/minify-assets.mjs",
+    "verify:minified": "node scripts/verify-minified.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
+    "html-minifier-terser": "^7.2.0",
     "lightningcss": "^1.33.0",
+    "terser": "^5.51.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.0"
   },

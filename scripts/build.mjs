@@ -2,14 +2,18 @@
  * 统一构建入口：内容侧（Python）+ 前端侧（Vite）。
  *
  * 过去是 `python run.py` 作为主进程、内部再 spawn `npm run build`，
- * 两套运行时互相嵌套。现在反转为主从关系：
- *   1. python run.py      生成 HTML / RSS / sitemap / JSON，并同步 src/public
- *   2. vite build         编译 TypeScript、压缩并合并 CSS
+ * 两套运行时互相嵌套。现在反转为主从关系，完整构建共三步：
+ *   1. python run.py              生成 HTML / RSS / sitemap / JSON，同步 src/public
+ *   2. vite build                 编译 TypeScript、Terser 压缩 JS、Lightning CSS 压缩合并 CSS
+ *   3. scripts/minify-assets.mjs  压缩 Vite 覆盖不到的 HTML / 静态 CSS / 静态 JS
  *
- * 两个步骤都写 dist，但互不覆盖：Python 负责文本产物与 publicDir 原样文件，
- * Vite 只写 dist/js 与 dist/css（emptyOutDir: false）。
+ * 前两步都写 dist，但互不覆盖：Python 负责文本产物与 publicDir 原样文件，
+ * Vite 只写 dist/js 与 dist/css（emptyOutDir: false）。第三步原地改写 dist 文本。
  *
  * GitHub Actions 会自动注入 CI=true，脚本据此给 Python 加 --ci 严格模式。
+ * MINIFY=0 同时让 Vite 回到默认 minify 并跳过第三步，产出的 dist 等价于
+ * 「引入压缩改造之前」的构建产物，可用于同轮次的体积 / 内容保真对比；
+ * CI 不设置该变量。
  *
  * 透传参数：`npm run build -- --clean` / `-- --offline` / `-- --no-parallel`
  * 会原样交给 `python run.py`，方便发布前做干净全量构建。
@@ -41,8 +45,16 @@ function run(command, args, label) {
 // 1) 内容侧：HTML / RSS / sitemap / 统计 JSON / 静态资源
 run(process.env.PYTHON || 'python', ['run.py', ...(CI ? ['--ci'] : []), ...extra], '内容构建');
 
-// 2) 前端侧：TypeScript 打包 + CSS 压缩合并。
+// 2) 前端侧：TypeScript 打包 + Terser 压缩 JS + CSS 压缩合并。
 //    直接调用 vite 的 bin 而不是 npm run，跨 Windows 无需处理 .cmd 后缀。
 run(process.execPath, [resolve(ROOT, 'node_modules/vite/bin/vite.js'), 'build'], '前端构建');
+
+// 3) 产物压缩：HTML / 静态 CSS / 静态 JS，并写出 dist/json/minify-report.json。
+//    MINIFY=0 时跳过，方便本地对照调试未压缩的中间产物。
+if (process.env.MINIFY === '0' || process.env.MINIFY === 'false') {
+  console.log('\n[build] 已跳过 Terser 与产物压缩（MINIFY=0）：dist 为改造前等价基线，请勿直接部署');
+} else {
+  run(process.execPath, [resolve(ROOT, 'scripts/minify-assets.mjs')], '产物压缩');
+}
 
 console.log('\n[build] 全部完成');
