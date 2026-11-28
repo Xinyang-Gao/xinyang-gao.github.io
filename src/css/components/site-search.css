@@ -1,0 +1,204 @@
+/* ============================================
+   components/site-search.css
+   导航栏全站搜索的自定义 UI。
+   输入框沿用列表页原有的视觉规范（同样的边框、圆角、focus ring），
+   不引入 Pagefind 自带的 pagefind-ui.css。
+   ============================================ */
+
+/* ---------- 导航栏入口 ---------- */
+.nav-search-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.nav-search-toggle:hover,
+.nav-search-toggle:focus-visible,
+.nav-search-toggle.active {
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: var(--accent-color);
+  outline: none;
+}
+
+/* ---------- 展开面板 ---------- */
+.site-search-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(520px, calc(100vw - 32px));
+  padding: 14px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.site-search-panel[hidden] { display: none; }
+
+/* ---------- 输入框（与 #search-input 同款） ---------- */
+.site-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.site-search-icon {
+  position: absolute;
+  left: 16px;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--text-color) 55%, transparent);
+  pointer-events: none;
+}
+.site-search-input {
+  width: 100%;
+  padding: 10px 42px 10px 40px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  background: var(--surface-color);
+  color: var(--text-color);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.site-search-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+.site-search-input::-webkit-search-cancel-button { cursor: pointer; }
+
+.site-search-close {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: color-mix(in srgb, var(--text-color) 60%, transparent);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.site-search-close:hover,
+.site-search-close:focus-visible {
+  background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  color: var(--accent-color);
+  outline: none;
+}
+
+/* ---------- 状态与结果 ---------- */
+.site-search-status {
+  margin: 0;
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--text-color) 62%, transparent);
+}
+.site-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(56vh, 460px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.site-search-result-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.site-search-result:hover .site-search-result-link,
+.site-search-result.is-active .site-search-result-link,
+.site-search-result-link:focus-visible {
+  background: var(--surface-color-secondary);
+  border-color: var(--border-color);
+  outline: none;
+}
+.site-search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-search-result-type {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  color: var(--accent-color);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.site-search-result-date {
+  font-size: 0.72rem;
+  color: color-mix(in srgb, var(--text-color) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.site-search-result-external {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--text-color) 50%, transparent);
+}
+.site-search-result-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.site-search-result-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--text-color) 68%, transparent);
+}
+.site-search-result-excerpt mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent-color) 22%, transparent);
+  color: inherit;
+}
+
+.site-search-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.72rem;
+  color: color-mix(in srgb, var(--text-color) 50%, transparent);
+}
+
+@media (max-width: 480px) {
+  .site-search-panel { padding: 12px; gap: 8px; }
+  .site-search-results { max-height: 48vh; }
+  .site-search-foot span:last-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-search-toggle,
+  .site-search-input,
+  .site-search-result-link,
+  .site-search-close { transition: none; }
+}

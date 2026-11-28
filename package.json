@@ -28,12 +28,14 @@
     "build:content": "python run.py",
     "build:frontend": "vite build",
     "minify": "node scripts/minify-assets.mjs",
+    "build:search": "node scripts/pagefind-prepare.mjs && node scripts/pagefind-build.mjs",
     "verify:minified": "node scripts/verify-minified.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
     "html-minifier-terser": "^7.2.0",
     "lightningcss": "^1.33.0",
+    "pagefind": "^1.5.2",
     "terser": "^5.51.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.0"

@@ -1,13 +1,15 @@
 /**
  * 产物压缩：处理 Vite 负责不到的 HTML / CSS / JS。
  *
- * 构建分三步（scripts/build.mjs）：
+ * 构建分四步（scripts/build.mjs）：
  *   1. python run.py   —— 生成 HTML / RSS / sitemap / JSON，并同步 src/public 等静态资源
  *   2. vite build      —— TS 打包 + Terser 压缩 JS + Lightning CSS 压缩合并 CSS
- *   3. 本脚本          —— 压缩上面两步没有覆盖的文本产物
+ *   3. 本脚本          —— 注入 Pagefind 标注，并压缩上面两步没有覆盖的文本产物
+ *   4. pagefind        —— 生成动态内容的索引页，对最终 HTML 建索引
  *
  * 分工：
  *   · HTML（Python 生成器、模板页、works 子页面）→ html-minifier-terser
+ *     压缩前先由 scripts/pagefind-annotate.mjs 注入 data-pagefind-body / meta；
  *     去注释、折叠空白、压缩内联 <script>/<style>；保守折叠保留必要空格，
  *     <pre>/<textarea> 与 JSON-LD 等数据脚本原样保留。含非法 HTML 的历史页面
  *     自动降级到 scripts/minify-options.mjs 的正则兜底压缩。
@@ -27,6 +29,7 @@ import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'n
 import { dirname, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compressCss, compressHtml, compressJs } from './minify-options.mjs';
+import { GENERATED_DIRS, annotateHtml } from './pagefind-annotate.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -51,6 +54,9 @@ function relOf(file) {
 }
 
 function classify(rel, kind) {
+  // dist/pagefind/（索引分片、wasm、加载器）与 dist/_search/（索引专用页）
+  // 由后续步骤生成且已是发布态，重复运行本脚本时不能二次压缩。
+  if (GENERATED_DIRS.test(rel)) return 'generated';
   if (kind === 'html') return 'process';
   if (kind === 'css') {
     if (VITE_CSS.test(rel)) return 'vite';
@@ -102,7 +108,9 @@ async function main() {
       let output;
       let strategy;
       if (kind === 'html') {
-        const result = await compressHtml(source);
+        // 标注在压缩前注入：最终产物是「带 data-pagefind-* 的压缩态」，
+        // 报告字节数准确，幂等复检也不会因为属性位置变化而误判。
+        const result = await compressHtml(annotateHtml(rel, source));
         output = result.code;
         strategy = result.strategy;
         if (strategy === 'regex-fallback') fallbacks.push(rel);
@@ -147,6 +155,7 @@ async function main() {
     strategy: {
       html: 'html-minifier-terser (removeComments + collapseWhitespace + minifyJS/minifyCSS)',
       htmlFallback: 'regex fallback (removeComments + collapseWhitespace only)',
+      pagefind: 'data-pagefind-body / data-pagefind-meta injected before HTML minify',
       css: 'lightningcss transform (minify: true)',
       js: 'terser (compress passes:2 + mangle + drop comments)',
       jsBundles: 'vite build with build.minify="terser"',
@@ -172,7 +181,7 @@ async function main() {
     `[minify] CSS  ${groups.css.processed} 个: ${fmt(groups.css.before)} → ${fmt(groups.css.after)} (-${(groups.css.ratio * 100).toFixed(1)}%)`,
   );
   console.log(
-    `[minify] 合计 ${total.processed} 个文件，节省 ${fmt(total.saved)} (-${(total.ratio * 100).toFixed(1)}%)；跳过 ${skipped.length} 个（Vite 产物 / 已压缩第三方库）`,
+    `[minify] 合计 ${total.processed} 个文件，节省 ${fmt(total.saved)} (-${(total.ratio * 100).toFixed(1)}%)；跳过 ${skipped.length} 个（Vite 产物 / 预压缩库 / Pagefind 生成物）`,
   );
   if (fallbacks.length) {
     console.log(

@@ -49,42 +49,17 @@ function sortByField(items: Item[], order: string): Item[] {
   return sorted;
 }
 
-function filterAndSort(
-  items: Item[],
-  query: string,
-  field: string,
-  selectedTags: string[],
-  sortOrder: string,
-): Item[] {
+/**
+ * 关键词检索已交给导航栏的 Pagefind 全站搜索，这里只保留标签筛选与排序。
+ * URL 里的 tags / sort 仍然是页面的本地状态，继续双向同步。
+ */
+function filterAndSort(items: Item[], selectedTags: string[], sortOrder: string): Item[] {
   let result = [...items];
 
   if (selectedTags && selectedTags.length > 0) {
     result = result.filter((item) => {
       const tags = Utils.getTags(item);
       return tags.some((t) => selectedTags.includes(t));
-    });
-  }
-
-  if (query && query.trim() !== '') {
-    const ql = query.toLowerCase().trim();
-    result = result.filter((item) => {
-      const title = (item.title || '').toLowerCase();
-      const tags = Utils.getTags(item);
-
-      switch (field) {
-        case 'title':
-          return title.includes(ql);
-        case 'tag':
-          return tags.some((t) => t.toLowerCase().includes(ql));
-        case 'date':
-          return (item.date || '').includes(query);
-        default:
-          return (
-            title.includes(ql) ||
-            tags.some((t) => t.toLowerCase().includes(ql)) ||
-            (item.date || '').includes(query)
-          );
-      }
     });
   }
 
@@ -268,8 +243,6 @@ export class SearchController {
   private isDestroyed = false;
   private tagsInitialized = false;
 
-  private input: HTMLInputElement | null = null;
-  private field: HTMLSelectElement | null = null;
   private sortSelect: HTMLSelectElement | null = null;
   private tagsContainer: HTMLElement | null = null;
 
@@ -289,23 +262,19 @@ export class SearchController {
   private init(retry = 0): void {
     if (this.isDestroyed) return;
 
-    this.input = document.getElementById('search-input') as HTMLInputElement | null;
-    this.field = document.getElementById('search-field') as HTMLSelectElement | null;
     this.sortSelect = document.getElementById('sort-order') as HTMLSelectElement | null;
     this.tagsContainer = document.getElementById(`${this.page}-tags-filter`);
 
-    if (!this.input || !this.field) {
+    if (!this.sortSelect || !this.tagsContainer) {
       if (retry < 3) {
         const t = window.setTimeout(() => this.init(retry + 1), 1000 * (retry + 1));
         this.stack.addTimeout(t);
         return;
       }
-      console.error(`[SearchController] 搜索元素在 ${this.page} 页面中未找到，放弃初始化`);
+      console.error(`[SearchController] 筛选控件在 ${this.page} 页面中未找到，放弃初始化`);
       return;
     }
 
-    const inputHandler = Utils.debounce(() => this.runSearch(), 300);
-    const fieldHandler = () => this.runSearch();
     const sortHandler = () => {
       this.sortOrder = this.sortSelect!.value;
       this.runSearch();
@@ -318,11 +287,7 @@ export class SearchController {
       }
     };
 
-    this.stack.addEventListener(this.input, 'input', inputHandler as EventListener);
-    this.stack.addEventListener(this.field, 'change', fieldHandler as EventListener);
-    if (this.sortSelect) {
-      this.stack.addEventListener(this.sortSelect, 'change', sortHandler as EventListener);
-    }
+    this.stack.addEventListener(this.sortSelect, 'change', sortHandler as EventListener);
     this.stack.addEventListener(window, 'popstate', popstateHandler as EventListener);
 
     this.restoreFromURL();
@@ -368,15 +333,13 @@ export class SearchController {
     const data = await this.getData();
     if (!data) return;
 
-    const q = this.input?.value.trim() || '';
-    const field = this.field?.value || 'all';
     const items = pickItems(data, this.page);
 
     const token = ++this.renderToken;
 
     if (!skipUpdateURL) this.updateURL();
 
-    const result = filterAndSort(items, q, field, this.selectedTags, this.sortOrder);
+    const result = filterAndSort(items, this.selectedTags, this.sortOrder);
 
     const container = document.getElementById(`${this.page}-list-container`);
     if (container) {
@@ -434,15 +397,11 @@ export class SearchController {
 
   private updateURL(): void {
     const params = new URLSearchParams(location.search);
-    const q = this.input?.value.trim() || '';
-    const field = this.field?.value || 'all';
     const sort = this.sortSelect?.value || 'date_desc';
 
-    // 三元表达式当语句用会被 lint 判为 noUnusedExpressions，且可读性差 → if/else
-    if (q) params.set('q', q);
-    else params.delete('q');
-    if (field && field !== 'all') params.set('field', field);
-    else params.delete('field');
+    // 旧链接里可能还带着 q / field，顺手清掉，避免状态残留
+    params.delete('q');
+    params.delete('field');
     if (sort && sort !== 'date_desc') params.set('sort', sort);
     else params.delete('sort');
     if (this.selectedTags.length) {
@@ -471,8 +430,6 @@ export class SearchController {
 
   private restoreFromURL(): void {
     const params = new URLSearchParams(location.search);
-    if (this.input) this.input.value = params.get('q') || '';
-    if (this.field) this.field.value = params.get('field') || 'all';
 
     if (this.sortSelect) {
       const sort = params.get('sort') || 'date_desc';

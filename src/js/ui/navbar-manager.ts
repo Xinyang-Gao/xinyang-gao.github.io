@@ -7,6 +7,7 @@ import { CONFIG, Utils, onNavigation } from '/js/core/core.js';
 import { DisposableStack } from '/js/core/disposable-stack.js';
 import { initThemeToggle } from '/js/ui/theme.js';
 import { flyBrand, mountStaticBrand } from '/js/ui/logo-handoff.js';
+import { initSiteSearch } from '/js/ui/site-search.js';
 
 const SITE_NAME = 'GaoXinYang';
 const CSS_PATH = '/css/components/navbar.css';
@@ -114,6 +115,17 @@ export class NavbarManager {
     const actions = document.createElement('div');
     actions.className = 'nav-actions';
 
+    const searchToggle = document.createElement('button');
+    searchToggle.type = 'button';
+    searchToggle.className = 'nav-search-toggle';
+    searchToggle.setAttribute('aria-label', '打开全站搜索');
+    searchToggle.setAttribute('aria-controls', 'siteSearchPanel');
+    searchToggle.setAttribute('aria-expanded', 'false');
+    const searchIcon = document.createElement('i');
+    searchIcon.className = 'fas fa-search';
+    searchIcon.setAttribute('aria-hidden', 'true');
+    searchToggle.appendChild(searchIcon);
+
     const themeSwitch = document.createElement('label');
     themeSwitch.className = 'theme-switch';
     const themeInput = document.createElement('input');
@@ -133,7 +145,7 @@ export class NavbarManager {
     mobileToggle.setAttribute('aria-label', '打开导航菜单');
     for (let i = 0; i < 3; i++) mobileToggle.appendChild(document.createElement('span'));
 
-    actions.append(themeSwitch, mobileToggle);
+    actions.append(searchToggle, themeSwitch, mobileToggle);
     navbar.appendChild(actions);
     return navbar;
   }
@@ -259,7 +271,9 @@ export class NavbarManager {
       return;
     }
     const busy =
-      navbar?.classList.contains('active') || (navbar?.contains(document.activeElement) ?? false);
+      navbar?.classList.contains('active') ||
+      !!navbar?.querySelector('.site-search-panel:not([hidden])') ||
+      (navbar?.contains(document.activeElement) ?? false);
 
     if (y <= HIDE_AFTER || busy) {
       this.setHidden(false);
@@ -511,6 +525,7 @@ export class NavbarManager {
     initThemeToggle();
     initNavigation();
     initMobileMenuToggle();
+    initSiteSearch(navbar);
 
     this.createTitlePlaceholder();
     this.mountLogo();

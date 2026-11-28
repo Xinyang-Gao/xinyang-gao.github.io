@@ -96,21 +96,6 @@
     align-items: center;
     flex-wrap: wrap;
 }
-#timeline-search {
-    padding: 8px 16px;
-    border: 1px solid var(--border-color, #e8e2db);
-    border-radius: var(--radius-full, 30px);
-    font-family: var(--font-sans, inherit);
-    font-size: 0.9rem;
-    background: var(--surface-color, #fff);
-    color: var(--text-color, #2c2c2c);
-    min-width: 180px;
-    transition: var(--transition-ui-ease);
-}
-#timeline-search:focus {
-    border-color: var(--accent-color, #ab4f57);
-    box-shadow: 0 0 0 3px rgba(171, 79, 87, 0.15);
-}
 
 /* ============================================
    统计摘要
@@ -670,7 +655,6 @@
         min-width: 100px;
     }
     .btn-secondary { font-size: 0.8rem; padding: 6px 16px; }
-    #timeline-search { font-size: 0.85rem; padding: 7px 14px; min-width: 0; width: 100%; }
 
     .timeline-year-title { font-size: 1.4rem; }
 

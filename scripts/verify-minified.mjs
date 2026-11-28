@@ -6,7 +6,8 @@
  *   2. HTML 去注释、无标签缩进、OG/canonical/JSON-LD/入口脚本仍在，JSON-LD 仍是合法 JSON；
  *   3. HTML 引用的本地 /js、/css 资源都存在（压缩不改文件名，断链即失败）；
  *   4. 抽样把每个类别的产物再压缩一次，体积变化不超过 2%（即已处于压缩态）；
- *   5. 被压缩过的 JS/CSS 仍能被引擎解析（语法回归保护）。
+ *   5. 被压缩过的 JS/CSS 仍能被引擎解析（语法回归保护）；
+ *   6. Pagefind 索引、页面标注、动态内容索引页与搜索面板样式都已产出。
  *
  * CI 里是冷构建，报告会显示实际节省；本地对已压缩 dist 重复运行 npm run minify 时
  * 节省为 0（报告 idempotentRun=true），此时靠第 4 项判断是否仍是压缩态，不会误判。
@@ -19,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 import { transform as transformCss } from 'lightningcss';
 import { minify as minifyJs } from 'terser';
 import { compressCss, compressHtml, compressJs } from './minify-options.mjs';
+import { GENERATED_DIRS } from './pagefind-annotate.mjs';
+import { DEFAULT_UI_FILES } from './pagefind-files.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -115,8 +118,45 @@ function checkIndexHtml() {
   }
 }
 
+/** 搜索索引：构建最后一步的产物必须齐全，页面标注也要落地 */
+function checkSearchIndex() {
+  const loader = join(DIST, 'pagefind', 'pagefind.js');
+  const entry = join(DIST, 'pagefind', 'pagefind-entry.json');
+  if (!existsSync(loader)) fail('缺少 dist/pagefind/pagefind.js：搜索索引未生成');
+  if (!existsSync(entry)) fail('缺少 dist/pagefind/pagefind-entry.json：索引清单未生成');
+  if (!existsSync(join(DIST, 'css', 'components', 'site-search.css'))) {
+    fail('缺少 dist/css/components/site-search.css：搜索面板样式未产出');
+  }
+  // 自定义 UI 的回归保护：Pagefind 默认皮肤不应混进部署产物
+  for (const name of DEFAULT_UI_FILES) {
+    if (existsSync(join(DIST, 'pagefind', name))) {
+      fail(`dist/pagefind/${name} 未被清理：搜索应保持自定义 UI`);
+    }
+  }
+
+  const indexHtml = join(DIST, 'index.html');
+  if (existsSync(indexHtml) && !readFileSync(indexHtml, 'utf8').includes('data-pagefind-body')) {
+    fail('index.html 缺少 data-pagefind-body 标注');
+  }
+
+  const searchDir = join(DIST, '_search');
+  const pages = existsSync(searchDir)
+    ? readdirSync(searchDir).filter((name) => name.endsWith('.html'))
+    : [];
+  if (!pages.length) {
+    fail('dist/_search/ 为空：动态内容的索引页未生成');
+  } else {
+    const sample = readFileSync(join(searchDir, pages[0]), 'utf8');
+    if (!sample.includes('data-pagefind-body')) fail('索引页缺少 data-pagefind-body');
+    if (!sample.includes('data-pagefind-meta="target:')) fail('索引页缺少 target 元数据');
+  }
+  note(`搜索索引: ${pages.length} 个索引专用页，Pagefind 加载器与清单就位`);
+}
+
 function checkLocalAssets() {
-  const htmlFiles = walk(DIST).filter((f) => extname(f).toLowerCase() === '.html');
+  const htmlFiles = walk(DIST).filter(
+    (f) => extname(f).toLowerCase() === '.html' && !GENERATED_DIRS.test(relOf(f)),
+  );
   const seen = new Set();
   let missing = 0;
   for (const file of htmlFiles) {
@@ -187,8 +227,16 @@ async function checkSyntax(report) {
   for (const file of all) {
     const rel = relOf(file);
     const kind = extname(file).toLowerCase().slice(1);
-    // 第三方预压缩库与 Vite 已产出的 bundle 不重复做语法解析（由各自构建步骤保证）
-    if (rel.endsWith('.min.js') || rel.endsWith('.min.css') || !processed.has(rel)) continue;
+    // 第三方预压缩库、Vite bundle 与 Pagefind 生成物不重复做语法解析
+    // （后两者由各自构建步骤保证，且 wasm 加载器不是本项目源码）
+    if (
+      GENERATED_DIRS.test(rel) ||
+      rel.endsWith('.min.js') ||
+      rel.endsWith('.min.css') ||
+      !processed.has(rel)
+    ) {
+      continue;
+    }
     const code = readFileSync(file, 'utf8');
     try {
       if (kind === 'js') {
@@ -217,6 +265,7 @@ async function main() {
     const report = readReport();
     checkReport(report);
     checkIndexHtml();
+    checkSearchIndex();
     checkLocalAssets();
     await checkIdempotence(report);
     await checkSyntax(report);

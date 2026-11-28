@@ -1,0 +1,17 @@
+# Pagefind 索引配置（CLI 在项目根目录运行，读取本文件）
+# 产物输出到 dist/pagefind/，随 dist/ 一起部署，无需服务端配置。
+site: dist
+output_subdir: pagefind
+
+# 站内所有页面都是 <html lang="zh-CN">，Pagefind 会自动按中文分词建索引。
+# 不设 force_language，保留官方的自动语言检测。
+
+# 主内容由 data-pagefind-body 限定；这里再排掉正文里的占位/加载态，
+# 避免「加载中…」被索引成词条。script / style / noscript 由 Pagefind 默认排除。
+exclude_selectors:
+  - "#loading-overlay"
+  - "#pageTransition"
+  - ".stats-loading"
+  - ".loading-spinner"
+  - ".tag-loading"
+  - "form"

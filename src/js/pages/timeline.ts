@@ -87,7 +87,6 @@ export class TimelineManager extends PageBase {
   private yearCapsulesContainer: HTMLElement | null = null;
 
   private typeCheckboxes: NodeListOf<HTMLInputElement> | null = null;
-  private searchInput: HTMLInputElement | null = null;
 
   private allItems: TimelineItem[] = [];
   private articles: Article[] = [];
@@ -103,10 +102,8 @@ export class TimelineManager extends PageBase {
 
   private currentYear = 'all';
   private selectedTypes: Set<string> = new Set(['article', 'work', 'version']);
-  private searchQuery = '';
 
   private refreshCallback: (() => void) | null = null;
-  private searchDebounceTimer: number | null = null;
 
   /* ================= 生命周期 ================= */
 
@@ -118,7 +115,6 @@ export class TimelineManager extends PageBase {
     this.yearCapsulesContainer = document.getElementById('year-capsules-container');
 
     this.typeCheckboxes = document.querySelectorAll('.type-filter');
-    this.searchInput = document.getElementById('timeline-search') as HTMLInputElement | null;
 
     if (!this.container) return;
 
@@ -158,17 +154,12 @@ export class TimelineManager extends PageBase {
   }
 
   protected unmount(): void {
-    if (this.searchDebounceTimer) {
-      clearTimeout(this.searchDebounceTimer);
-      this.searchDebounceTimer = null;
-    }
     this.container = null;
     this.summary = null;
     this.yearFilter = null;
     this.resetButton = null;
     this.yearCapsulesContainer = null;
     this.typeCheckboxes = null;
-    this.searchInput = null;
     this.allItems = [];
     this.articles = [];
     this.works = [];
@@ -441,10 +432,6 @@ export class TimelineManager extends PageBase {
         if (this.yearFilter) this.yearFilter.value = 'all';
         this.typeCheckboxes?.forEach((cb) => (cb.checked = true));
         this.selectedTypes = new Set(['article', 'work', 'version']);
-        if (this.searchInput) {
-          this.searchInput.value = '';
-          this.searchQuery = '';
-        }
         this.renderTimeline();
         this.updateCapsulesActive();
       });
@@ -453,16 +440,6 @@ export class TimelineManager extends PageBase {
     if (this.typeCheckboxes) {
       this.typeCheckboxes.forEach((cb) => {
         this.stack.addEventListener(cb, 'change', () => this.updateTypeFilter());
-      });
-    }
-
-    if (this.searchInput) {
-      this.stack.addEventListener(this.searchInput, 'input', () => {
-        if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
-        this.searchDebounceTimer = window.setTimeout(() => {
-          this.searchQuery = this.searchInput!.value;
-          this.renderTimeline();
-        }, 300);
       });
     }
   }
@@ -485,14 +462,6 @@ export class TimelineManager extends PageBase {
       if (this.currentYear !== 'all') {
         const yearNum = parseInt(this.currentYear, 10);
         if (item.dateObj.getFullYear() !== yearNum) return false;
-      }
-      if (this.searchQuery.trim()) {
-        const q = this.searchQuery.trim().toLowerCase();
-        const title = (item.title || '').toLowerCase();
-        const desc = (item.description || '').toLowerCase();
-        const tags = (item.tags || []).join(' ').toLowerCase();
-        const versionNum = (item.versionNumber || '').toLowerCase();
-        return title.includes(q) || desc.includes(q) || tags.includes(q) || versionNum.includes(q);
       }
       return true;
     });

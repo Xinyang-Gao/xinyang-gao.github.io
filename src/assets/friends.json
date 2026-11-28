@@ -123,7 +123,12 @@
     {
       "name": "路过图床",
       "link": "https://imgchr.com/",
-      "desc": "图床服务"
+      "desc": "提供图床"
+    },
+    {
+      "name": "Pagefind",
+      "link": "https://github.com/pagefind/pagefind/",
+      "desc": "搜索功能"
     },
     {
       "name": "Font Awesome",
