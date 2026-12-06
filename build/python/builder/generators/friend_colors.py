@@ -10,7 +10,7 @@
 
 缓存说明：
   ``src/assets/friend_colors.json`` 是本生成器的**持久化缓存**，已随仓库提交。
-  新增友链时在**本地**跑一次 `npm run build`（或 `python run.py --force-colors`），
+  新增友链时在**本地**跑一次 `npm run build`（或 `python build/python/main.py --force-colors`），
   颜色即写入该 json 并随代码提交；GitHub Actions 读入后完全离线
   （`SKIP_NETWORK=true`），既不抓头像也不访问外部站点，因此部署不受友链站点
   可用性影响。CI 在构建前会校验缓存覆盖全部友链，缺一条就快速失败并提示本地补跑。

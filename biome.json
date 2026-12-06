@@ -8,7 +8,7 @@
   "files": {
     "includes": [
       "src/js/**",
-      "scripts/**",
+      "build/node/**",
       "!src/js/vendor/*.min.js"
     ]
   },

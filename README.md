@@ -11,7 +11,7 @@
 1. 项目速览 —— 这个站点是什么、有什么特性
 2. 快速开始 —— 安装、开发、构建、质量门禁
 3. 技术栈与版本锁定 —— 依赖真源与锁文件
-4. 构建管线 —— 四步构建、增量机制、命令行、站内搜索
+4. 构建管线 —— Vite 单入口、增量机制、命令行、站内搜索
 5. 产物压缩（HTML / JS / CSS） —— 压缩策略、注意事项、校验与调试
 6. 目录结构 —— 骨架与关键文件
 7. 前端架构 —— SPA、路由、数据流、性能
@@ -24,7 +24,7 @@
 
 ## 1. 项目速览
 
-这个仓库里没有后端服务。构建时，Python 把 Markdown、作品元数据、友链和更新日志转成 HTML、RSS、sitemap 和 JSON；Vite 把 TypeScript 打包成浏览器能直接用的 ESM；最后压缩 `dist/`、生成搜索索引，交给 GitHub Pages。评论、访问统计、天气、农历用的是外部服务，站点本身不跑这些。
+这个仓库里没有后端服务。构建以 `vite build` 为唯一入口：插件先调用 Python 把 Markdown、作品元数据、友链和更新日志转成 HTML、RSS、sitemap 和 JSON，Vite 自己把 TypeScript 打包成浏览器能直接用的 ESM，最后插件压缩 `dist/`、生成搜索索引并校验，交给 GitHub Pages。评论、访问统计、天气、农历用的是外部服务，站点本身不跑这些。
 
 站点大致由这些部分组成：
 
@@ -33,6 +33,7 @@
 - 图库 `/gallery/` 是独立页面，不加载 `main.js`，有自己的 Vite 入口，也不挂导航栏和页脚。
 - 主题、导航、图片查看器、弹窗、音乐播放器这些都用 TypeScript 和原生 CSS 写，没有引入前端框架。
 - Service Worker 按资源类型分别用 Cache First、Stale-While-Revalidate、Network First。`DataService` 负责内存缓存和并发去重。
+- 构建代码集中在 `build/`：Python 内容侧、Vite 插件、产物后处理各占一层，根目录只放配置文件。
 - HTML、JS、CSS 在构建时分别用 html-minifier-terser、Terser、Lightning CSS 压缩，并生成一份可以校验的压缩报告（见第 5 章）。
 - 搜索用 Pagefind，索引在构建期生成，浏览器端按需加载分片。输入框和结果列表是站点自己的样式，没用 Pagefind 自带的 UI。
 - Python 依赖用 `uv.lock`、Node 依赖用 `package-lock.json` 锁住；CI 和本地都按 `.python-version` / `.nvmrc` 选版本。
@@ -70,7 +71,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 npm run dev
 
 # 4) 发布前干净全量构建（唯一发布入口）
-npm run build -- --clean
+npm run build:clean
 ```
 
 ### 2.3 常用命令
@@ -78,21 +79,20 @@ npm run build -- --clean
 | 命令 | 作用 |
 |------|------|
 | `npm run dev` | 开发服务器 |
-| `npm run build` | 完整构建：内容侧 → 前端侧 → 产物压缩 → 搜索索引 |
-| `npm run build -- --clean` | 清空 `dist` 后全量重建（发布前推荐） |
-| `npm run build -- --offline` | 离线构建，跳过友链头像等网络请求 |
+| `npm run build` | 完整构建（= `vite build`）：内容 → 前端 → 压缩 → 索引 → 校验 |
+| `npm run build:clean` | 清空 `dist` 后全量重建（发布前推荐） |
+| `SKIP_NETWORK=true npm run build` | 离线构建，跳过友链头像等网络请求 |
 | `npm run build:content` | 只跑内容侧（HTML / RSS / sitemap / JSON / 静态资源） |
-| `npm run build:frontend` | 只跑前端（TS 打包 + JS/CSS 压缩）；**不含 HTML 压缩**，属中间态 |
 | `npm run minify` | 单独重跑产物压缩（幂等，可对已压缩 `dist` 再执行） |
 | `npm run verify:minified` | 校验压缩报告、页面完整性、资源引用、压缩态与搜索索引 |
 | `npm run build:search` | 只重建 Pagefind 索引（不重新压缩 HTML） |
 | `npm run typecheck` | `tsc --noEmit`（strict，`tsconfig.json`） |
-| `npm run lint` | Biome 检查 `src/js` 与 `scripts` |
-| `npm run lint:py` | Ruff 检查 `builder/` 与 `run.py` |
+| `npm run lint` | Biome 检查 `src/js` 与 `build/node` |
+| `npm run lint:py` | Ruff 检查 `build/python/` |
 | `npm run format:check` | Biome 格式检查 |
 | `npm run check` | 一次性跑完上面四项静态门禁 |
 
-> `MINIFY=0 npm run build` 会让 Vite 回到默认压缩，并跳过第三步压缩和第四步索引。产出的 `dist` 等价于引入压缩与搜索之前的产物，方便对照；这种 `dist` 不要部署。
+> `MINIFY=0 npm run build` 会让 Vite 回到默认 minify，并让 `finalizePlugin` 跳过压缩、搜索索引与校验。产出的 `dist` 等价于引入压缩与搜索之前的产物，方便对照；这种 `dist` 不要部署。
 
 ### 2.4 质量门禁
 
@@ -100,7 +100,7 @@ CI 的门禁链按顺序如下，任一步失败即停止部署：
 
 | 阶段 | 检查 |
 |------|------|
-| 构建前 | `ruff` → `tsc --noEmit` → `biome check`（三项静态门禁）；本地 `npm run check` 额外包含格式检查 |
+| 构建前 | `ruff`（`build/python`）→ `tsc --noEmit` → `biome check`（`src/js` + `build/node`）；本地 `npm run check` 额外包含格式检查 |
 | 构建前 | 友链主题色缓存覆盖校验（缺一条即快速失败，提示本地补跑） |
 | 构建后 | `npm run verify:minified` —— 压缩有效性、页面关键内容、资源断链、语法回归、搜索索引 |
 | 构建后 | `Smoke check dist` —— 关键产物存在、robots 绝对 Sitemap、sitemap 不含 404 页、index 有 OG / canonical、favicon 体积、`.well-known` 非空、压缩报告存在、HTML 无注释、搜索索引与索引页齐全 |
@@ -113,7 +113,8 @@ CI 的门禁链按顺序如下，任一步失败即停止部署：
 
 | 层级 | 技术 | 说明 |
 |------|------|------|
-| 构建系统 | Python 3.12+ / `run.py` | Markdown 解析、数据聚合、HTML / RSS / sitemap / JSON 生成 |
+| 构建编排 | Vite 8 / `build/node/plugins.mts` | `vite build` 是唯一入口；插件串起内容生成、前端编译与产物后处理 |
+| 内容侧 | Python 3.12+ / `build/python/main.py` | Markdown 解析、数据聚合、HTML / RSS / sitemap / JSON 生成 |
 | Markdown | `markdown` + `pymdown-extensions` | Frontmatter、Admonition、任务列表、选项卡、代码高亮、KaTeX 前端渲染 |
 | 数据 | `PyYAML` / `json` | 文章 Frontmatter、作品元数据、友链 JSON |
 | 友链主题色 | `requests` + `Pillow` | 下载头像提取主色调，写入 `friend_colors.json` |
@@ -147,31 +148,33 @@ Python 生产依赖：`markdown`、`pyyaml`、`requests`、`pillow`、`python-da
 
 ## 4. 构建管线
 
-### 4.1 四步构建
+### 4.1 Vite 单入口
 
-`npm run build` 由 `scripts/build.mjs` 串行编排，任一步失败即中止：
+`npm run build` 就是 `vite build`。`vite.config.mts` 里的插件链串起全部阶段，任一步失败即中止，不再有单独的 Node 编排脚本：
 
 ```mermaid
 flowchart LR
-    A[Markdown / 元数据 / 模板 / 静态资源] --> B[1. python run.py]
-    B --> C[HTML · RSS · sitemap · JSON · dist 静态资源]
-    C --> D[2. vite build]
-    D --> E[多入口 ESM bundles · Terser 压缩 JS · Lightning CSS 压缩合并 CSS]
-    E --> F[3. scripts/minify-assets.mjs]
-    F --> G[HTML / 静态 CSS / 静态 JS 压缩 · minify-report.json]
-    G --> H[4. scripts/pagefind-build.mjs]
-    H --> I[动态内容索引页 · Pagefind 索引 · 裁掉默认 UI]
-    I --> J[可部署的 dist/]
+    A[vite build] --> B[contentPlugin · buildStart]
+    B --> C[Python 内容侧：HTML · RSS · sitemap · JSON · 静态资源]
+    C --> D[Vite 自身：TS 打包 · Terser 压缩 JS · CSS 管线]
+    D --> E[finalizePlugin · closeBundle]
+    E --> F[产物压缩 → Pagefind 索引 → 产物校验]
+    F --> G[可部署的 dist/]
 ```
 
-| 步骤 | 负责 | 写入 `dist` 的内容 |
+| 阶段 | 负责 | 写入 `dist` 的内容 |
 |------|------|--------------------|
-| 1. 内容侧 | `run.py` + `builder/` | 文章页、列表页、`nojs.html` / `offline.html`、RSS、sitemap、`json/*`、`assets/*`、`works/*`、`src/public/*` 原样文件 |
-| 2. 前端侧 | `vite build` + `scripts/css-pipeline.mts` | `js/entry/*`、`js/pages/*`、`js/chunk/*`、`js/data/sw.js`、`css/**`（含合并的 `core.css`） |
-| 3. 产物压缩 | `scripts/minify-assets.mjs` | 注入索引标注，原地压缩 HTML / 静态 CSS / 静态 JS，并写 `json/minify-report.json` |
-| 4. 搜索索引 | `scripts/pagefind-prepare.mjs` + `scripts/pagefind-build.mjs` | 生成时间线条目的索引页、对最终 HTML 建索引，输出 `pagefind/`，并裁掉未使用的默认 UI |
+| 内容（buildStart） | `build/node/plugins.mts` → `build/python/main.py` | 文章页、列表页、`nojs.html` / `offline.html`、RSS、sitemap、`json/*`、`assets/*`、`works/*`、`src/public/*` 原样文件 |
+| 前端（Vite 自身） | `vite.config.mts` + `build/node/css-pipeline.mts` | `js/entry/*`、`js/pages/*`、`js/chunk/*`、`js/data/sw.js`、`css/**`（含合并的 `core.css`） |
+| 后处理（closeBundle） | `build/node/minify-assets.mjs` + `pagefind-*.mjs` + `verify-minified.mjs` | 压缩后的 HTML / CSS / JS、`minify-report.json`、`pagefind/`、`_search/` |
 
-两个关键约定：`build.emptyOutDir: false`（Vite 不能清空 Python 已写好的产物），`build.copyPublicDir: false`（`src/public` 由 Python 同步并渲染 `{{SITE_URL}}` 占位符，Vite 若再复制会覆盖渲染结果）。干净构建请走 `npm run build -- --clean`。第 4 步排在压缩之后：Pagefind 读的是最终部署的 HTML，索引产物也不该被压缩脚本再处理一遍。
+Python 只保留确实占优的部分：Markdown / Frontmatter 解析、RSS / sitemap / JSON 聚合、更新日志分片、友链头像取色、模板占位符渲染、增量哈希与静态资源同步。前端打包、产物压缩、搜索索引与校验都在 Vite / Node 侧。
+
+三个约定：
+
+- `build.emptyOutDir: false`：Vite 不能清空 Python 已写好的产物。干净构建用 `npm run build:clean`（等价于 `npm run build --clean` 或 `BUILD_CLEAN=1 npm run build`，由 Python 的 `--clean` 清 `dist`），不要直接用 `vite build --emptyOutDir`——Vite 清目录的时机在内容构建之后。前两种写法跨平台可用，不依赖 shell 的环境变量前缀语法。
+- `build.copyPublicDir: false`：`src/public` 由 Python 同步并渲染 `{{SITE_URL}}` 占位符，Vite 若再复制会覆盖渲染结果。
+- 后处理排在 Vite 写完 JS / CSS 之后：Pagefind 读的是最终部署的 HTML，索引产物也不该被压缩脚本再处理一遍。
 
 ### 4.2 增量构建
 
@@ -184,28 +187,31 @@ flowchart LR
 ### 4.3 内容侧 CLI 与环境变量
 
 ```bash
-python run.py                 # 增量内容构建
-python run.py --force         # 忽略增量，全量重建
-python run.py --force-colors  # 仅强制重算友链主题色
-python run.py --targets friend_colors   # 只跑指定生成器
-python run.py --offline       # 跳过所有网络请求
-python run.py --ci            # CI 模式：纯文本日志 + 严格模式
-python run.py --no-strict     # 宽容模式（默认失败即中止）
-python run.py --no-parallel / --workers 6
-python run.py --dry-run       # 只打印执行计划
-python run.py --list          # 列出生成器
+python build/python/main.py                 # 只跑内容侧（增量）
+python build/python/main.py --force         # 忽略增量，全量重建
+python build/python/main.py --force-colors  # 仅强制重算友链主题色
+python build/python/main.py --targets friend_colors   # 只跑指定生成器
+python build/python/main.py --offline       # 跳过所有网络请求
+python build/python/main.py --ci            # CI 模式：纯文本日志 + 严格模式
+python build/python/main.py --no-strict     # 宽容模式（默认失败即中止）
+python build/python/main.py --no-parallel / --workers 6
+python build/python/main.py --dry-run       # 只打印执行计划
+python build/python/main.py --list          # 列出生成器
 ```
 
+> 单独跑内容侧不会编译前端、也不会压缩或建索引；要完整产物请用 `npm run build`。
 > 不带 `uv run` 前缀时请先 `source .venv/bin/activate`；CI 使用 `uv run --no-sync npm run build`。
 
 | 环境变量 | 作用 |
 |----------|------|
-| `CI` / `GITHUB_ACTIONS` | 自动开启 CI 模式；`build.mjs` 会给内容侧追加 `--ci` |
+| `CI` / `GITHUB_ACTIONS` | 自动开启 CI 模式；`contentPlugin` 给内容侧追加 `--ci` |
 | `NO_COLOR` / `FORCE_COLOR` / `LOG_LEVEL` | 日志着色与级别 |
 | `BUILD_WORKERS` / `FRIEND_COLOR_WORKERS` | 并行线程数、友链头像并发数 |
 | `FRIEND_AVATAR_CACHE_DIR` | 头像字节缓存目录（CI 离线不使用） |
 | `SKIP_NETWORK` | 等价于 `--offline`；CI 设为 `true` |
-| `MINIFY` | 设为 `0` / `false` 时让 Vite 回到默认 minify，并跳过第三步压缩与第四步索引，产出对照基线（仅本地用） |
+| `BUILD_CLEAN` | 设为 `1` 时给内容侧追加 `--clean`；`npm run build --clean` 会由 npm 自动设置 `npm_config_clean`，效果相同 |
+| `BUILD_ARGS` | 额外参数原样透传给内容侧，如 `BUILD_ARGS="--force --no-parallel" npm run build` |
+| `MINIFY` | 设为 `0` / `false` 时 Vite 回到默认 minify，`finalizePlugin` 跳过压缩 / 索引 / 校验，产出对照基线（仅本地用） |
 
 ### 4.4 站内搜索
 
@@ -222,7 +228,7 @@ python run.py --list          # 列出生成器
 
 文章列表、作品列表和时间线的条目是浏览器从 `/json/*.json` 渲染的，静态 HTML 里没有这些文字。构建时会读同一批 JSON，给每条内容生成一个 `dist/_search/*.html`（带 `noindex`，不进 sitemap）。每条索引页用 `data-pagefind-meta="target:..."` 记下真实地址，搜索结果按它跳转；同一地址被正文页和索引页同时命中时会去重。更新日志的条目也在这些索引页里，由前端按上面的范围过滤，所以只需要一份索引。
 
-页面标注用 `data-pagefind-body`：站内只要有页面带这个属性，没标注的页面就不进索引。标注由 `scripts/pagefind-annotate.mjs` 在压缩前注入，`404`、`nojs`、`offline`、页脚片段和隐藏文章因此自动排除。`pagefind.yml` 放在项目根目录，写站点路径、输出目录和要排除的选择器。
+页面标注用 `data-pagefind-body`：站内只要有页面带这个属性，没标注的页面就不进索引。标注由 `build/node/pagefind-annotate.mjs` 在压缩前注入，`404`、`nojs`、`offline`、页脚片段和隐藏文章因此自动排除。`pagefind.yml` 放在项目根目录，写站点路径、输出目录和要排除的选择器。
 
 搜索结果是普通 `<a>`，同源链接交给 Router 接管，点开不会整页刷新；外链作品在新标签打开。中文按 `<html lang="zh-CN">` 自动分词，Pagefind 不做词干还原，长词组可能召不准，搜短词更稳。`npm run dev` 下没有 `/pagefind/`，搜索框会提示索引未生成，跑一次 `npm run build` 即可。若站点加了严格 CSP，需要放行 `wasm-unsafe-eval` 和 `worker-src blob:`。
 
@@ -240,7 +246,7 @@ python run.py --list          # 列出生成器
 |------|------|----------|--------------|
 | HTML | html-minifier-terser | 移除注释、折叠空白、压缩内联 `<script>`（Terser）与 `<style>`（clean-css）、短 doctype | `<pre>` / `<textarea>` / 数据脚本（JSON-LD）内容原样保留；含非法 HTML 的历史页面自动降级为正则兜底 |
 | JS（Vite bundles） | Terser（`vite.config.mts` 的 `build.minify: 'terser'`） | 多轮 `compress`（死代码消除、常量折叠）、`mangle` 缩短局部变量名、去注释（保留 `/*! LICENSE */`） | `mangle.toplevel: false`，见下方说明 |
-| JS（静态脚本） | Terser（`scripts/minify-assets.mjs`） | 作品页 `work-js.js` 等：同一套 `compress` + `mangle` 配置 | 第三方 `*.min.js`（APlayer / vercount / browser.global）已预压缩且带许可证，跳过二次 mangle 以免破坏 UMD 全局导出 |
+| JS（静态脚本） | Terser（`build/node/minify-assets.mjs`） | 作品页 `work-js.js` 等：同一套 `compress` + `mangle` 配置 | 第三方 `*.min.js`（APlayer / vercount / browser.global）已预压缩且带许可证，跳过二次 mangle 以免破坏 UMD 全局导出 |
 | CSS | Lightning CSS | `dist/css/**` 由 Vite 插件压缩并合并 `core.css`；作品页 `work-style.css` 等由产物压缩脚本压缩 | —— |
 
 几个需要注意的地方
@@ -248,22 +254,24 @@ python run.py --list          # 列出生成器
 - 多 chunk ESM 不能改顶层名字：Vite 把代码拆成多个 chunk，chunk 之间的 `import` / `export` 名称由 Rollup 生成并互相引用。因此 `mangle.toplevel` 保持 `false`，只缩短局部变量名；否则单独改写某个 chunk 的顶层符号会让跨 chunk 引用断掉。
 - 保守折叠空白：`conservativeCollapse: true` 保留标签之间的单个空格，避免中英文与内联元素被粘连；`caseSensitive` / `keepClosingSlash` 保护内联 SVG 属性。
 - 保留必要注释：`/*! LICENSE */` 与 `<!--! ... -->` 保留，其余注释移除。
-- 非法 HTML 自动兜底：个别历史文章 / 作品页正文里存在 `<2026年寒假>` 这类裸尖括号文本，严格 HTML 解析器会报 Parse Error。此时 `scripts/minify-options.mjs` 自动切换为"删注释 + 折叠空白（保护 `pre` / `script` / `style`）"的正则兜底压缩，不阻断构建；报告里的 `fallbacks` 会列出这些文件。
+- 非法 HTML 自动兜底：个别历史文章 / 作品页正文里存在 `<2026年寒假>` 这类裸尖括号文本，严格 HTML 解析器会报 Parse Error。此时 `build/node/minify-options.mjs` 自动切换为"删注释 + 折叠空白（保护 `pre` / `script` / `style`）"的正则兜底压缩，不阻断构建；报告里的 `fallbacks` 会列出这些文件。
 - `code_analysis.json` 的口径：它由内容侧在压缩前生成，反映源文件规模并供页脚 / 统计页展示「代码行数」；压缩后的真实体积请看 `minify-report.json`，二者不要混用。
 
 ### 5.3 落地文件
 
 | 文件 | 职责 |
 |------|------|
-| `vite.config.mts` | `build.minify: 'terser'`（`MINIFY=0` 时回到默认）+ `terserOptions`（`module: true`、`compress.passes: 2`、`mangle.toplevel: false`、保留许可注释） |
-| `scripts/minify-options.mjs` | 压缩参数的单一真源：Terser / html-minifier-terser 配置、Lightning CSS 封装、HTML 兜底压缩；压缩与校验共用同一套规则 |
-| `scripts/minify-assets.mjs` | 遍历 `dist/` 处理 HTML / 静态 JS / 静态 CSS，跳过 Vite 产物与预压缩第三方库，写 `dist/json/minify-report.json` |
-| `scripts/verify-minified.mjs` | 校验压缩有效性、页面关键内容、资源断链、压缩态与语法 |
-| `scripts/build.mjs` | 把四步串进 `npm run build`；`MINIFY=0` 跳过压缩与索引 |
-| `scripts/pagefind-annotate.mjs` | 压缩前往 HTML 注入 `data-pagefind-body` / `data-pagefind-meta` |
-| `scripts/pagefind-prepare.mjs` | 从 JSON 生成 `dist/_search/` 索引页 |
-| `scripts/pagefind-build.mjs` | 跑 Pagefind CLI，并删掉未使用的默认 UI |
-| `scripts/pagefind-files.mjs` | 默认 UI 文件清单，构建与校验共用 |
+| `vite.config.mts` | 构建总配置：挂载三个插件 + `build.minify: 'terser'`（`MINIFY=0` 时回到默认）+ `terserOptions` |
+| `build/python/main.py` | 内容侧入口，由 `contentPlugin` 调用 |
+| `build/python/builder/` | Python 生成器：输入加载、引擎、聚合、静态资源规则 |
+| `build/node/minify-options.mjs` | 压缩参数的单一真源：Terser / html-minifier-terser 配置、Lightning CSS 封装、HTML 兜底压缩；压缩与校验共用同一套规则 |
+| `build/node/minify-assets.mjs` | 遍历 `dist/` 处理 HTML / 静态 JS / 静态 CSS，跳过 Vite 产物与预压缩第三方库，写 `dist/json/minify-report.json` |
+| `build/node/verify-minified.mjs` | 校验压缩有效性、页面关键内容、资源断链、压缩态与语法 |
+| `build/node/plugins.mts` | `contentPlugin` / `finalizePlugin`：调用 Python、串联压缩与索引；`MINIFY=0` 跳过后处理 |
+| `build/node/pagefind-annotate.mjs` | 压缩前往 HTML 注入 `data-pagefind-body` / `data-pagefind-meta` |
+| `build/node/pagefind-prepare.mjs` | 从 JSON 生成 `dist/_search/` 索引页 |
+| `build/node/pagefind-build.mjs` | 跑 Pagefind CLI，并删掉未使用的默认 UI |
+| `build/node/pagefind-files.mjs` | 默认 UI 文件清单，构建与校验共用 |
 | `pagefind.yml` | 站点路径、输出目录、排除选择器 |
 | `package.json` | `terser` / `html-minifier-terser` / `pagefind` 依赖，以及 `minify`、`build:search`、`verify:minified` 命令；`license` 为 MIT |
 | `.github/workflows/static.yml` | `Verify minified output` 步骤；冒烟检查加入压缩报告、HTML 无注释、搜索索引与面板样式的断言 |
@@ -288,8 +296,8 @@ CI 是冷构建，报告会显示真实节省；本地重复运行 `npm run mini
 换用 Terser 的主要目的不是再抠一点体积（Vite 默认压缩对打包后的 ESM 已经很紧凑），而是把「缩短变量名、多轮死代码消除、注释策略」变成显式可配置、可验证、可跳过的一步。
 
 ```bash
-MINIFY=0 npm run build -- --clean   # 产出改造前等价基线（Vite 默认压缩、HTML 未压缩）
-npm run minify                       # 对已有 dist 单独重跑第三步（幂等）
+MINIFY=0 npm run build:clean   # 产出对照基线（Vite 默认压缩、HTML 未压缩、无搜索索引）
+npm run minify                       # 对已有 dist 单独重跑产物压缩（幂等）
 npm run verify:minified              # 校验当前 dist 是否处于压缩态
 npm run build:search                 # 只重建搜索索引（不重跑压缩）
 cat dist/json/minify-report.json     # 查看逐文件压缩明细
@@ -305,25 +313,29 @@ cat dist/json/minify-report.json     # 查看逐文件压缩明细
 
 ```txt
 xinyang-gao.github.io
-├─ .github/workflows/static.yml       # CI：构建 / 校验 / 部署
-├─ builder/                           # Python 内容侧：加载、引擎、生成器
-│  ├─ generators/
-│  │  ├─ aggregated.py                # 统计 / RSS / sitemap / 列表页 / 静态资源同步
-│  │  ├─ friend_colors.py             # 友链头像主色提取
-│  │  └─ base.py
-│  ├─ static_assets.py                # 声明式静态资源规则（AssetRule）
-│  ├─ input_loader.py / engine.py / config.py / common.py / build_context.py
-│  └─ seo.py
-├─ scripts/
-│  ├─ build.mjs                       # 统一构建编排（四步）
-│  ├─ css-pipeline.mts                # Vite 插件：Lightning CSS 压缩 + core.css 合并
-│  ├─ minify-options.mjs              # 压缩参数单一真源 + 兜底压缩
-│  ├─ minify-assets.mjs               # dist 产物压缩 + 压缩报告
-│  ├─ verify-minified.mjs             # 压缩与搜索产物校验
-│  ├─ pagefind-annotate.mjs           # HTML 索引标注
-│  ├─ pagefind-prepare.mjs            # 动态内容索引页
-│  ├─ pagefind-build.mjs              # Pagefind CLI 包装 + 默认 UI 清理
-│  └─ pagefind-files.mjs              # 默认 UI 文件清单
+├─ .github/workflows/static.yml       # CI：静态门禁 / 构建 / 部署
+├─ build/                             # 构建系统（唯一入口是根下的 vite.config.mts）
+│  ├─ python/                         # 内容侧：Python 占优的部分
+│  │  ├─ main.py                      # 入口（由 contentPlugin 调用）
+│  │  └─ builder/
+│  │     ├─ generators/
+│  │     │  ├─ aggregated.py          # 统计 / RSS / sitemap / 列表页 / 静态资源同步
+│  │     │  ├─ friend_colors.py       # 友链头像主色提取
+│  │     │  └─ base.py
+│  │     ├─ static_assets.py          # 声明式静态资源规则（AssetRule）
+│  │     ├─ input_loader.py / engine.py / config.py / common.py / build_context.py
+│  │     └─ seo.py
+│  ├─ node/                           # Vite 插件与产物后处理
+│  │  ├─ plugins.mts                  # contentPlugin + finalizePlugin（构建总编排）
+│  │  ├─ css-pipeline.mts            # Lightning CSS 压缩 + core.css 合并
+│  │  ├─ minify-options.mjs          # 压缩参数单一真源 + 兜底压缩
+│  │  ├─ minify-assets.mjs           # dist 产物压缩 + 压缩报告
+│  │  ├─ verify-minified.mjs         # 压缩与搜索产物校验
+│  │  ├─ pagefind-annotate.mjs       # HTML 索引标注
+│  │  ├─ pagefind-prepare.mjs        # 动态内容索引页
+│  │  ├─ pagefind-build.mjs          # Pagefind CLI 包装 + 默认 UI 清理
+│  │  └─ pagefind-files.mjs          # 默认 UI 文件清单
+│  └─ tools/gen_mountains.py          # 独立工具：程序化生成山脉 SVG
 ├─ src/
 │  ├─ assets/
 │  │  ├─ source/<分类>/*.md           # 文章源（Markdown + Frontmatter）
@@ -342,13 +354,13 @@ xinyang-gao.github.io
 │  ├─ json/minify-report.json         # 压缩报告
 │  ├─ pagefind/                       # Pagefind 加载器、wasm 与索引分片
 │  └─ _search/                        # 动态内容的可索引页面（noindex）
-├─ run.py · vite.config.mts · tsconfig.json · biome.json · pyproject.toml · pagefind.yml
+├─ vite.config.mts · tsconfig.json · biome.json · pyproject.toml · pagefind.yml
 ├─ uv.lock · package.json · package-lock.json
 ├─ .python-version · .nvmrc · .gitmodules · CNAME · CHANGELOG.md
 └─ README.md · LICENSE
 ```
 
-静态资源规则（`builder/static_assets.py`）统一管理「原样复制」：目录规则递归复制、glob 规则保持通配根结构、单文件规则可重命名（如 `about.html` → `about/index.html`）；文本产物支持 `{{SITE_URL}}` 占位符。新增一类资源只需追加一条 `AssetRule`，生成器代码不用改。
+静态资源规则（`build/python/builder/static_assets.py`）统一管理「原样复制」：目录规则递归复制、glob 规则保持通配根结构、单文件规则可重命名（如 `about.html` → `about/index.html`）；文本产物支持 `{{SITE_URL}}` 占位符。新增一类资源只需追加一条 `AssetRule`，生成器代码不用改。
 
 ---
 
@@ -518,7 +530,7 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 ### 9.1 添加新页面
 
 1. 在 `src/templates/` 创建模板（含 `#navbar-placeholder`、`#footer-placeholder`、`#router-view` 等占位）。
-2. 在 `builder/static_assets.py` 的 `PAGE_TEMPLATES` 注册「模板名 → 子目录」，构建时自动输出 `dist/<子目录>/index.html`。
+2. 在 `build/python/builder/static_assets.py` 的 `PAGE_TEMPLATES` 注册「模板名 → 子目录」，构建时自动输出 `dist/<子目录>/index.html`。
 3. 需要动态初始化时，在 `src/js/pages/` 新建页面管理器（推荐继承 `PageBase`，实现 `mount()` / `unmount()`）。
 4. 在 `router.ts` 的 `registerDefaultPages()` 用 `PageManagerRegistry.register(pattern, factory)` 注册。
 5. 在 `navbar-manager.ts` 的 `NAV_LINKS` 加链接，重新构建。
@@ -527,7 +539,7 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 
 ### 9.2 自定义生成器
 
-继承 `OutputGenerator` 并在 `run.py` 注册即可：
+继承 `OutputGenerator` 并在 `build/python/main.py` 注册即可：
 
 ```python
 from builder.generators.base import OutputGenerator
@@ -551,18 +563,18 @@ engine.register(MyGenerator())
 
 - 入口与输出路径集中在 `vite.config.mts`：`rollupOptions.input` 声明所有被 HTML 硬编码引用的入口，`entryFileNames` / `chunkFileNames` 固定文件名（不带 hash，缓存靠 `?v=` 与 SW）。
 - `emptyOutDir` / `copyPublicDir` 必须为 `false`，原因见 4.1。
-- CSS 由 `scripts/css-pipeline.mts` 压缩合并；JS 由 `terserOptions` 压缩；HTML 与其余静态资源由 `scripts/minify-assets.mjs` 压缩，参数集中在 `scripts/minify-options.mjs`。
-- 新增压缩规则后，记得同步 `scripts/verify-minified.mjs` 的校验逻辑；`scripts/` 下的脚本都纳入 Biome 检查。
-- 搜索配置在项目根的 `pagefind.yml`。改索引范围时同步看 `scripts/pagefind-annotate.mjs`（哪些页面进索引）和 `scripts/pagefind-prepare.mjs`（动态内容落成索引页）。
+- CSS 由 `build/node/css-pipeline.mts` 压缩合并；JS 由 `terserOptions` 压缩；HTML 与其余静态资源由 `build/node/minify-assets.mjs` 压缩，参数集中在 `build/node/minify-options.mjs`。
+- 新增压缩规则后，记得同步 `build/node/verify-minified.mjs` 的校验逻辑；`build/node/` 下的脚本都纳入 Biome 检查。
+- 搜索配置在项目根的 `pagefind.yml`。改索引范围时同步看 `build/node/pagefind-annotate.mjs`（哪些页面进索引）和 `build/node/pagefind-prepare.mjs`（动态内容落成索引页）。
 - `tsconfig.json` 只检查 `src/js/**`，`vite.config.mts` 依赖 Node 类型，故意不纳入以免污染 DOM 全局类型。
 
 ### 9.4 调试技巧
 
-- 日志：`builder/common.py` 提供 `log_info/warning/error`，`LOG_LEVEL=DEBUG` 看细节。
+- 日志：`build/python/builder/common.py` 提供 `log_info/warning/error`，`LOG_LEVEL=DEBUG` 看细节。
 - 数据缓存：`DataService` 内存 60s；持久化在 SW 的 Cache Storage；设置类数据在 `localStorage`。
 - 性能：`core/core.ts` 的 `PerformanceMonitor` 记录关键操作，超过 100ms 告警。
 - Service Worker：Chrome DevTools → Application 面板手动注销 / 更新。
-- 压缩问题：先 `MINIFY=0 npm run build -- --clean` 看未压缩产物，再对照 `dist/json/minify-report.json` 的 `failed` / `fallbacks`。
+- 压缩问题：先 `MINIFY=0 npm run build:clean` 看未压缩产物，再对照 `dist/json/minify-report.json` 的 `failed` / `fallbacks`。
 - 搜索没结果：确认跑过完整 `npm run build`（dev 下没有 `/pagefind/`），再看 `dist/pagefind/pagefind-entry.json` 里的语言和页数，以及 `dist/_search/` 是否生成。
 
 ---
@@ -575,14 +587,14 @@ engine.register(MyGenerator())
 
 | 作业 | 职责 |
 |------|------|
-| `build` | 检出（含子模块）→ `uv sync --frozen --all-groups` / `npm ci` → 三项静态门禁 → 友链主题色缓存校验 → 离线 `npm run build`（含 Pagefind 索引）→ `npm run verify:minified` → 冒烟检查 → 上传 `dist` 为 Pages artifact（PR 跳过上传） |
+| `build` | 检出（含子模块）→ `uv sync --frozen --all-groups` / `npm ci` → 三项静态门禁（Ruff 查 `build/python`、tsc、Biome 查 `src/js` + `build/node`）→ 友链主题色缓存校验 → 离线 `npm run build`（= `vite build`，插件链含压缩与索引）→ `npm run verify:minified` → 冒烟检查 → 上传 `dist` 为 Pages artifact（PR 跳过上传） |
 | `deploy` | `actions/deploy-pages` 发布 artifact（PR 跳过） |
 
 要点：
 
 - 完全离线：`friend_colors.json` 随代码提交，CI 先校验覆盖全部友链，再以 `SKIP_NETWORK=true` 构建，不抓头像、不依赖外部站点。
 - 不跑 `--force`：CI 每次全新检出，本来就是全量构建；`--force` 只会额外触发头像重抓。
-- 严格模式：GitHub Actions 自动注入 `CI=true`，`build.mjs` 给内容侧追加 `--ci`；任一步失败即中止。
+- **严格模式**：GitHub Actions 自动注入 `CI=true`，`contentPlugin` 给内容侧追加 `--ci`；任一步失败即中止。
 - 隐藏文件：`upload-pages-artifact` 默认排除点文件，上传时显式开 `include-hidden-files: true` 以保留 `.well-known/` 验证文件。
 - 版本来源：Python / Node 版本分别取自 `.python-version` / `.nvmrc`；Actions 版本已统一升级（checkout@v7、setup-python@v6、setup-node@v6、setup-uv@v7、upload-pages-artifact@v5、configure-pages@v6、deploy-pages@v5）。
 - PR 只验证：不上传 artifact、不部署，节省 runner 时间。
@@ -593,7 +605,7 @@ engine.register(MyGenerator())
 uv sync --frozen --all-groups
 npm ci
 source .venv/bin/activate
-npm run build -- --clean
+npm run build:clean
 npm run verify:minified
 ```
 

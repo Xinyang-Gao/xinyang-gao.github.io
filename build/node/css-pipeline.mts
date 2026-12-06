@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { transform } from 'lightningcss';
 import type { Plugin } from 'vite';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CSS_SRC = join(ROOT, 'src/css');
 const CSS_DIST = join(ROOT, 'dist/css');
 

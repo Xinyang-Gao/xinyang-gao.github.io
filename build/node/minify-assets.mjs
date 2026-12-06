@@ -1,24 +1,25 @@
 /**
  * 产物压缩：处理 Vite 负责不到的 HTML / CSS / JS。
  *
- * 构建分四步（scripts/build.mjs）：
- *   1. python run.py   —— 生成 HTML / RSS / sitemap / JSON，并同步 src/public 等静态资源
- *   2. vite build      —— TS 打包 + Terser 压缩 JS + Lightning CSS 压缩合并 CSS
- *   3. 本脚本          —— 注入 Pagefind 标注，并压缩上面两步没有覆盖的文本产物
- *   4. pagefind        —— 生成动态内容的索引页，对最终 HTML 建索引
+ * 构建由 vite.config.mts 的插件链驱动（唯一入口 `vite build`）：
+ *   contentPlugin (buildStart)   → Python 内容侧
+ *   Vite 自身                    → TS 打包 + Terser 压缩 JS + CSS 管线
+ *   finalizePlugin (closeBundle) → 本脚本压缩产物 → Pagefind 索引 → 校验
+ *
+ * 本脚本读的是最终部署的 HTML，因此必须排在 Vite 写完 JS / CSS 之后。
  *
  * 分工：
  *   · HTML（Python 生成器、模板页、works 子页面）→ html-minifier-terser
- *     压缩前先由 scripts/pagefind-annotate.mjs 注入 data-pagefind-body / meta；
+ *     压缩前先由 build/node/pagefind-annotate.mjs 注入 data-pagefind-body / meta；
  *     去注释、折叠空白、压缩内联 <script>/<style>；保守折叠保留必要空格，
  *     <pre>/<textarea> 与 JSON-LD 等数据脚本原样保留。含非法 HTML 的历史页面
- *     自动降级到 scripts/minify-options.mjs 的正则兜底压缩。
+ *     自动降级到 build/node/minify-options.mjs 的正则兜底压缩。
  *   · JS（works 的 work-js.js 等静态复制脚本）→ Terser
  *     compress（多轮死代码消除）+ mangle（局部变量名缩短）+ 去注释；
  *     Vite 产出的多 chunk ESM 由 vite.config.mts 的 terserOptions 压缩，
  *     这里不重复处理，避免破坏跨 chunk 的 import/export 名称。
  *   · CSS（works 的 work-style.css 等）→ Lightning CSS（minify: true）
- *     dist/css/** 已由 scripts/css-pipeline.mts 压缩合并，跳过。
+ *     dist/css/** 已由 build/node/css-pipeline.mts 压缩合并，跳过。
  *   · 第三方 *.min.js / *.min.css 已是发布态且带许可证注释，跳过二次 mangle。
  *
  * 源码（src/**）保持可读、可类型检查、可 lint；压缩只作用于 dist/。
@@ -31,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { compressCss, compressHtml, compressJs } from './minify-options.mjs';
 import { GENERATED_DIRS, annotateHtml } from './pagefind-annotate.mjs';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const REPORT = join(DIST, 'json', 'minify-report.json');
 

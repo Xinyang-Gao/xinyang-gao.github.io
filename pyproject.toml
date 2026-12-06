@@ -24,7 +24,7 @@ dev = ["ruff==0.17.4"]
 [tool.ruff]
 line-length = 120
 target-version = "py310"
-exclude = ["dist", "node_modules", ".git"]
+exclude = ["dist", "node_modules", ".git", "build/tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]

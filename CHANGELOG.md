@@ -14,6 +14,26 @@
 - **修复** —— 缺陷修复
 - **安全** —— 安全相关的改进
 
+## [8.74.0] - 2026-12-06
+
+### 新增
+
+- 构建系统改为以 Vite 为唯一入口：`npm run build` 即 `vite build`，`build/node/plugins.mts` 的 contentPlugin / finalizePlugin 串起内容生成、前端编译、产物压缩、搜索索引与校验
+- `npm run build:clean` 提供跨平台的干净全量构建（等价于 `npm run build --clean`，由 Python 的 `--clean` 清 `dist`）
+
+### 变更
+
+- 构建代码统一收进 `build/`：Python 内容侧（`build/python/`）、Vite 插件与产物后处理（`build/node/`）、独立工具（`build/tools/`）；根目录只留配置
+- Python 保留 Markdown 解析、RSS / sitemap / JSON 聚合、更新日志分片、友链取色、模板占位符与增量哈希；产物路径与 `dist/` 结构不变
+- 项目根目录定位改用 `parents[3]`，不再依赖工作目录；静态资源拷贝在元数据不可写时降级，避免容器环境下 `copystat` 失败中断构建
+- Ruff、Biome、CI 门禁与 README 的目录结构、命令与构建章节同步到新路径
+- 删除 `deprecated/` 历史归档
+
+### 移除
+
+- `scripts/build.mjs`：构建编排职责并入 Vite 插件
+- `npm run build:frontend`：完整构建已由 `npm run build` 统一承担
+
 ## [8.73.0] - 2026-11-28
 
 ### 新增

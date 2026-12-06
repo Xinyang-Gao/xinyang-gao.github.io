@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
-import { cssPipeline } from './scripts/css-pipeline.mts';
+import { cssPipeline } from './build/node/css-pipeline.mts';
+import { contentPlugin, finalizePlugin } from './build/node/plugins.mts';
 
 /**
  * 以配置文件自身位置为基准解析路径，
@@ -13,8 +14,8 @@ const r = (...parts: string[]) => resolve(root, ...parts);
 /**
  * MINIFY=0 是「改造前对照 / 本地调试」开关：
  *   - Vite 回到默认 minify（不启用 Terser 的 mangle / 多轮 compress）
- *   - scripts/build.mjs 跳过第三步产物压缩
- * 于是这一轮 dist 恰好等价于引入压缩改造之前的构建产物，
+ *   - finalizePlugin 跳过产物压缩、搜索索引与校验
+ * 于是这一轮 dist 恰好等价于引入压缩与搜索之前的构建产物，
  * 可以直接与完整构建做同轮次的体积与内容保真对比。
  */
 const minifyDisabled = process.env.MINIFY === '0' || process.env.MINIFY === 'false';
@@ -27,7 +28,14 @@ export default defineConfig({
    * build 时**不**由 Vite 复制：见下方 build.copyPublicDir。
    */
   publicDir: r('src/public'),
-  plugins: [cssPipeline()],
+  /**
+   * 构建链全部由 Vite 插件驱动：
+   *   contentPlugin  (buildStart)  → Python 内容侧
+   *   Vite 自身                    → TS 打包 / JS 压缩 / CSS 管线
+   *   finalizePlugin (closeBundle) → 产物压缩 / Pagefind 索引 / 校验
+   * dev 时三个插件都不生效（apply: 'build'）。
+   */
+  plugins: [contentPlugin(), cssPipeline(), finalizePlugin()],
   resolve: {
     alias: {
       '/js': r('src/js'),
@@ -47,9 +55,10 @@ export default defineConfig({
      */
     outDir: 'dist',
     /**
-     * 必须保持 false：本项目的 dist 由 Python 构建系统（run.py）与其他生成器共同写入，
-     * Vite 只是其中一步，清空会删除已生成的 HTML / JSON / RSS。
-     * 需要干净构建请使用 `python run.py --clean`。
+     * 必须保持 false：dist 由 Python 内容侧与前端侧共同写入，Vite 只是其中一步，
+     * 默认清空会删掉已生成的 HTML / JSON / RSS。
+     * 需要干净构建用 `npm run build:clean`（BUILD_CLEAN=1），
+     * 由 contentPlugin 给 Python 传 --clean，而不是让 Vite 清 dist。
      */
     emptyOutDir: false,
     /**

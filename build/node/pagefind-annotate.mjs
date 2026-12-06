@@ -1,7 +1,7 @@
 /**
  * Pagefind 索引标注。
  *
- * 由 scripts/minify-assets.mjs 在压缩 HTML **之前**调用，因此最终产物是
+ * 由 build/node/minify-assets.mjs 在压缩 HTML **之前**调用，因此最终产物是
  * 「带标注的压缩态」：压缩报告的字节数准确，重复压缩也保持幂等。
  *
  * Pagefind 的规则是：只要站内任一页面出现 data-pagefind-body，所有未标注的

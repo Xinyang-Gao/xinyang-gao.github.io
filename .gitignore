@@ -1,16 +1,19 @@
-__pycache__/
-*.pyc
-.tmp_*.log
-builder/friend_link_reply_building.py
+# 构建产物与依赖
 dist/
 node_modules/
 .venv/
-.ruff_cache/
-.cache/
-
 .build_state.json
 
+# Python / 工具缓存
+__pycache__/
+*.pyc
+.ruff_cache/
+.cache/
+.tmp_*.log
+
+# 本地脚本（不放进仓库）
 test.bat
 server.bat
 
+# 本地审计报告
 docs/审计报告-2026-10-03.md

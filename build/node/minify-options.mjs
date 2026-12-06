@@ -1,5 +1,5 @@
 /**
- * 产物压缩的单一真源：scripts/minify-assets.mjs 与 scripts/verify-minified.mjs 共用。
+ * 产物压缩的单一真源：build/node/minify-assets.mjs 与 build/node/verify-minified.mjs 共用。
  *
  * 放在同一个模块里，避免"压缩时用一套参数、校验时用另一套参数"导致误判。
  */

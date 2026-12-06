@@ -23,7 +23,7 @@ import { compressCss, compressHtml, compressJs } from './minify-options.mjs';
 import { GENERATED_DIRS } from './pagefind-annotate.mjs';
 import { DEFAULT_UI_FILES } from './pagefind-files.mjs';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const REPORT = join(DIST, 'json', 'minify-report.json');
 

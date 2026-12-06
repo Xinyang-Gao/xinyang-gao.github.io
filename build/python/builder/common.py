@@ -25,8 +25,10 @@ from typing import Any
 # ------------------------------------------------------------------
 # 路径常量
 # ------------------------------------------------------------------
-# ---------- 项目根目录（builder 目录的父级） ----------
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# ---------- 项目根目录 ----------
+# 本文件位于 build/python/builder/，向上四层才是仓库根。
+# 用 parents[3] 而不是依赖 cwd：Vite 插件、独立命令、CI 的工作目录可能不同。
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # ---------- 源码目录（src） ----------
 SRC_ROOT = PROJECT_ROOT / "src"

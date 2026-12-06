@@ -288,7 +288,13 @@ def _sync_one(pair: tuple[Path, Path]) -> tuple[str, int]:
     if not _needs_sync(src, dst):
         return "skipped", 0
     ensure_dir(dst.parent)
-    shutil.copy2(src, dst)
+    # 内容必须复制；时间戳 / 权限这类元数据在容器或跨用户挂载上可能不允许写入，
+    # 此时静默降级，避免让整个构建因为 copystat 的 EPERM 失败。
+    shutil.copyfile(src, dst)
+    try:
+        shutil.copystat(src, dst)
+    except OSError:
+        pass
     return "copied", src.stat().st_size
 
 

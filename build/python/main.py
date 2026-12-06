@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 
-"""内容侧构建入口。
+"""内容侧构建入口（由 Vite 插件在 buildStart 调用）。
 
-前端（TypeScript 打包、CSS 压缩合并）由 Vite 负责，Python 不再嵌套调用 npm。
-完整构建统一走 `npm run build`（scripts/build.mjs 串起两侧）。
+构建以 `vite build` 为唯一入口：Vite 插件先跑这里生成内容，
+再由 Vite 编译前端，最后在 closeBundle 里压缩产物并建搜索索引。
+Python 只负责内容：Markdown / Frontmatter、RSS、sitemap、JSON、
+更新日志分片、友链取色、模板占位符与静态资源同步。
 
-本地开发：
-    npm run build          # 完整构建：内容 + 前端（推荐）
-    python run.py          # 只生成内容侧产物（HTML / RSS / sitemap / JSON / 静态资源）
-    python run.py --clean  # 清空 dist 后全量重建
-CI（GitHub Actions）：
-    npm run build          # 检测到 CI=true 时自动追加 --ci
-    python run.py --ci     # 仅内容侧：纯文本日志 + 严格模式
+也可以单独调用（只生成内容侧产物，不含前端与后处理）：
+    python build/python/main.py
+    python build/python/main.py --clean
+    python build/python/main.py --ci
 """
 
 import argparse
@@ -28,7 +27,7 @@ from builder.generators.friend_colors import FriendColorsGenerator
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="run.py",
+        prog="build/python/main.py",
         description="网站统一构建系统",
         formatter_class=argparse.RawTextHelpFormatter,
     )
