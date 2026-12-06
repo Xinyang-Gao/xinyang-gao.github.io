@@ -337,7 +337,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
   font-weight: 600;
   color: var(--accent-color);
   padding: 0.8rem 1rem;
@@ -367,7 +367,7 @@
 .toc-list a {
   display: block;
   padding: 0.35rem 1rem 0.35rem 1.2rem;
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
   color: var(--text-secondary);
   text-decoration: none;
   border-left: 2px solid transparent;
@@ -396,7 +396,7 @@
   padding: 1.5rem;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
 }
 
 /* 阅读进度 */
@@ -414,7 +414,7 @@
   min-width: 36px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
 }
 .reading-progress-container {
   width: 50px;
@@ -433,11 +433,11 @@
 
 /* 信息卡片 */
 .info-card { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
-.info-item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; }
-.info-item i { width: 1.2rem; color: var(--accent-color); font-size: 0.9rem; flex-shrink: 0; }
+.info-item { display: flex; align-items: center; gap: 0.6rem; font-size: var(--font-size-tag); }
+.info-item i { width: 1.2rem; color: var(--accent-color); font-size: var(--font-size-small); flex-shrink: 0; }
 .info-item div { display: flex; justify-content: space-between; flex: 1; }
 .info-label { color: var(--text-secondary); }
-.info-value { color: var(--text-color); font-weight: 500; font-family: var(--font-mono); font-size: 0.75rem; }
+.info-value { color: var(--text-color); font-weight: 500; font-family: var(--font-mono); font-size: var(--font-size-tag); }
 
 /* ========== 顶部阅读进度条 ========== */
 .reading-progress-bar {
@@ -468,7 +468,7 @@
   color: var(--text-secondary);
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-sm);
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   font-family: var(--font-mono);
   border: none;
   cursor: pointer;
@@ -527,7 +527,7 @@
 @media (max-width: 768px) {
   :root {
     --content-padding: 1.5rem;
-    --article-font-size: 1rem;
+    --article-font-size: var(--font-size-base);
   }
   
   .article-grid {
@@ -553,8 +553,8 @@
   .article-sidebar.open { right: 0; }
   
   .article-title { font-size: 1.6rem; }
-  .article-subtitle { font-size: 1rem; margin-bottom: 1.2rem; padding-bottom: 1rem; }
-  .article-meta-line { gap: 0.6rem 1rem; font-size: 0.75rem; }
+  .article-subtitle { font-size: var(--font-size-base); margin-bottom: 1.2rem; padding-bottom: 1rem; }
+  .article-meta-line { gap: 0.6rem 1rem; font-size: var(--font-size-tag); }
   
   .code-block-wrapper pre { padding-top: 1.8rem; }
 }
@@ -590,7 +590,7 @@
   .article-grid { display: block; margin: 0; padding: 0; }
   .article-card { box-shadow: none; border: none; padding: 0; margin: 0; }
   .article-body a { text-decoration: underline; color: #000; }
-  .article-body a::after { content: " (" attr(href) ")"; font-size: 0.75rem; }
+  .article-body a::after { content: " (" attr(href) ")"; font-size: var(--font-size-tag); }
   .article-tags .tag { border: 1px solid #ccc; background: none; color: #000; }
 }
 
@@ -652,7 +652,7 @@
   align-items: center;
   gap: 0.5rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--font-size-base);
   color: var(--admonition-color, var(--accent-color));
   margin: 0 0 0.4rem 0;
   line-height: 1.4;
@@ -753,6 +753,6 @@
     margin: 1.2rem 0;
   }
   .admonition-title {
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
   }
 }

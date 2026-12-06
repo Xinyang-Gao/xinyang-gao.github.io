@@ -33,7 +33,7 @@ body.gallery-page {
 
 .gallery-head__eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--font-size-tag);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent-color);
@@ -58,7 +58,7 @@ body.gallery-page {
 }
 
 .gallery-head__desc {
-  font-size: 0.95rem;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   line-height: 1.7;
   max-width: 60ch;
@@ -66,7 +66,7 @@ body.gallery-page {
 
 .gallery-head__count {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -188,7 +188,7 @@ body.gallery-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
   color: var(--text-secondary);
 }
 
@@ -238,7 +238,7 @@ body.gallery-page {
 .gallery-card__desc {
   margin: 0;
   color: #fff;
-  font-size: 0.82rem;
+  font-size: var(--font-size-tag);
   line-height: 1.55;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   display: -webkit-box;
@@ -255,7 +255,7 @@ body.gallery-page {
   gap: 6px 10px;
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--font-size-tag);
   letter-spacing: 0.03em;
   opacity: 0.92;
 }
@@ -265,7 +265,7 @@ body.gallery-page {
   border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: var(--radius-full);
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -288,7 +288,7 @@ body.gallery-page {
   .gallery-card__meta {
     margin-top: 0;
     gap: 4px 8px;
-    font-size: 0.68rem;
+    font-size: var(--font-size-xs);
   }
 
   .gallery-card__view {
@@ -308,7 +308,7 @@ body.gallery-page {
 }
 
 .gallery-card.is-short .gallery-card__title {
-  font-size: 0.95rem;
+  font-size: var(--font-size-base);
 }
 
 /* ---------- 状态提示 ---------- */
@@ -316,7 +316,7 @@ body.gallery-page {
   padding: 64px 24px;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 

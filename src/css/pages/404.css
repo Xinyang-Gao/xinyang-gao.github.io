@@ -41,13 +41,13 @@
 /* ------ 标题 / 描述（均动态注入） ------ */
 .error-headline {
   font-size: 1.8rem;
-  font-weight: 650;
+  font-weight: 600;
   margin: 0 0 0.6rem;
   color: var(--text-color);
 }
 
 .error-subtext {
-  font-size: 0.98rem;
+  font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--text-secondary);
   margin: 0 auto 1.5rem;
@@ -65,13 +65,13 @@
   background: var(--surface-color-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
-  font-size: 0.82rem;
+  font-size: var(--font-size-tag);
   color: var(--text-secondary);
 }
 
 .error-path-row i {
   color: var(--accent-color);
-  font-size: 0.75rem;
+  font-size: var(--font-size-tag);
   flex-shrink: 0;
 }
 
@@ -108,10 +108,10 @@
     font-size: 1.4rem;
   }
   .error-subtext {
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
   }
   .error-path-row {
-    font-size: 0.75rem;
+    font-size: var(--font-size-tag);
   }
 }
 

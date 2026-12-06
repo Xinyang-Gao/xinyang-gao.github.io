@@ -244,7 +244,7 @@ export class UIRenderer {
     const items = type === 'works' ? data.works : data.articles;
     if (!items?.length) {
       perf.end(`生成${DataManager.TYPE_LABEL[type]}HTML`);
-      return `<div class="${type}-list"><p>没有找到相关${DataManager.TYPE_LABEL[type]}！ >-<</p></div>`;
+      return `<div class="${type}-list"><div class="list-empty">没有找到相关${DataManager.TYPE_LABEL[type]}！ >-<</div></div>`;
     }
     const html = `<div class="${type}-list">${items
       .map((item: Item, i: number) =>
@@ -390,7 +390,7 @@ export class SearchController {
     container.innerHTML = '';
 
     if (!items.length) {
-      container.innerHTML = `<p>没有找到相关${DataManager.TYPE_LABEL[this.page]}！ >-<</p>`;
+      container.innerHTML = `<div class="list-empty">没有找到相关${DataManager.TYPE_LABEL[this.page]}！ >-<</div>`;
       this.scrollRevealRefresh?.();
       return;
     }

@@ -5,7 +5,7 @@
 /* ---------- 统计信息 ---------- */
 .friends-stats {
     margin: 20px 0 10px;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
     border-bottom: 1px dashed var(--border-color);
     padding-bottom: 10px;
@@ -183,7 +183,7 @@
     text-underline-offset: 4px;
 }
 .friend-desc {
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     line-height: 1.6;
     color: var(--text-secondary);
     margin: 0;
@@ -194,7 +194,7 @@
 }
 .friend-url {
     margin-top: 6px;
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
     opacity: 0.7;
     text-align: right;
@@ -209,7 +209,7 @@
 }
 .friend-url::before {
     content: "🔗";
-    font-size: 0.65rem;
+    font-size: var(--font-size-xs);
     opacity: 0.6;
     filter: grayscale(0.3);
 }
@@ -262,7 +262,7 @@
     width: 6px;
     height: 22px;
     background: var(--accent-color);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     display: inline-block;
 }
 .requirements-grid {
@@ -306,7 +306,7 @@
     opacity: 0.8;
 }
 .requirement-desc {
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     line-height: 1.5;
     color: var(--text-secondary);
     margin: 0;
@@ -331,11 +331,11 @@
     width: 6px;
     height: 22px;
     background: var(--accent-color);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     display: inline-block;
 }
 .info-hint {
-    font-size: 0.85rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
     margin-bottom: 16px;
     background: var(--tag-bg);
@@ -370,7 +370,7 @@
     border: 1px solid var(--border-color);
     border-radius: var(--radius-full);
     padding: 4px 14px;
-    font-size: 0.75rem;
+    font-size: var(--font-size-tag);
     font-weight: 500;
     cursor: pointer;
     color: var(--text-secondary);
@@ -388,7 +388,7 @@ pre {
     padding: 20px;
     overflow-x: auto;
     background: transparent;
-    font-size: 0.85rem;
+    font-size: var(--font-size-small);
 }
 code {
     font-family: var(--font-mono);
@@ -400,15 +400,15 @@ code {
 .warning-note {
     margin-top: 28px;
     padding: 14px 20px;
-    background: rgba(171, 79, 87, 0.08);
+    background: rgba(var(--accent-rgb), 0.08);
     border-left: 3px solid var(--accent-color);
     border-radius: var(--radius-md);
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
     transition: var(--transition-ui-ease);
 }
 .warning-note:hover {
-    background: rgba(171, 79, 87, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 .warning-note strong {
     color: var(--accent-color);
@@ -423,7 +423,7 @@ code {
     border-top: 1px solid var(--border-color);
 }
 .contact-note p {
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
     margin: 0;
 }
@@ -458,7 +458,7 @@ code {
 /* spin 关键帧已在 core/components.css 中统一定义（全站共用） */
 /* 次要信息（浅色小字） */
 .info-secondary {
-    font-size: 0.8rem;
+    font-size: var(--font-size-tag);
     color: var(--text-secondary);
     opacity: 0.7;
 }
@@ -508,10 +508,10 @@ code {
         text-overflow: unset;
     }
     .friend-desc {
-        font-size: 0.85rem;
+        font-size: var(--font-size-small);
     }
     .friend-url {
-        font-size: 0.65rem;
+        font-size: var(--font-size-xs);
     }
 
     .info-card {
@@ -558,14 +558,14 @@ code {
     }
     .friend-desc {
         text-align: center;
-        font-size: 0.85rem;
+        font-size: var(--font-size-small);
         -webkit-line-clamp: 3;
     }
     .friend-url {
         text-align: center;
         justify-content: center;
         margin-top: 4px;
-        font-size: 0.7rem;
+        font-size: var(--font-size-xs);
     }
     .friend-url::before {
         content: "🔗";
@@ -586,7 +586,7 @@ code {
         padding: 14px;
     }
     .section-subtitle {
-        font-size: 1.05rem;
+        font-size: var(--font-size-base);
     }
 
     .code-header {
@@ -594,10 +594,10 @@ code {
     }
     pre {
         padding: 14px;
-        font-size: 0.75rem;
+        font-size: var(--font-size-tag);
     }
     .warning-note {
-        font-size: 0.85rem;
+        font-size: var(--font-size-small);
         padding: 12px 16px;
     }
 }
@@ -612,10 +612,10 @@ code {
         height: 60px;
     }
     .friend-name {
-        font-size: 1.05rem;
+        font-size: var(--font-size-base);
     }
     .friend-desc {
-        font-size: 0.8rem;
+        font-size: var(--font-size-tag);
     }
     .info-card {
         padding: 14px 12px;
@@ -665,7 +665,7 @@ code {
     text-decoration: none;
     color: var(--text-color);
     box-shadow: var(--shadow-sm);
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
 }
 .external-link-card:hover {
     border-color: var(--accent-color);
@@ -679,7 +679,7 @@ code {
 }
 .external-link-desc {
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--font-size-tag);
 }
 @media (max-width: 480px) {
     .external-links-grid {
@@ -688,7 +688,7 @@ code {
     }
     .external-link-card {
         padding: 8px 16px;
-        font-size: 0.85rem;
+        font-size: var(--font-size-small);
     }
 }
 
@@ -733,7 +733,7 @@ code {
     margin-bottom: 10px;
 }
 .provide-info-hint {
-    font-size: 0.85rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
     margin-bottom: 12px;
 }
@@ -742,7 +742,7 @@ code {
     padding: 16px 20px;
     border-radius: var(--radius-md);
     font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     line-height: 1.8;
     color: var(--text-color);
     border: 1px solid var(--border-color);
@@ -769,7 +769,7 @@ code {
     border: 1px solid var(--border-color);
     border-radius: var(--radius-full);
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: var(--font-size-small);
     transition: var(--transition-ui-ease);
 }
 .info-btn:hover {

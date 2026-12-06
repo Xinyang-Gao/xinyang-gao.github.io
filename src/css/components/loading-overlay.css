@@ -151,7 +151,7 @@ body.loading {
 
 .loading-tagline {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--font-size-xs);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.38);
@@ -172,7 +172,7 @@ body.loading {
   display: block;
   width: 38%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--accent-color, #ab4f57), transparent);
+  background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
   animation: progressSweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 @keyframes taglineIn {
@@ -259,7 +259,7 @@ body.loading {
   pointer-events: none;
   z-index: 1;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--font-size-tag);
   line-height: 1.5;
   /* 允许正在退场的字符向下溢出（不影响布局） */
   overflow: visible;
@@ -283,7 +283,7 @@ body.loading {
   pointer-events: none;
   z-index: 1;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--font-size-tag);
   line-height: 1.5;
   overflow: visible;
 }
@@ -386,7 +386,7 @@ body.loading {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 100px;
-  font-size: 0.74rem;
+  font-size: var(--font-size-tag);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.72);
   letter-spacing: 0.06em;
@@ -394,7 +394,7 @@ body.loading {
 
 /* 欢迎语 */
 .welcome-message {
-  font-size: 1.05rem;
+  font-size: var(--font-size-base);
   font-weight: 400;
   color: #ffffff;
   line-height: 1.5;
@@ -413,7 +413,7 @@ body.loading {
 }
 
 .changes-container h4 {
-  font-size: 0.66rem;
+  font-size: var(--font-size-xs);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.35);
@@ -432,7 +432,7 @@ body.loading {
 }
 
 .changes-list li {
-  font-size: 0.82rem;
+  font-size: var(--font-size-tag);
   color: rgba(255, 255, 255, 0.68);
   padding: 5px 0;
   display: flex;
@@ -460,11 +460,11 @@ body.loading {
 
 .change-type {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: var(--font-size-xs);
   color: var(--accent-color);
   background: rgba(var(--accent-rgb), 0.12);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   min-width: 42px;
   text-align: center;
   flex-shrink: 0;
@@ -485,7 +485,7 @@ body.loading {
 }
 
 .version-item-label {
-  font-size: 0.72rem;
+  font-size: var(--font-size-tag);
   font-weight: 600;
   color: var(--accent-color);
   margin-bottom: 6px;
@@ -503,7 +503,7 @@ body.loading {
 /* ---------- 点击提示 ---------- */
 .click-hint {
   margin-top: 24px;
-  font-size: 0.72rem;
+  font-size: var(--font-size-tag);
   color: rgba(255, 255, 255, 0.28);
   letter-spacing: 0.14em;
 

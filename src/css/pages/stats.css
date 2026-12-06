@@ -14,7 +14,7 @@
 }
 
 .stats-eyebrow {
-    font-size: 0.8rem;
+    font-size: var(--font-size-tag);
     letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--accent-color);
@@ -34,7 +34,7 @@
 
 .stats-subhead {
     color: var(--text-secondary);
-    font-size: 1rem;
+    font-size: var(--font-size-base);
     max-width: 600px;
     margin: 0 auto;
 }
@@ -79,13 +79,13 @@
 }
 
 .stat-card-label {
-    font-size: 0.85rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
     margin-top: 0.2rem;
 }
 
 .stat-card-sub {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
     opacity: 0.7;
 }
@@ -133,7 +133,7 @@
 }
 
 .chart-subtitle {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
     margin-left: auto;
     background: var(--surface-color-secondary);
@@ -170,7 +170,7 @@
 
 .insight-card h4 {
     margin: 0 0 0.8rem 0;
-    font-size: 1rem;
+    font-size: var(--font-size-base);
     color: var(--accent-color);
     border-bottom: 1px solid var(--border-light);
     padding-bottom: 0.4rem;
@@ -187,7 +187,7 @@
     justify-content: space-between;
     border-bottom: 1px dashed var(--border-light);
     padding: 0.5rem 0;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
 }
 
 .ranking-list li:last-child {
@@ -198,7 +198,7 @@
     display: flex;
     justify-content: space-between;
     padding: 0.3rem 0;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     border-bottom: 1px dashed var(--border-light);
 }
 
@@ -219,7 +219,7 @@
     background: var(--tag-bg);
     padding: 0.1rem 0.6rem;
     border-radius: 40px;
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     color: var(--text-color);
 }
 
@@ -233,7 +233,7 @@
     background: var(--surface-color-secondary);
     border-radius: 60px;
     border: 1px solid var(--border-light);
-    font-size: 0.85rem;
+    font-size: var(--font-size-small);
     color: var(--text-secondary);
 }
 
@@ -354,14 +354,14 @@
     justify-content: space-between;
     border-bottom: 1px dashed var(--border-light);
     padding: 0.6rem 0;
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
 }
 
 .badge-stat {
     background: var(--tag-bg);
     padding: 0.2rem 0.6rem;
     border-radius: 40px;
-    font-size: 0.75rem;
+    font-size: var(--font-size-tag);
 }
 
 .insight-highlight {

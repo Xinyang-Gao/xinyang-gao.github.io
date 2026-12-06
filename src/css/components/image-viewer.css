@@ -177,7 +177,7 @@
   color: var(--v-text);
   background: rgba(180, 60, 50, 0.18);
   border: 1px solid rgba(220, 110, 95, 0.4);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -217,7 +217,7 @@
   color: var(--v-accent);
   background: rgba(16, 14, 11, 0.82);
   border: 1px solid var(--v-line);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s, transform 0.25s var(--v-ease);
@@ -231,7 +231,7 @@
   padding: 5px;
   background: var(--v-chrome);
   border: 1px solid var(--v-line);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -262,7 +262,7 @@
   padding: 6px;
   background: var(--v-chrome);
   border: 1px solid var(--v-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   backdrop-filter: blur(10px);

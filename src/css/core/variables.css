@@ -134,6 +134,12 @@
   --shadow-nav: 0 1px 8px rgba(35, 35, 31, 0.05);
   --shadow-hover: 0 18px 30px -12px var(--shadow-color-dark);
 
+  /* 焦点环不算 elevation，单独一组：跟随当前主题的强调色。
+     原先时间线、友链页把浅色主题的主色写死在组件里，暗色下这些
+     ring 和高亮仍是红色；统一由 accent-rgb 派生。（§6.2.1 / §5.2.2） */
+  --shadow-focus: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+  --shadow-focus-strong: 0 0 0 4px rgba(var(--accent-rgb), 0.28);
+
   /* ---------- 动画 ---------- */
   --transition-fast: 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
   --transition-normal: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);

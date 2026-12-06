@@ -116,7 +116,7 @@
 .twikoo .tk-input {
   align-items: center;
   width: 100%;
-  font-size: 0.95rem;
+  font-size: var(--font-size-base);
   display: inline-flex;
   position: relative;
 }
@@ -133,7 +133,7 @@
   width: 100%;
   height: 38px;
   padding: 0 14px;
-  font-size: 0.95rem;
+  font-size: var(--font-size-base);
   line-height: 38px;
   transition: border-color var(--transition-fast);
   display: inline-block;
@@ -164,12 +164,12 @@
 }
 .twikoo .tk-input--small .tk-input__inner {
   height: 32px;
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
   line-height: 32px;
 }
 .twikoo .tk-input--mini .tk-input__inner {
   height: 28px;
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
   line-height: 28px;
 }
 .twikoo .tk-textarea .tk-input__inner {
@@ -267,13 +267,13 @@
 .twikoo .tk-input--small .tk-input-group__prepend,
 .twikoo .tk-input--small .tk-input-group__append {
   height: 32px;
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
   line-height: 32px;
 }
 .twikoo .tk-input--mini .tk-input-group__prepend,
 .twikoo .tk-input--mini .tk-input-group__append {
   height: 28px;
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
   line-height: 28px;
 }
 .twikoo .tk-input-group__append .tk-button,
@@ -341,7 +341,7 @@
   font-weight: 500;
   user-select: none;
   padding: 10px 18px;
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
   border-radius: var(--radius-md);
 }
 .twikoo .tk-button + .tk-button {
@@ -410,16 +410,16 @@
 /* -- 尺寸变体 -- */
 .twikoo .tk-button--large {
   padding: 13px 22px;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
 }
 .twikoo .tk-button--small {
   padding: 7px 14px;
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
   border-radius: var(--radius-sm);
 }
 .twikoo .tk-button--mini {
   padding: 5px 12px;
-  font-size: 0.8rem;
+  font-size: var(--font-size-tag);
   border-radius: var(--radius-sm);
 }
 
@@ -583,7 +583,7 @@
   display: inline;
   color: var(--accent-color);
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
   transition: color var(--transition-fast);
 }
 .twikoo .tk-actions button + button {
@@ -878,7 +878,7 @@
   white-space: nowrap;
   color: var(--text-secondary);
   font-weight: 400;
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
 }
 .twikoo .tk-comments-actions {
   display: flex;
@@ -987,7 +987,7 @@
   position: absolute;
   right: 6px;
   top: 6px;
-  font-size: 0.75rem;
+  font-size: var(--font-size-tag);
   font-weight: 500;
   display: flex;
 }
@@ -1001,7 +1001,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-color-secondary);
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   border: 1px solid var(--border-color);
 }
 .twikoo div.code-toolbar > .toolbar > .toolbar-item > button {
@@ -1054,7 +1054,7 @@
   border: 1px solid transparent;
   color: var(--text-secondary);
   transition: var(--transition-ui);
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
 }
 .twikoo .tk-pagination-pager:hover {
   background: rgba(var(--accent-rgb), 0.06);
@@ -1126,7 +1126,7 @@
 .twikoo .tk-loading-spinner .tk-loading-text {
   color: var(--accent-color);
   margin: 3px 0;
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
 }
 .twikoo .tk-loading-spinner .circular {
   height: 42px;
@@ -1251,7 +1251,7 @@
   list-style-type: none;
   display: inline-block;
   line-height: 30px;
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
   padding: 0 10px;
   cursor: pointer;
   margin-right: 3px;
@@ -1328,7 +1328,7 @@
   border-radius: var(--radius-sm);
   margin-bottom: 0.5em;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
 }
 .twikoo .tk-admin-comment-filter {
   width: 100%;
@@ -1353,7 +1353,7 @@
   -moz-appearance: none;
   -webkit-appearance: none;
   appearance: none;
-  font-size: 0.85rem;
+  font-size: var(--font-size-small);
   transition: border-color var(--transition-fast);
 }
 .twikoo .tk-admin-comment-filter-type:focus {
@@ -1437,7 +1437,7 @@
   white-space: nowrap;
   font-weight: 500;
   color: var(--text-color);
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
 }
 .twikoo .tk-admin-config-input {
   position: relative;
@@ -1489,12 +1489,12 @@
   margin-top: 0.5em;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
 }
 .twikoo .tk-admin-config-email-test-desc {
   margin: 1em 0;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
 }
 
 /* -- 导入 -- */
@@ -1643,7 +1643,7 @@
 }
 .twikoo .tk-panel-logout {
   color: var(--accent-color);
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
   text-decoration: underline;
   cursor: pointer;
   transition: color var(--transition-fast);
@@ -1844,14 +1844,14 @@
     width: 100%;
   }
   .twikoo .tk-comments-title {
-    font-size: 1.05rem;
+    font-size: var(--font-size-base);
     flex-wrap: wrap;
   }
   .twikoo .tk-comments-sort {
     gap: 0.3em;
   }
   .twikoo .tk-sort-item {
-    font-size: 0.65rem;
+    font-size: var(--font-size-xs);
     padding: 2px 6px;
   }
 }
