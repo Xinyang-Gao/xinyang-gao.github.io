@@ -4,25 +4,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="高新炀的小站图库：全屏瀑布流图片集，点击可放大浏览。">
+  <meta name="description" content="高新炀的小站图库：瀑布流图片集，可按标题与备注查找，点击可放大浏览。">
   <title>图库 · 高新炀的小站</title>
   <link rel="canonical" href="{{SITE_URL}}/gallery/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="高新炀的小站">
   <meta property="og:title" content="图库 · 高新炀的小站">
-  <meta property="og:description" content="全屏瀑布流图片集，点击图片可放大浏览，鼠标移上可查看标题、简介与日期。">
+  <meta property="og:description" content="瀑布流图片集，可按标题与备注查找，点击图片可放大浏览。">
   <meta property="og:url" content="{{SITE_URL}}/gallery/">
   <meta property="og:image" content="{{SITE_URL}}/assets/avatar.webp">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="图库 · 高新炀的小站">
-  <meta name="twitter:description" content="全屏瀑布流图片集，点击图片可放大浏览，鼠标移上可查看标题、简介与日期。">
+  <meta name="twitter:description" content="瀑布流图片集，可按标题与备注查找，点击图片可放大浏览。">
   <meta name="twitter:image" content="{{SITE_URL}}/assets/avatar.webp">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="preload" as="fetch" href="/json/gallery.json" crossorigin="anonymous">
   <!-- 只引入设计变量与图库样式；刻意不加载 main.js，
-       因此本页不出现导航栏、页脚、侧边栏与音乐播放器。
-       查看器样式与全站 Tooltip 样式按需引入，JS 模块在首次点击时懒加载。 -->
+       因此本页不出现导航栏、页脚、侧边栏、音乐播放器与全站搜索。
+       查看器样式与全站 Tooltip 样式按需引入，JS 模块在首次点击时懒加载。
+       图库自己的搜索只读本页的 gallery.json，不加载 Pagefind。 -->
   <link rel="stylesheet" href="/css/core.css">
   <link rel="stylesheet" href="/css/components/image-viewer.css">
   <link rel="stylesheet" href="/css/components/tooltip.css">
@@ -33,10 +34,40 @@
 <body class="gallery-page">
 
   <header class="gallery-head">
-    <p class="gallery-head__eyebrow">Gallery · 图库</p>
-    <h1>Personal Gallery</h1>
-    <div class="gallery-head__row">
-      <span class="gallery-head__count" id="gallery-count">— 张</span>
+    <div class="gallery-head__inner">
+      <div class="gallery-head__intro">
+        <div class="gallery-head__topline">
+          <p class="gallery-head__eyebrow">Gallery · 图库</p>
+          <a class="gallery-head__back" href="/">← 返回小站</a>
+        </div>
+        <h1>Personal Gallery</h1>
+        <p class="gallery-head__desc">拍到的照片、画到一半的草图，都放在这里。点开可以看大图，也可以按标题或备注找一张。</p>
+        <div class="gallery-head__row">
+          <span class="gallery-head__count" id="gallery-count">— 张</span>
+        </div>
+      </div>
+
+      <!-- 图库搜索：独立实现，只过滤本页图片。
+           放在页头而非主内容区，全站索引标注由构建插件挂在主内容区上，
+           所以这些控件不会混进全站索引；data-pagefind-ignore 再兜一层。
+           注释里刻意不写标签或标注属性的原名，以免被注入脚本的正则误匹配。 -->
+      <div class="gallery-search" id="gallery-search" role="search" data-pagefind-ignore>
+        <label class="gallery-search__label" for="gallery-search-input">在图库中查找</label>
+        <div class="gallery-search__box">
+          <svg class="gallery-search__icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <input class="gallery-search__input" id="gallery-search-input" type="search"
+                 placeholder="标题、备注、日期或标签…" autocomplete="off" spellcheck="false"
+                 aria-describedby="gallery-search-hint">
+          <button class="gallery-search__clear" id="gallery-search-clear" type="button"
+                  aria-label="清空搜索" hidden>×</button>
+        </div>
+        <p class="gallery-search__hint" id="gallery-search-hint" role="status" aria-live="polite">
+          <span id="gallery-search-hint-text">只搜图库里的图片</span>
+          <span class="gallery-search__keys">按 <kbd>/</kbd> 聚焦 · <kbd>Esc</kbd> 清空</span>
+        </p>
+      </div>
     </div>
   </header>
 

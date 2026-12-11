@@ -30,12 +30,12 @@
 
 - 文章放在 `src/assets/source/<分类>/*.md`，标题、日期、标签、封面写在 Frontmatter 里。标了「隐藏」的文章不进列表、RSS 和统计，但页面照常生成。
 - 页面切换用原生 History API 和自己写的 Router，不刷新整页。滚动位置会记下来，页面有一层 LRU 缓存，切走时释放资源。浏览器不支持 View Transitions 就退回普通切换。
-- 图库 `/gallery/` 是独立页面，不加载 `main.js`，有自己的 Vite 入口，也不挂导航栏和页脚。
+- 图库 `/gallery/` 是独立页面，不加载 `main.js`，有自己的 Vite 入口，也不挂导航栏和页脚。搜索同样独立：只按标题、备注、日期、标签过滤本页图片，不进全站索引。
 - 主题、导航、图片查看器、弹窗、音乐播放器这些都用 TypeScript 和原生 CSS 写，没有引入前端框架。
 - Service Worker 按资源类型分别用 Cache First、Stale-While-Revalidate、Network First。`DataService` 负责内存缓存和并发去重。
 - 构建代码集中在 `build/`：Python 内容侧、Vite 插件、产物后处理各占一层，根目录只放配置文件。
 - HTML、JS、CSS 在构建时分别用 html-minifier-terser、Terser、Lightning CSS 压缩，并生成一份可以校验的压缩报告（见第 5 章）。
-- 搜索用 Pagefind，索引在构建期生成，浏览器端按需加载分片。输入框和结果列表是站点自己的样式，没用 Pagefind 自带的 UI。
+- 站内搜索用 Pagefind，索引在构建期生成，浏览器端按需加载分片。输入框和结果列表是站点自己的样式，没用 Pagefind 自带的 UI；图库页另有一套不依赖索引的本地搜索。
 - Python 依赖用 `uv.lock`、Node 依赖用 `package-lock.json` 锁住；CI 和本地都按 `.python-version` / `.nvmrc` 选版本。
 - push 到 `main` 会触发构建、检查和 Pages 部署；PR 只检查、不部署。
 
@@ -225,6 +225,8 @@ python build/python/main.py --list          # 列出生成器
 | 文章页 / 作品页搜索框 | 只搜本页列表里的文章 / 作品，按标题、标签或日期匹配，和标签筛选、排序一起用 |
 | 时间线页搜索框 | 默认与导航栏一致；勾选「搜索更新日志」后才把更新日志算进来 |
 | 404 页搜索框 | 与导航栏一致 |
+
+图库页 `/gallery/` 还有一套暂时与上面四组隔离的搜索：只读 `/json/gallery.json`，不调用 Pagefind，状态写在 `?gq=`，快捷键用 `/` 而不是 `Ctrl/Cmd + K`。详见 8.6。
 
 文章列表、作品列表和时间线的条目是浏览器从 `/json/*.json` 渲染的，静态 HTML 里没有这些文字。构建时会读同一批 JSON，给每条内容生成一个 `dist/_search/*.html`（带 `noindex`，不进 sitemap）。每条索引页用 `data-pagefind-meta="target:..."` 记下真实地址，搜索结果按它跳转；同一地址被正文页和索引页同时命中时会去重。更新日志的条目也在这些索引页里，由前端按上面的范围过滤，所以只需要一份索引。
 
@@ -521,7 +523,11 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 }
 ```
 
-`url` 必填（空条目跳过）；`title` 同时作为 `<img>` 的 `alt`；`width` / `height` 强烈建议填写，可在图片加载前算准卡片高度、避免布局跳动；`updated` 只是备注，页面不消费。仓库自带的 8 条示例与 `sample-*.webp` 可替换后删除。
+`url` 必填（空条目跳过）；`title` 同时作为 `<img>` 的 `alt`；`width` / `height` 强烈建议填写，可在图片加载前算准卡片高度、避免布局跳动；`updated` 只是备注，页面不消费。仓库自带的示例与 `sample-*.webp` 可替换后删除。
+
+图库页自带一个独立的搜索框：按 `title`、`description`、`date`、`tags` 做本地子串匹配，多个词用空格分隔、需要全部命中，中文不分词。它不调用 Pagefind，也不加载 `site-search.ts` / `site-search.css`；搜索词用 `history.replaceState` 同步到 `?gq=`，刷新或分享链接可以保留，`/` 聚焦、`Esc` 清空，刻意不占主站全站搜索的 `Ctrl/Cmd + K`。搜索栏放在 `<header>`，而 `data-pagefind-body` 由构建插件标在 `<main>` 上，所以这些控件不会混进全站索引。筛选后瀑布流只重排命中的卡片，图片节点全程复用；点开大图时查看器也只翻当前命中的图片。数据为空或加载失败时搜索栏一并收起，无结果会给一个可一键清空的空状态。
+
+布局仍是「最高图优先投进最矮列」的瀑布流，列数随宽度分 2/3/4/5/6 档。头部与网格共用一条 `clamp(20px, 4vw, 56px)` 的留白线并一起居中到 1600px；卡片间距、圆角、字号、焦点环都取 `core/variables.css` 的既有 token，图片浮层在明暗主题下各用一套手挑深色。可调变量在 `src/css/pages/gallery.css` 顶部：`--gallery-gap` / `--gallery-gutter` / `--gallery-radius` / `--gallery-max-width`，以及 `--gallery-overlay*`。
 
 ---
 
@@ -535,7 +541,7 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 4. 在 `router.ts` 的 `registerDefaultPages()` 用 `PageManagerRegistry.register(pattern, factory)` 注册。
 5. 在 `navbar-manager.ts` 的 `NAV_LINKS` 加链接，重新构建。
 
-**独立页面**：图库 `/gallery/` 不加载 `main.js`，没有导航 / 页脚 / SPA 接管，在 `vite.config.mts` 里有独立入口 `js/pages/gallery`。瀑布流按「最高图优先投进最矮列」分配，列数随宽度分 2/3/4/5/6 档；可调 CSS 变量在 `src/css/pages/gallery.css` 顶部（`--gallery-gap` / `--gallery-gutter` / `--gallery-radius` / `--gallery-overlay`）。
+**独立页面**：图库 `/gallery/` 不加载 `main.js`，没有导航 / 页脚 / SPA 接管，在 `vite.config.mts` 里有独立入口 `js/pages/gallery`。瀑布流按「最高图优先投进最矮列」分配，列数随宽度分 2/3/4/5/6 档；搜索、布局与可调 CSS 变量见 8.6。
 
 ### 9.2 自定义生成器
 

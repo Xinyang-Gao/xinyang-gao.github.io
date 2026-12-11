@@ -1,6 +1,6 @@
 /* ============================================
    pages/gallery.css
-   全宽瀑布流图库（独立页面，不加载 main.js / 导航 / 页脚 / 侧栏）
+   全宽瀑布流图库（独立页面，不加载 main.js / 导航 / 页脚 / 侧栏 / 全站搜索）
 
    布局由 JS 分三步完成，CSS 只负责列宽与卡片外观：
      .gallery-grid    -> flex 行，N 个等宽列
@@ -8,15 +8,36 @@
      .gallery-card    -> 高度由 JS 按图片比例算好并写入，列高可精确估算
    分配用「最高图优先 + 最矮列」，再把较矮列等比放大一点补齐列底。
 
+   这一轮按站点已有的 token 阶收口（字号 / 间距 / 圆角 / 阴影 / 焦点环），
+   并把头部与网格对齐到同一条留白线；新增的搜索栏沿用主站输入框的
+   边框、胶囊圆角与 --shadow-focus，只是换了独立的类名前缀，
+   不加载 site-search.css，也不与全站搜索共用 DOM 或快捷键。
+
    想改成无缝拼接：--gallery-gap: 0px; --gallery-radius: 0px;
-   想让容器离屏幕边缘留白：--gallery-gutter: 24px;
    ============================================ */
 
 :root {
-  --gallery-gap: 8px;
-  --gallery-gutter: 0px;
-  --gallery-radius: var(--radius-sm);
-  --gallery-overlay: rgba(12, 12, 16, 0.88);
+  /* 卡片之间属于「组内间距」，取系统间距阶；头部/舞台的留白是「组外间距」 */
+  --gallery-gap: var(--spacing-md);
+  --gallery-gutter: clamp(20px, 4vw, 56px);
+  --gallery-radius: var(--radius-lg);
+  --gallery-max-width: 1600px;
+
+  /* 图片上的浮层是「同色相的手挑深色」，不是白字降透明度；
+     明暗主题各给一套，避免暗色下浮层被浅色文字带亮。 */
+  --gallery-overlay: rgba(24, 23, 20, 0.9);
+  --gallery-overlay-mid: rgba(24, 23, 20, 0.55);
+  --gallery-overlay-top: rgba(24, 23, 20, 0);
+  --gallery-meta-color: #e6e1da;
+  --gallery-chip-bg: rgba(24, 23, 20, 0.5);
+  --gallery-chip-border: rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="dark"] {
+  --gallery-overlay: rgba(8, 8, 12, 0.92);
+  --gallery-overlay-mid: rgba(8, 8, 12, 0.6);
+  --gallery-overlay-top: rgba(8, 8, 12, 0);
+  --gallery-chip-bg: rgba(8, 8, 12, 0.58);
 }
 
 /* 页面本体：不套 .container / .two-column-layout，避免它们给导航栏预留的边距 */
@@ -25,10 +46,33 @@ body.gallery-page {
   background-color: var(--bg-color);
 }
 
+/* ---------- 头部：说明在左，搜索在右，共用同一条留白线 ---------- */
 .gallery-head {
   width: 100%;
-  padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px) clamp(22px, 3vw, 36px);
+  padding: clamp(28px, 5vw, 64px) var(--gallery-gutter) clamp(22px, 3vw, 36px);
   border-bottom: 1px solid var(--border-light);
+}
+
+.gallery-head__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-xl) var(--spacing-2xl);
+  max-width: var(--gallery-max-width);
+  margin: 0 auto;
+}
+
+.gallery-head__intro {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.gallery-head__topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-md);
 }
 
 .gallery-head__eyebrow {
@@ -37,30 +81,48 @@ body.gallery-page {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent-color);
-  margin-bottom: 10px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.gallery-head__back {
+  font-size: var(--font-size-tag);
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+.gallery-head__back:hover { color: var(--accent-color); }
+.gallery-head__back:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .gallery-head h1 {
   font-family: var(--font-display);
+  /* 封面级标题：大元素在窄屏收得比正文快，clamp 比固定档位更贴合 */
   font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.1;
   letter-spacing: -1.2px;
   color: var(--text-color);
   margin: 0;
+  /* core.css 给 h1 设了居中；本页头部与网格共用左留白线，标题也该左对齐 */
+  text-align: left;
 }
 
 .gallery-head__row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px 24px;
-  margin-top: 14px;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  margin-top: var(--spacing-md);
 }
 
 .gallery-head__desc {
-  font-size: var(--font-size-base);
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--font-size-small);
   color: var(--text-secondary);
-  line-height: 1.7;
+  line-height: 1.75;
   max-width: 60ch;
 }
 
@@ -71,10 +133,114 @@ body.gallery-page {
   white-space: nowrap;
 }
 
+/* ---------- 搜索栏：沿袭主站输入框，但类名、DOM 与快捷键都独立 ---------- */
+.gallery-search {
+  flex: 0 1 360px;
+  min-width: 260px;
+}
+.gallery-search[hidden] { display: none; }
+
+.gallery-search__label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-tag);
+  color: var(--text-secondary);
+}
+
+.gallery-search__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.gallery-search__icon {
+  position: absolute;
+  left: 16px;
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.gallery-search__input {
+  width: 100%;
+  padding: 10px 42px 10px 42px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  background: var(--surface-color);
+  color: var(--text-color);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.gallery-search__input::placeholder { color: var(--text-secondary); }
+.gallery-search__input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: var(--shadow-focus);
+}
+.gallery-search__input::-webkit-search-cancel-button { display: none; }
+
+.gallery-search__clear {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.gallery-search__clear[hidden] { display: none; }
+.gallery-search__clear:hover {
+  background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  color: var(--accent-color);
+}
+.gallery-search__clear:focus-visible {
+  background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  color: var(--accent-color);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.gallery-search__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  min-height: 1.2em;
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--font-size-tag);
+  color: var(--text-secondary);
+}
+.gallery-search__keys {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.gallery-search__hint kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-color-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
 /* ---------- 瀑布流容器 ---------- */
 .gallery-stage {
   width: 100%;
-  padding: var(--gallery-gap) var(--gallery-gutter) 64px;
+  max-width: calc(var(--gallery-max-width) + 2 * var(--gallery-gutter));
+  margin: 0 auto;
+  padding: var(--spacing-lg) var(--gallery-gutter) var(--spacing-2xl);
+  box-sizing: border-box;
 }
 
 .gallery-grid {
@@ -82,6 +248,8 @@ body.gallery-page {
   align-items: flex-start;
   gap: var(--gallery-gap);
   width: 100%;
+  /* 命中结果少时 JS 会收窄 max-width；保持左对齐，与头部共用同一条留白线，
+     居中的网格反而会把头部和内容的左边缘错开 */
 }
 
 .gallery-column {
@@ -129,9 +297,9 @@ body.gallery-page {
   justify-content: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--gallery-chip-border);
   border-radius: var(--radius-full);
-  background: rgba(16, 16, 20, 0.46);
+  background: var(--gallery-chip-bg);
   color: #fff;
   backdrop-filter: blur(8px);
   opacity: 0;
@@ -171,9 +339,7 @@ body.gallery-page {
   transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gallery-card__media img.is-loaded {
-  opacity: 1;
-}
+.gallery-card__media img.is-loaded { opacity: 1; }
 
 .gallery-card:hover .gallery-card__media img.is-loaded,
 .gallery-card:focus-visible .gallery-card__media img.is-loaded {
@@ -201,14 +367,14 @@ body.gallery-page {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--spacing-xs);
   padding: clamp(24px, 3.2vw, 42px) clamp(14px, 2vw, 24px) clamp(12px, 1.6vw, 20px);
   color: #fff;
   background: linear-gradient(
     to top,
     var(--gallery-overlay) 0%,
-    rgba(12, 12, 16, 0.9) 58%,
-    rgba(12, 12, 16, 0) 100%
+    var(--gallery-overlay-mid) 58%,
+    var(--gallery-overlay-top) 100%
   );
   opacity: 0;
   transform: translateY(10px);
@@ -228,11 +394,10 @@ body.gallery-page {
   margin: 0;
   color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(0.98rem, 1.35vw, 1.22rem);
+  font-size: var(--font-size-base);
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.2px;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
 .gallery-card__desc {
@@ -240,7 +405,6 @@ body.gallery-page {
   color: #fff;
   font-size: var(--font-size-tag);
   line-height: 1.55;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -252,17 +416,17 @@ body.gallery-page {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: var(--spacing-xs) var(--spacing-sm);
   margin-top: 2px;
   font-family: var(--font-mono);
   font-size: var(--font-size-tag);
   letter-spacing: 0.03em;
-  opacity: 0.92;
+  color: var(--gallery-meta-color);
 }
 
 .gallery-card__tag {
   padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--gallery-chip-border);
   border-radius: var(--radius-full);
   font-family: var(--font-sans);
   font-size: var(--font-size-xs);
@@ -277,17 +441,15 @@ body.gallery-page {
     opacity: 1;
     transform: none;
     padding-top: clamp(14px, 1.8vw, 20px);
-    gap: 4px;
+    gap: var(--spacing-xs);
   }
 
   .gallery-card__desc,
-  .gallery-card__tag {
-    display: none;
-  }
+  .gallery-card__tag { display: none; }
 
   .gallery-card__meta {
     margin-top: 0;
-    gap: 4px 8px;
+    gap: var(--spacing-xs) var(--spacing-sm);
     font-size: var(--font-size-xs);
   }
 
@@ -300,43 +462,65 @@ body.gallery-page {
 /* 高度 < 170px 的卡片由 JS 标上 .is-short：收掉两行简介，避免浮层盖满整张图 */
 .gallery-card.is-short .gallery-card__overlay {
   padding-top: clamp(18px, 2vw, 26px);
-  gap: 4px;
+  gap: var(--spacing-xs);
 }
+.gallery-card.is-short .gallery-card__desc { display: none; }
+.gallery-card.is-short .gallery-card__title { font-size: var(--font-size-small); }
 
-.gallery-card.is-short .gallery-card__desc {
-  display: none;
-}
-
-.gallery-card.is-short .gallery-card__title {
-  font-size: var(--font-size-base);
-}
-
-/* ---------- 状态提示 ---------- */
+/* ---------- 状态 / 空结果：与主站列表空状态同一套视觉语言 ---------- */
 .gallery-status {
-  padding: 64px 24px;
+  margin: var(--spacing-lg) 0;
+  padding: var(--spacing-2xl) var(--spacing-lg);
   text-align: center;
+  background: var(--surface-color-secondary);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
   color: var(--text-secondary);
   font-size: var(--font-size-small);
   line-height: 1.8;
 }
-
-.gallery-status[hidden] {
-  display: none;
-}
+.gallery-status[hidden] { display: none; }
 
 .gallery-status__title {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--spacing-sm);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--font-size-h4);
   color: var(--text-color);
+}
+
+.gallery-status__action {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--surface-color);
+  color: var(--text-color);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+.gallery-status__action:hover { border-color: var(--accent-color); color: var(--accent-color); }
+.gallery-status__action:focus-visible {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+@media (max-width: 767px) {
+  .gallery-head__inner { gap: var(--spacing-lg); }
+  .gallery-search { flex: 1 1 100%; min-width: 0; }
+  .gallery-head__desc { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .gallery-card,
   .gallery-card__media img,
   .gallery-card__overlay,
-  .gallery-card__view {
-    transition: none;
-  }
+  .gallery-card__view,
+  .gallery-search__input,
+  .gallery-search__clear,
+  .gallery-status__action { transition: none; }
 }
