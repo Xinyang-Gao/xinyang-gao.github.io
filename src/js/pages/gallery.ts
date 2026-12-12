@@ -17,6 +17,10 @@
 //      让所有列底部尽量齐平。放大上限 1.22 倍，避免明显裁掉画面。
 // 列数随容器宽度分档，且不超过 ceil(图片数 / 2)，保证每列至少约 2 张。
 // 列数不变时只更新高度、不重排 DOM，图片节点全程复用、不重复请求。
+//
+// 图片分两档：瀑布流里的预览图向图床要「中等图」，规则是在文件名与扩展名之间
+// 插一段 .md（xxx.png -> xxx.md.png）。完整的原图只在点开查看器时才请求，
+// 查看器的胶片条则继续复用中等图。若某张图没有中等版本，预览会退回原图。
 
 import type { ImageItem } from '/js/ui/image-viewer.js';
 import { initTooltips, hideTooltips } from '/js/ui/tooltip.js';
@@ -34,6 +38,34 @@ const FALLBACK_RATIO = 1;
 const PROBE_TIMEOUT = 4000;
 /** 列底对齐时允许的最大拉伸倍率：超过就宁可留一点差，也不把图裁得过狠 */
 const MAX_STRETCH = 1.22;
+/** 只对这些图片后缀插 .md；查询串、锚点和其余 URL 原样不动 */
+const IMAGE_EXT = /\.(?:jpe?g|png|webp|gif|avif|bmp|svg)$/i;
+
+/**
+ * 图床中等图的 URL：在文件名与扩展名之间插一段 `.md`。
+ *
+ * 只改路径的最后一段，`?query` / `#hash` 原样保留；已经是 `.md.xxx`、
+ * 没有扩展名、或不是图片后缀时原样返回，保证重复调用幂等。
+ */
+export function mediumImageUrl(raw: string): string {
+  const hashAt = raw.indexOf('#');
+  const hash = hashAt >= 0 ? raw.slice(hashAt) : '';
+  const head = hashAt >= 0 ? raw.slice(0, hashAt) : raw;
+  const queryAt = head.indexOf('?');
+  const query = queryAt >= 0 ? head.slice(queryAt) : '';
+  const path = queryAt >= 0 ? head.slice(0, queryAt) : head;
+
+  const slash = path.lastIndexOf('/');
+  const name = path.slice(slash + 1);
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0) return raw;
+
+  const ext = name.slice(dot);
+  if (!IMAGE_EXT.test(ext)) return raw;
+  const stem = name.slice(0, dot);
+  if (/\.md$/i.test(stem)) return raw;
+  return `${path.slice(0, slash + 1)}${stem}.md${ext}${query}${hash}`;
+}
 
 interface GalleryItem {
   id?: string;
@@ -126,11 +158,12 @@ function loadViewerClass(): Promise<ImageViewerClass> {
   return viewerClassPromise;
 }
 
-/** JSON 没给宽高时，用一次带超时的图片探测拿到真实比例 */
-function probeRatio(url: string): Promise<number> {
+/** JSON 没给宽高时，用一次带超时的图片探测拿到真实比例；中等图缺失时退回原图 */
+function probeRatio(url: string, backup?: string): Promise<number> {
   return new Promise((resolve) => {
     const probe = new Image();
     let settled = false;
+    let triedBackup = false;
     const finish = (ratio: number): void => {
       if (settled) return;
       settled = true;
@@ -141,7 +174,14 @@ function probeRatio(url: string): Promise<number> {
     };
     const timer = window.setTimeout(() => finish(FALLBACK_RATIO), PROBE_TIMEOUT);
     probe.onload = () => finish(probe.naturalWidth / probe.naturalHeight);
-    probe.onerror = () => finish(FALLBACK_RATIO);
+    probe.onerror = () => {
+      if (!triedBackup && backup && backup !== url) {
+        triedBackup = true;
+        probe.src = backup;
+        return;
+      }
+      finish(FALLBACK_RATIO);
+    };
     probe.src = url;
   });
 }
@@ -152,13 +192,14 @@ async function resolveRatios(items: GalleryItem[]): Promise<number[]> {
       if (item.width && item.height && item.width > 0 && item.height > 0) {
         return Promise.resolve(item.width / item.height);
       }
-      return probeRatio(item.url);
+      return probeRatio(mediumImageUrl(item.url), item.url);
     }),
   );
 }
 
 function makeCard(
   item: GalleryItem,
+  preview: string,
   ratio: number,
   index: number,
 ): { card: HTMLElement; media: HTMLElement } {
@@ -181,12 +222,21 @@ function makeCard(
   img.decoding = 'async';
   const markLoaded = (): void => img.classList.add('is-loaded');
   const markBroken = (): void => card.classList.add('is-broken');
+  /** 图床没有中等版本时退回完整图，别让卡片变成一块空白 */
+  const fallbackToFull = (): void => {
+    if (img.dataset.fullFallback) {
+      markBroken();
+      return;
+    }
+    img.dataset.fullFallback = '1';
+    img.src = item.url;
+  };
   img.addEventListener('load', markLoaded);
-  img.addEventListener('error', markBroken);
-  img.src = item.url;
+  img.addEventListener('error', fallbackToFull);
+  img.src = preview;
   if (img.complete) {
     if (img.naturalWidth > 0) markLoaded();
-    else markBroken();
+    else fallbackToFull();
   }
   media.appendChild(img);
 
@@ -549,16 +599,16 @@ async function init(): Promise<void> {
   viewerItems = items.map((item) => {
     const caption = [item.title, item.description].filter(Boolean).join(' · ');
     return {
-      src: item.url,
+      src: item.url, // 完整图：只在打开查看器时请求
       alt: caption || '图库图片',
       title: caption,
-      thumb: item.url,
+      thumb: mediumImageUrl(item.url), // 胶片条复用已经下过的中等图
     };
   });
   items.forEach((item, index) => {
     ratios.push(resolved[index]);
     searchIndex.push(searchableText(item));
-    const { card, media } = makeCard(item, resolved[index], index);
+    const { card, media } = makeCard(item, mediumImageUrl(item.url), resolved[index], index);
     cards.push(card);
     medias.push(media);
   });

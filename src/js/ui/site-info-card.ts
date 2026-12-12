@@ -1,22 +1,28 @@
 // /js/ui/site-info-card.ts
-// 网站信息卡渲染器（原「个人信息卡片」）。
+// 网站信息卡渲染器。
 //
-// 定位：不再是身份档案，而是**这个站点本身**的一张名片 ——
-// 顶部是方形圆角头像，下面用一段「此刻」的描述和几项运行数据
-// （跑了多久、攒了多少内容、建站日期）说明这个站是什么。
+// 内容分级（先定层级再排版，留个痕迹方便以后回看）：
+//   primary   —— 站点身份：小头像 + 站名 + 一句话，读者先知道这是谁的地方
+//   secondary —— 一句近况：建站日 / 天数 / 文章 / 作品。数字是重点，句子是容器
+//   tertiary  —— 两个出口改成文字链，不再并排两个带箭头的框
+//   收尾      —— 「此刻」一整段话 + 可选疑问 + 两个小选项，放在卡片末尾
 //
-// 联系方式与技术栈已迁往 /about/：那些是「我是谁」，不是「这个站是什么」。
-// 完整版留在关于页，这里只留两个出口。
+// 之前是「三行图标 + 标签式数据 + 两个并排按钮 + 三段分段文案」：
+// 图标把视线拉到行首，数据被拆成互相无关的条目，两个按钮又一样重，
+// 加上独立背景的文案块，整张卡片没有一处是主角。这轮按层级重排：
+// 拿掉图标和多余的分隔线，用字重 / 字色 / 留白分组（§2.1 §2.2 §8.5），
+// 只留一条分隔线把「此刻」和上面的站点信息分开（§3.6 组外间距大于组内）。
+// 所有取值都来自 core/variables.css 的既有 token，不新增颜色或字号。
 
 import { CONFIG, Utils } from '/js/core/core.js';
 import { dataService } from '/js/core/data-service.js';
 import { getWeather, subscribeWeather } from '/js/core/weather-service.js';
 import { ensureLunar, getLunar, subscribeLunar } from '/js/core/lunar-service.js';
-import { generateAmbientText } from '/js/ui/site-ambient-text.js';
+import { generateAmbientText, type AmbientText } from '/js/ui/site-ambient-text.js';
 
 /** 容器 id：模板与 Python 生成器里的挂载点 */
 export const SITE_INFO_CONTAINER_ID = 'site-info-card-container';
-/** 「此刻」文案节点 id，天气到达后单独更新它 */
+/** 「此刻」节点 id，天气到达后单独更新它 */
 const AMBIENT_ID = 'siteAmbientText';
 /** 建站日期展示格式 */
 const BIRTH_LABEL = formatBirth(CONFIG.SITE_BIRTH);
@@ -36,6 +42,11 @@ let unsubLunar: (() => void) | null = null;
 /** 整点重绘的定时器是页面级单例（跨小时都要换文案），只需启动一次 */
 let ambientClockStarted = false;
 
+/** 选过的小选项：只属于当前这组对话，文案换组就清掉；刷新页面重新可玩 */
+let chosen: { key: string; index: number } | null = null;
+/** 当前这组文案，供选项点击时取回应 */
+let currentText: AmbientText | null = null;
+
 function formatBirth(birth: Date): string {
   const y = birth.getFullYear();
   const m = String(birth.getMonth() + 1).padStart(2, '0');
@@ -43,106 +54,112 @@ function formatBirth(birth: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-/** 档案行（图标 + 文字），样式见 core/layout.css 的 .profile-info-item */
-function infoItem(icon: string, body: string): string {
-  return `<div class="profile-info-item"><i class="fas ${icon}" aria-hidden="true"></i><span>${body}</span></div>`;
-}
-
 export function generateSiteInfoCardHTML(): string {
   const age = Utils.getSiteAgeParts(CONFIG.SITE_BIRTH);
   return `
     <div class="profile-card site-info-card">
-      <div class="profile-header">
-        <div class="profile-avatar-wrapper">
-          <img
-            class="profile-avatar"
-            src="/assets/avatar.webp"
-            alt="高新炀的小站头像"
-            width="100"
-            height="100"
-            decoding="async"
-          >
+      <div class="site-info__identity">
+        <img
+          class="site-info__avatar"
+          src="/assets/avatar.webp"
+          alt="高新炀的小站头像"
+          width="56"
+          height="56"
+          decoding="async"
+        >
+        <div class="site-info__who">
+          <p class="site-info__name">高新炀的小站</p>
+          <p class="site-info__tagline">放文章、草图，和一路捡到的小东西。</p>
         </div>
       </div>
 
-      <p class="site-ambient" id="${AMBIENT_ID}">${ambientMarkup()}</p>
+      <p class="site-info__lede">从 ${BIRTH_LABEL} 起，这里慢慢攒了 <a href="/articles/"><b id="siteStatArticles">${statsCache.articles ?? '—'}</b> 篇文章</a>、<a href="/works/"><b id="siteStatWorks">${statsCache.works ?? '—'}</b> 个作品</a>，到今天已经 <b>${age.days}</b> 天了。</p>
 
-      <div class="profile-body">
-        ${infoItem('fa-clock', `已运行 <b>${age.days}</b> 天`)}
-        ${infoItem(
-          'fa-pen-nib',
-          `<a href="/articles/"><span id="siteStatArticles">${
-            statsCache.articles ?? '—'
-          }</span> 篇文章</a> · <a href="/works/"><span id="siteStatWorks">${
-            statsCache.works ?? '—'
-          }</span> 个作品</a>`,
-        )}
-        ${infoItem('fa-rocket', `建站于 ${BIRTH_LABEL}`)}
-      </div>
+      <p class="site-info__links"><a class="site-info__link" href="/about/">关于我</a><span class="site-info__dot" aria-hidden="true">·</span><a class="site-info__link" href="/contact/">留句话</a></p>
 
-      <div class="profile-actions">
-        <a class="profile-action" href="/about/">关于我<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        <a class="profile-action" href="/contact/">留言板<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-      </div>
+      <div class="site-ambient" id="${AMBIENT_ID}" aria-live="polite"><p class="ambient-copy"><span class="ambient-body"></span><span class="ambient-question"></span><span class="ambient-reply"></span></p><div class="ambient-choices" role="group" aria-label="回一句" hidden></div></div>
     </div>
   `;
 }
 
 /**
- * 「此刻」文案随两件事变：天气到达（异步）与跨小时（时段词变了）。
- *
- * 天气走订阅而不是轮询；整点重绘走一个 60s 的检查，且只在文案真的变了
- * 才写 DOM —— 否则每分钟都要触发一次无谓的重排。
+ * 把「此刻」写进 DOM：正文一整段，末尾可能跟着疑问、选项与选后的回应。
+ * 逐段比较，只有变化的那段才动 DOM —— 否则天气每刷新一次都要无谓重排。
  */
-/**
- * 三段文案的初始标记。
- *
- * 只用 textContent 写入，所以这里只搭结构、不填内容 —— 内容全部来自
- * API（城市名、节日名等外部数据），交给 DOM 文本节点最稳，无需转义。
- */
-function ambientMarkup(): string {
-  return (
-    '<span class="ambient-scene"></span>' +
-    '<span class="ambient-lunar"></span>' +
-    '<span class="ambient-note"></span>'
-  );
-}
-
-/** 把三段写进对应 span：逐段比较，只有变化的那段才动 DOM */
 function paintAmbient(root: HTMLElement): void {
   const text = generateAmbientText(getWeather(), getLunar());
-  const parts: Array<[string, string | null]> = [
-    ['.ambient-scene', text.scene],
-    ['.ambient-lunar', text.lunarLine],
-    ['.ambient-note', text.note],
-  ];
-  for (const [sel, value] of parts) {
-    const el = root.querySelector(sel);
-    if (!el) continue;
-    if (value) {
-      if (el.textContent !== value) el.textContent = value;
-      el.removeAttribute('hidden');
-    } else {
-      // 没有这一段（例如不值得提醒）就整段隐藏，不留空行
-      if (el.textContent) el.textContent = '';
-      el.setAttribute('hidden', '');
+  currentText = text;
+  // 跨小时或天气换了对话组，之前的选择就答非所问了，清掉重新开放选项
+  if (chosen && chosen.key !== text.key) chosen = null;
+
+  const body = root.querySelector<HTMLElement>('.ambient-body');
+  const question = root.querySelector<HTMLElement>('.ambient-question');
+  const reply = root.querySelector<HTMLElement>('.ambient-reply');
+  const choices = root.querySelector<HTMLElement>('.ambient-choices');
+
+  if (body && body.textContent !== text.body) body.textContent = text.body;
+
+  if (question) {
+    const value = text.question ?? '';
+    if (question.textContent !== value) question.textContent = value;
+    question.hidden = !text.question;
+  }
+
+  if (reply) {
+    const value = chosen && text.replies ? text.replies[chosen.index] : '';
+    if (reply.textContent !== value) reply.textContent = value;
+    reply.hidden = !value;
+  }
+
+  if (choices) {
+    const show = !!text.question && !!text.choices && !chosen;
+    if (show && text.choices) {
+      const wanted = text.choices;
+      const buttons = choices.querySelectorAll<HTMLButtonElement>('button[data-choice]');
+      if (buttons.length !== wanted.length) {
+        choices.replaceChildren(
+          ...wanted.map((label, i) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'ambient-choice';
+            button.dataset.choice = String(i);
+            button.textContent = label;
+            return button;
+          }),
+        );
+      } else {
+        buttons.forEach((button, i) => {
+          if (button.textContent !== wanted[i]) button.textContent = wanted[i];
+        });
+      }
     }
+    choices.hidden = !show;
   }
 }
 
 /**
- * 「此刻」文案随三件事变：天气到达、农历到达（都异步）与跨小时（时段词变了）。
- *
- * 天气 / 农历走订阅而不是轮询；整点重绘走一个 60s 的检查，且只在文案真的变了
- * 才写 DOM —— 否则每分钟都要触发一次无谓的重排。
+ * 「此刻」随三件事变：天气到达、农历到达（都异步）与跨小时（时段词变了）。
+ * 天气 / 农历走订阅而不是轮询；整点重绘走一个 60s 的检查。
  */
 function bindAmbientText(): void {
   const el = document.getElementById(AMBIENT_ID);
   if (!el) return;
 
   const paint = (): void => paintAmbient(el);
-
   paint();
+
+  // 覆盖式赋值：SPA 重复渲染同一个节点时不会叠加监听
+  el.onclick = (event) => {
+    const target =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('button[data-choice]')
+        : null;
+    if (!target || !el.contains(target) || !currentText?.replies) return;
+    const index = Number(target.dataset.choice);
+    if (index !== 0 && index !== 1) return;
+    chosen = { key: currentText.key, index };
+    paint();
+  };
 
   unsubWeather?.();
   unsubWeather = subscribeWeather(() => paint());
@@ -162,7 +179,7 @@ function bindAmbientText(): void {
 }
 
 /**
- * 用统计数据刷新「N 篇文章 · M 个作品」。
+ * 用统计数据刷新一句话里的两个数字。
  * dataService 自带内存缓存与并发去重，SPA 每次跳转都调用也不会重复请求。
  * 拿到新数字后把 cachedHTML 置空，让下一次渲染直接带上正确的值。
  */

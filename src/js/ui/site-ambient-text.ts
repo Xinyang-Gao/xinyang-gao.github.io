@@ -1,19 +1,20 @@
 // /js/ui/site-ambient-text.ts
-// 网站信息卡的「此刻」文案生成器。
+// 网站信息卡末尾的「此刻」文案生成器。
 //
-// 目标：把地理、天气、农历、季节揉成一段**能读的话**，而不是把字段罗列成表格
-// （"城市：新乡 天气：晴 温度：18" 是数据，不是文案）。
+// 目标：把地理、天气、农历、季节写成**一段能读的话**，而不是三段字段罗列。
+// 段落末尾有时会顺口问一句、给两个很小的选项；选完之后选项收起，
+// 在话尾接上一句回应，像把话接住。整体语气偏治愈、轻一点，不端着。
 //
 // 三个设计约束：
 //   1. **确定性变体**：同一小时内文案稳定，跨小时才换说法。
 //      否则每次 SPA 重渲染都跳字，看着像坏了。
 //   2. **能缺就缺**：拿不到天气 / 农历时退成更通用的句子，
 //      不写"天气：未知"这种把失败暴露给读者的话。
-//   3. **不堆砌**：节气、节日、月相、提醒都只挑最值得说的那一两样写进去，
-//      全塞进来会变成流水账。
+//   3. **不是每次都问**：只有下雨、下雪、深夜和一半的晴天会接疑问与选项，
+//      其余天气就安安静静留一段话。总在提问会变成骚扰。
 //
-// 返回结构化三段，由卡片各自用 textContent 写入 —— API 返回的城市名、节日名
-// 属于外部数据，走 DOM 文本节点最稳，不需要转义也不会被注入。
+// 文本一律由卡片用 textContent 写入 —— API 返回的城市名、节日名属于外部数据，
+// 走 DOM 文本节点最稳，不需要转义也不会被注入。
 
 import type { SkyWeather } from '/js/ui/sky-backdrop.js';
 import type { WeatherInfo } from '/js/core/weather-service.js';
@@ -21,14 +22,24 @@ import { mapWeatherToSky } from '/js/core/weather-service.js';
 import type { LunarInfo, MoonPhaseName } from '/js/core/lunar-service.js';
 import { moonPhase, moonPhaseName } from '/js/core/lunar-service.js';
 
-/** 三段文案：景 / 农历 / 应景提醒。任一段都可能为 null（没有数据或不值得说） */
+/** 一段话，外加一组可选的小对话 */
 export interface AmbientText {
-  /** 头一句：时段 + 天气 + 温度 */
-  scene: string;
-  /** 农历与月相 */
-  lunarLine: string | null;
-  /** 节气 / 节日 / 提醒 */
-  note: string | null;
+  /** 融合后的正文，一整段 */
+  body: string;
+  /** 接在正文末尾的疑问；null 表示这次不提问 */
+  question: string | null;
+  /** 两个小选项，与 replies 一一对应 */
+  choices: readonly [string, string] | null;
+  /** 选完之后接在话尾的回应 */
+  replies: readonly [string, string] | null;
+  /** 对话标识：文案换了一组就把已选状态清掉，避免答非所问 */
+  key: string;
+}
+
+interface Conversation {
+  question: string;
+  choices: readonly [string, string];
+  replies: readonly [string, string];
 }
 
 /** 按种子稳定地挑一个变体（取模可能为负，故先加一个长度再取） */
@@ -125,25 +136,94 @@ const GENERIC_SCENES: readonly string[] = [
   '风很轻',
 ];
 
-/** 一句应景的提醒：天气类优先于温度类，没有值得提醒的就返回 null */
+/** 农历句前的连接词：偶尔带一个，让几句话读起来像一段而不是三行 */
+const JOINERS: readonly string[] = ['', '对了，', '顺带一提，', '还有，'];
+
+/** 一句应景的提醒：语气放软，像顺口叮嘱而不是告警 */
 function tipFor(sky: SkyWeather | null, temp: number | null): string | null {
   if (sky) {
     const byWeather: Partial<Record<SkyWeather, string>> = {
-      rain: '出门记得带伞',
-      sleet: '出门记得带伞',
-      storm: '雷雨天气，注意安全',
-      snow: '路上当心',
-      fog: '能见度低，慢些走',
-      haze: '记得戴口罩',
-      dust: '记得戴口罩',
-      wind: '注意防风',
+      rain: '记得带把伞呀',
+      sleet: '记得带把伞呀',
+      storm: '打雷了，待在屋里最安稳',
+      snow: '路上慢些呀',
+      fog: '雾大，慢些走呀',
+      haze: '记得戴口罩呀',
+      dust: '记得戴口罩呀',
+      wind: '风大，把帽子按好呀',
     };
     const hit = byWeather[sky];
     if (hit) return hit;
   }
   if (temp != null && Number.isFinite(temp)) {
-    if (temp <= 2) return '注意保暖';
-    if (temp >= 32) return '注意防暑';
+    if (temp <= 2) return '穿暖和些呀';
+    if (temp >= 32) return '记得多喝水呀';
+  }
+  return null;
+}
+
+/** 末尾的小对话：疑问 → 两个选项 → 两句回应。只在值得开口时出现 */
+const RAIN_TALKS: readonly Conversation[] = [
+  {
+    question: '你那边好像也在下雨呀？',
+    choices: ['下雨挺好的', '有点闷'],
+    replies: ['那正好，雨声会把日子放慢一点。', '没关系，雨总会停的，我陪你等一会儿。'],
+  },
+  {
+    question: '窗外也在下雨吗？',
+    choices: ['在呀', '这边没下'],
+    replies: ['那我们一起听一会儿吧。', '那这份雨声分你一点。'],
+  },
+];
+
+const SNOW_TALKS: readonly Conversation[] = [
+  {
+    question: '你那里也飘雪了吗？',
+    choices: ['下雪啦', '还没呢'],
+    replies: ['那真好看，记得替我多看两眼。', '不着急，雪会慢慢来的。'],
+  },
+  {
+    question: '雪还在下吗？',
+    choices: ['还在下', '已经停啦'],
+    replies: ['真好，让它在窗户外面多待一会儿。', '那路上就亮起来啦，慢些走。'],
+  },
+];
+
+const NIGHT_TALKS: readonly Conversation[] = [
+  {
+    question: '这么晚啦，还没睡呀？',
+    choices: ['还在忙', '正要睡'],
+    replies: ['别太晚，留一盏灯就够了。', '那快去吧，晚安，好梦。'],
+  },
+  {
+    question: '夜深了，还醒着吗？',
+    choices: ['嗯，还醒着', '马上睡啦'],
+    replies: ['那我陪你待一会儿。', '好，灯替你留着。'],
+  },
+];
+
+const SKY_TALKS: readonly Conversation[] = [
+  {
+    question: '今天有抬头看看天吗？',
+    choices: ['看啦', '还没顾上'],
+    replies: ['那就好，今天的天色值得分一眼。', '不急，它一直挂在那儿呢。'],
+  },
+  {
+    question: '外头的天好看吗？',
+    choices: ['挺好看的', '还没看呢'],
+    replies: ['那我也替你高兴一下。', '待会儿抬头，说不定正好。'],
+  },
+];
+
+/** 选一组对话；返回 null 表示这次只留一段话，不提问 */
+function conversationFor(sky: SkyWeather | null, hour: number, seed: number): Conversation | null {
+  // 雨、雪优先；深夜隔三次留一次安静；晴天隔一次问一次。
+  // 阴、雾、霾、风沙这些天气白天不提问，免得每次来都像被追问。
+  if (sky === 'rain' || sky === 'storm' || sky === 'sleet') return pick(RAIN_TALKS, seed, 41);
+  if (sky === 'snow') return pick(SNOW_TALKS, seed, 42);
+  if ((hour >= 23 || hour < 5) && seed % 3 !== 0) return pick(NIGHT_TALKS, seed, 43);
+  if ((sky === 'clear' || sky === 'cloudy') && hour >= 6 && hour <= 18 && seed % 2 === 0) {
+    return pick(SKY_TALKS, seed, 44);
   }
   return null;
 }
@@ -163,6 +243,7 @@ export function generateAmbientText(
   const seed = seedFrom(now);
   const when = timeOfDay(now.getHours(), seed);
   const place = weather?.city?.trim() ? trimPlace(weather.city.trim()) : '';
+  const sky = weather ? mapWeatherToSky(weather) : null;
 
   // ---------- 第一句：景 ----------
   let scene: string;
@@ -170,8 +251,7 @@ export function generateAmbientText(
     // 没有天气：只说时令，不暴露"拿不到数据"
     scene = `${when}。${season(now.getMonth())}里${pick(GENERIC_SCENES, seed, 21)}。`;
   } else {
-    const sky = mapWeatherToSky(weather);
-    const phrase = pick(WEATHER_PHRASES[sky], seed, 22);
+    const phrase = pick(WEATHER_PHRASES[sky as SkyWeather], seed, 22);
     // 地点只带一个"的"（"新乡的黄昏"）：两个"的"连读很拗口
     const head = place ? `${place}的${when}` : when;
     // 体感与实际差得多时用体感
@@ -188,7 +268,7 @@ export function generateAmbientText(
   }
 
   // ---------- 第二句：农历与月相 ----------
-  let lunarLine: string | null = null;
+  let lunarLine: string;
   if (lunar) {
     const datePart = `农历${lunar.lunarMonthCn}${lunar.lunarDayCn}`;
     // 干支与生肖：有就带上，没有就只说日期
@@ -213,7 +293,7 @@ export function generateAmbientText(
     }
     lunarLine = `${datePart}${eraPart}${tail}。`;
   } else {
-    // 没有农历时退成公历日期 + 时令，让这一段不至于空着
+    // 没有农历时退成公历日期 + 时令
     lunarLine = `公历${now.getMonth() + 1}月${now.getDate()}日，${season(now.getMonth())}将尽。`;
   }
 
@@ -224,20 +304,30 @@ export function generateAmbientText(
   const festival = lunar?.lunarFestivals[0] ?? lunar?.solarFestivals[0] ?? null;
   if (festival) marks.push(`今日是${festival}`);
 
-  const tip = tipFor(
-    weather ? mapWeatherToSky(weather) : null,
-    weather?.feelsLike ?? weather?.temperature ?? null,
-  );
-  // 时令点与提醒是两回事，用句号分开；挤在一个逗号句里读着像流水账
-  let note: string | null = null;
-  if (marks.length || tip) {
-    note = `${marks.length ? `${marks.join('，')}。` : ''}${tip ? `${tip}。` : ''}`;
-  }
+  const tip = tipFor(sky, weather?.feelsLike ?? weather?.temperature ?? null);
 
-  return { scene, lunarLine, note };
+  // ---------- 揉成一段 ----------
+  // 连接词偶尔出现，几句话连读像一段；不用三个独立 span、不换行、不列字段。
+  const joiner = pick(JOINERS, seed, 31);
+  const tailBits = [marks.length ? `${marks.join('，')}。` : '', tip ? `${tip}。` : ''].filter(
+    Boolean,
+  );
+  const body = `${scene}${joiner}${lunarLine}${tailBits.join('')}`;
+
+  // ---------- 末尾的小对话 ----------
+  const talk = conversationFor(sky, now.getHours(), seed);
+  const key = talk ? `${talk.question}|${talk.choices[0]}|${talk.choices[1]}` : '';
+
+  return {
+    body,
+    question: talk?.question ?? null,
+    choices: talk?.choices ?? null,
+    replies: talk?.replies ?? null,
+    key,
+  };
 }
 
-/** 把三段拼成一句纯文本（给 title / aria-label 等只需要字符串的场景） */
+/** 拼成纯文本（给 title / aria-label 等只需要字符串的场景） */
 export function formatAmbientText(t: AmbientText): string {
-  return [t.scene, t.lunarLine, t.note].filter(Boolean).join('');
+  return [t.body, t.question].filter(Boolean).join('');
 }

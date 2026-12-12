@@ -410,7 +410,12 @@ flowchart TB
 | `src/js/pages/` | 各页面管理器：`home-manager` / `search-render` / `article` / `timeline` / `stats-manager` / `friends-manager` / `about` / `gallery` 等 |
 | `src/js/ui/` | 导航栏、信息卡、天气 / 农历、天空背景、图片查看器、弹窗、Tooltip、滚动揭示 |
 | `src/js/ui/site-search.ts` | 导航栏、时间线页与 404 页共用的 Pagefind 搜索逻辑与结果面板 |
+| `src/js/ui/site-info-card.ts` 与 `site-ambient-text.ts` | 侧栏信息卡，以及末尾「此刻」那段随天气 / 农历变化的文案 |
 | `src/js/data/sw.js` | Service Worker：静态资源 Cache First、JSON Stale-While-Revalidate、HTML Network First、Navigation Preload |
+
+侧栏信息卡分三层：站点身份、一句话的近况、两个文字链出口，末尾才是「此刻」。原先三行带图标的「已运行 / 文章数 / 建站日」合成了一句话，数字是里面唯一加重的地方；两个出口也不再并排做成按钮。卡片里只留一条分隔线，其余靠留白分组，取值都来自 `core/variables.css`。
+
+天气、农历、节气与季节由 `site-ambient-text.ts` 写成一段话，同一小时内文案稳定，跨小时才换说法。下雨、下雪、深夜以及一部分晴天会在末尾顺口问一句，给两个很小的选项；选完选项收起，在话尾接上一句回应。其余天气就只留一段话，不提问。选择只记在当前这组对话里，文案换了便重新开放，刷新页面也可以再选一次。
 
 ### 7.2 页面切换与生命周期
 
@@ -524,6 +529,8 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 ```
 
 `url` 必填（空条目跳过）；`title` 同时作为 `<img>` 的 `alt`；`width` / `height` 强烈建议填写，可在图片加载前算准卡片高度、避免布局跳动；`updated` 只是备注，页面不消费。仓库自带的示例与 `sample-*.webp` 可替换后删除。
+
+`url` 写的是完整图地址。瀑布流的预览图会在文件名与扩展名之间插一段 `.md`，向图床要中等图（`xxx.png` → `xxx.md.png`）；完整图只在点开查看器时请求，查看器的胶片条继续复用已经下载过的中等图。查询串与锚点原样保留，已经是 `.md.xxx` 的地址不会重复插入；若某张图没有中等版本，预览会退回 `url`。
 
 图库页自带一个独立的搜索框：按 `title`、`description`、`date`、`tags` 做本地子串匹配，多个词用空格分隔、需要全部命中，中文不分词。它不调用 Pagefind，也不加载 `site-search.ts` / `site-search.css`；搜索词用 `history.replaceState` 同步到 `?gq=`，刷新或分享链接可以保留，`/` 聚焦、`Esc` 清空，刻意不占主站全站搜索的 `Ctrl/Cmd + K`。搜索栏放在 `<header>`，而 `data-pagefind-body` 由构建插件标在 `<main>` 上，所以这些控件不会混进全站索引。筛选后瀑布流只重排命中的卡片，图片节点全程复用；点开大图时查看器也只翻当前命中的图片。数据为空或加载失败时搜索栏一并收起，无结果会给一个可一键清空的空状态。
 

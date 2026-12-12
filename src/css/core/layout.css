@@ -298,129 +298,108 @@
   box-shadow: var(--shadow-md), var(--shadow-offset);
 }
 
-/* ---------- 头部：站点头像（方形圆角，宽高随断点放大） ---------- */
-.profile-header {
-  text-align: center;
-  padding: 28px 20px 18px;
-  border-bottom: 1px solid var(--border-light);
+/* ============================================
+   站点信息卡：内容分级见 site-info-card.ts 文件头
+   身份 → 近况 → 出口 → 末尾「此刻」。
+   原先是三行图标字段 + 两个并排按钮 + 带独立背景的三段文案，
+   每块一样重，没有主角。现在去掉图标与多余分隔线，用字重 / 字色 /
+   留白分组（§2.1 §2.2 §8.5），卡片里只留一条分隔线（§3.6）。
+   取值全部来自 core/variables.css 的既有 token。
+   ============================================ */
+
+/* ---------- 身份：小头像在左、文字在右，不再整块居中（§4.7） ---------- */
+.site-info__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg) var(--spacing-lg) 0;
 }
 
-.profile-avatar-wrapper {
-  position: relative;
-  display: inline-block;
-  /* 头部下方已无标题/简介，这 12px 与 .profile-header 的 padding-bottom
-     一起凑出上下近似对称的留白（响应式断点同理），不要改成 0 */
-  margin-bottom: 12px;
-}
-
-.profile-avatar {
-  width: 100px;
-  height: 100px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
+.site-info__avatar {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
   display: block;
-  background-color: var(--surface-color-secondary);
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-color-secondary);
+  object-fit: cover;
   transition: transform var(--transition-bounce), box-shadow var(--transition-fast);
 }
-
-.profile-card:hover .profile-avatar {
+.profile-card:hover .site-info__avatar {
   transform: scale(1.04);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15), var(--shadow-md);
 }
 
-/* ---------- 「此刻」文案：地理 / 天气 / 农历 / 季节揉成的一段话 ----------
-   由 site-ambient-text.ts 生成三段（景 / 农历 / 应景提醒），
-   site-info-card.ts 各自用 textContent 写入，天气或农历到达后单独更新。
+.site-info__who { min-width: 0; }
 
-   原先左侧有一根 3px accent 竖线，但它把这段文字钉成了"引用块"，
-   与下方同样是字段的信息列表区分不开层次 —— 改成分段排版。 */
-.site-ambient {
+.site-info__name {
   margin: 0;
-  padding: 16px 20px 18px;
-  background: var(--surface-color-secondary);
-  font-size: var(--font-size-small);
-  line-height: 1.85;
+  font-family: var(--font-display);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--text-color);
-  text-align: justify;
-  /* 长文本在窄屏下按中文习惯断行，避免长串英文把行撑出容器 */
+}
+
+.site-info__tagline {
+  margin: 2px 0 0;
+  font-size: var(--font-size-tag);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* ---------- 近况：三行图标字段换成一句话，数字是唯一的重点（§2.5.3） ---------- */
+.site-info__lede {
+  margin: var(--spacing-lg) var(--spacing-lg) 0;
+  font-size: var(--font-size-small);
+  line-height: 1.9;
+  color: var(--text-secondary);
+  text-align: left;
   overflow-wrap: break-word;
 }
-
-/* 三段的层次：正文 → 次级 → 最弱。靠字色字号分层，不再靠一根竖线。 */
-.site-ambient .ambient-scene {
-  display: block;
+.site-info__lede b {
+  font-weight: 600;
   color: var(--text-color);
 }
-.site-ambient .ambient-lunar {
-  display: block;
-  margin-top: 0.35em;
-  font-size: 0.94em;
+.site-info__lede a {
   color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
-.site-ambient .ambient-note {
-  display: block;
-  margin-top: 0.45em;
-  font-size: 0.86em;
-  color: var(--text-secondary);
-  opacity: 0.85;
-}
-/* 该段没有内容时整段收起，不留空行 */
-.site-ambient [hidden] { display: none; }
-
-/* ---------- 主体：信息列表 ---------- */
-.profile-body {
-  padding: 16px 20px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.profile-info-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: var(--font-size-small);
-  color: var(--text-color);
-  line-height: 1.5;
-  padding: 4px 0;
-}
-
-/* FA Kit 会把 <i> 换成 <svg class="svg-inline--fa">，两种形态都要命中 */
-.profile-info-item i,
-.profile-info-item .svg-inline--fa {
-  width: 20px;
-  color: var(--accent-color);
-  font-size: var(--font-size-base);
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.profile-info-item a {
-  color: var(--accent-color);
-  word-break: break-all;
-}
-.profile-info-item a:hover {
+.site-info__lede a:hover {
   color: var(--accent-hover);
-  text-decoration: underline;
+  border-bottom-color: currentColor;
+}
+.site-info__lede a:focus-visible,
+.site-info__link:focus-visible {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
+  outline: none;
 }
 
-.profile-info-item span {
-  word-break: break-word;
-}
-
-/* ---------- 社交链接（与页脚联系区同源，7 枚图标需在窄侧栏放下：
-   32px × 7 + 8px × 6 = 272px，侧栏最大宽 340px 时单行） ---------- */
-.profile-social {
+/* ---------- 出口：文字链，不做并排实心框（§2.8） ---------- */
+.site-info__links {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 20px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--border-light);
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) var(--spacing-lg) 0;
+  font-size: var(--font-size-tag);
 }
+.site-info__link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.site-info__link:hover {
+  color: var(--accent-hover);
+  border-bottom-color: currentColor;
+}
+.site-info__dot { color: var(--text-secondary); }
 
+/* ---------- 社交链接（关于页 / 页脚复用，保留原样式） ---------- */
 .social-link {
   display: inline-flex;
   align-items: center;
@@ -453,45 +432,7 @@
   box-shadow: 0 6px 14px rgba(var(--accent-rgb), 0.3);
 }
 
-/* ---------- 开往友链 ---------- */
-.profile-travelling {
-  padding: 12px 20px 6px;
-  text-align: center;
-  border-top: 1px solid var(--border-light);
-}
-
-.profile-travelling a {
-  display: inline-block;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  line-height: 0;
-  transition: transform 0.25s var(--transition-bounce);
-}
-.profile-travelling a:hover {
-  transform: scale(1.04) translateY(-2px);
-}
-
-.profile-travelling .travelling-img {
-  border-radius: var(--radius-sm);
-  display: block;
-  width: 100px;
-  height: auto;
-  box-shadow: var(--shadow-sm);
-}
-
-[data-theme="light"] .travelling-dark { display: none; }
-[data-theme="dark"] .travelling-light { display: none; }
-
-/* ---------- 兴趣标签 ---------- */
-.profile-tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 20px 18px;
-  border-top: 1px solid var(--border-light);
-}
-
+/* ---------- 兴趣标签（关于页技术栈复用，保留原样式） ---------- */
 .tag-interest {
   background: var(--tag-bg);
   color: var(--tag-color);
@@ -503,7 +444,6 @@
   line-height: 1.4;
   transition: var(--transition-ui);
 }
-
 .tag-interest:hover {
   background: var(--accent-color);
   color: #fff;
@@ -529,46 +469,72 @@
   background-color: currentColor;
 }
 
-/* ---------- 底部出口：档案摘要通往完整版的两个去处 ----------
-   卡片是「关于页 + 页脚」的索引而不是竞品，完整内容留在原处 */
-.profile-actions {
-  display: flex;
-  gap: 10px;
-  padding: 12px 20px 16px;
+/* ---------- 末尾「此刻」：一整段话 + 可选的疑问 + 两个小选项 ---------- */
+.site-ambient {
+  margin: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
+  padding-top: var(--spacing-lg);
   border-top: 1px solid var(--border-light);
 }
+.ambient-copy {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: 1.9;
+  color: var(--text-color);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+/* 疑问、回应与正文同色同字号，靠语气和字重分层，不引入第三种灰（§2.2.a） */
+.ambient-question { color: var(--text-color); }
+.ambient-reply {
+  color: var(--text-color);
+  font-weight: 600;
+}
+.ambient-copy span[hidden] { display: none; }
 
-.profile-action {
-  flex: 1;
+.ambient-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+.ambient-choices[hidden] { display: none; }
+
+.ambient-choice {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 8px;
+  min-height: 36px;
+  padding: 5px 12px;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--surface-color-secondary);
-  color: var(--text-color);
-  font-size: var(--font-size-small);
-  font-weight: 500;
-  text-decoration: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-tag);
+  line-height: 1.5;
+  cursor: pointer;
   transition: var(--transition-ui);
 }
-.profile-action i,
-.profile-action .svg-inline--fa {
-  font-size: var(--font-size-tag);
-  opacity: 0.7;
-  transition: transform 0.2s ease;
-}
-.profile-action:hover {
+.ambient-choice:hover {
   border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: var(--surface-color);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(var(--accent-rgb), 0.18);
+  color: var(--accent-hover);
+  background: color-mix(in srgb, var(--accent-color) 6%, transparent);
 }
-.profile-action:hover i,
-.profile-action:hover .svg-inline--fa { transform: translateX(3px); }
+.ambient-choice:focus-visible {
+  border-color: var(--accent-color);
+  color: var(--accent-hover);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+@media (max-width: 767px) {
+  /* 触屏下把选项的命中区补到 44px */
+  .ambient-choice { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-info__avatar,
+  .ambient-choice { transition: none; }
+}
 
 /* ============================================
    Hero
@@ -719,15 +685,6 @@
   .list-item { padding: 22px; }
   .list-item-title { font-size: 1.3rem; }
   .two-column-layout { padding: 0 16px; gap: 26px; }
-  .profile-header { padding: 32px 24px 20px; }
-  .profile-avatar { width: 110px; height: 110px; }
-  .profile-body { padding: 18px 24px 12px; gap: 10px; }
-  .profile-info-item { font-size: var(--font-size-small); }
-  .profile-social { padding: 12px 24px; gap: 8px; }
-  .profile-actions { padding: 12px 24px 18px; }
-  .profile-travelling { padding: 14px 24px 8px; }
-  .profile-travelling .travelling-img { width: 110px; }
-  .profile-tags { padding: 14px 24px 20px; gap: 10px; }
   .tag-interest { padding: 5px 16px; }
   .landing-hero { padding: 40px 0 32px; }
   .landing-hero h1 { font-size: clamp(2.4rem, 5.5vw, 3.6rem); }
@@ -770,17 +727,6 @@
   }
   .main-content-area { flex: 2.8; order: 2; }
   .profile-card { margin-bottom: 24px; }
-  .profile-header { padding: 36px 28px 24px; }
-  .profile-avatar { width: 120px; height: 120px; }
-  .profile-body { padding: 20px 28px 14px; gap: 10px; }
-  .profile-info-item { font-size: var(--font-size-small); gap: 14px; }
-  .profile-info-item i,
-  .profile-info-item .svg-inline--fa { width: 22px; font-size: var(--font-size-base); }
-  .profile-social { padding: 14px 28px; gap: 8px; }
-  .profile-actions { padding: 14px 28px 20px; }
-  .profile-travelling { padding: 16px 28px 10px; }
-  .profile-travelling .travelling-img { width: 120px; }
-  .profile-tags { padding: 16px 28px 22px; }
   .landing-hero {
     padding: 48px 0 36px;
     margin: 0 auto 40px;
@@ -805,14 +751,6 @@
   .two-column-layout { gap: 32px; padding: 0 24px; }
   .sidebar-profile { min-width: 260px; max-width: 340px; }
   .profile-card { margin-bottom: 28px; }
-  .profile-header { padding: 40px 32px 26px; }
-  .profile-avatar { width: 130px; height: 130px; }
-  .profile-body { padding: 22px 32px 16px; gap: 12px; }
-  .profile-info-item { font-size: var(--font-size-base); }
-  .profile-social { padding: 16px 32px; gap: 8px; }
-  .profile-actions { padding: 16px 32px 22px; }
-  .profile-travelling { padding: 18px 32px 12px; }
-  .profile-tags { padding: 18px 32px 24px; gap: 12px; }
   .landing-hero {
     padding: 64px 0 40px;
     margin: 0 auto 48px;
