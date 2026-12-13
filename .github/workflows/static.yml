@@ -7,12 +7,13 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+# 发布源已切到 dist 分支，不再走 actions/deploy-pages，pages / id-token 用不上。
+# build 作业自己声明 contents: write（实际推送凭证由 PAT 提供）。
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# PR 只构建不部署；同分支的 push 继续走完整部署
+# PR 只构建不发布；push 到 main 通过门禁后把 dist/ 推到 dist 分支，
+# GitHub Pages 从该分支根目录发布。
 concurrency:
   group: "pages-${{ github.ref }}"
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -22,13 +23,13 @@ defaults:
     shell: bash
 
 jobs:
-  # ---------- 1. 构建（产物作为 artifact 传给部署作业） ----------
+  # ---------- 1. 构建（产物直接推到 dist 分支作为 Pages 发布源） ----------
   build:
     name: Build site
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # 最后一步要把 dist/ 作为镜像推到 dist 分支；作业级 permissions 一旦指定，
-    # 未列出的权限会被置为 none，但本作业不需要 pages / id-token（deploy 作业继承全局权限）
+    # 作业级 permissions 一旦指定，未列出的权限会被置为 none；
+    # 这里只需要 contents: write 用于推分支，deploy 作业已停用。
     permissions:
       contents: write
     steps:
@@ -113,7 +114,7 @@ jobs:
       #       解析到装好依赖的解释器；CI=true 与 SKIP_NETWORK 由插件转成 --ci / --offline。
       #       CI 每次都是全新检出，不存在 .build_state.json，天然等价于全量构建，
       #       因此不需要 --force（它会强制重新抓取全部友链头像，拖慢且增加失败率）。
-      #       任一步失败即让工作流失败，避免部署半成品。
+      #       任一步失败即让工作流失败，避免发布半成品。
       - name: Build site
         run: uv run --no-sync npm run build
         env:
@@ -126,7 +127,7 @@ jobs:
         run: npm run verify:minified
 
       # ---------- 质量门禁：产物冒烟检查 ----------
-      # 关键产物缺失（生成器静默失败、增量误判）时拒绝部署半成品
+      # 关键产物缺失（生成器静默失败、增量误判）时拒绝发布半成品
       - name: Smoke check dist
         run: |
           set -euo pipefail
@@ -186,13 +187,12 @@ jobs:
             echo "::error::favicon.ico 过大 (${fav_size}B)，疑似未压缩"
             missing=1
           fi
-          # .well-known/ 验证文件：upload-pages-artifact v4 起默认排除隐藏文件，
-          # 下面上传时开了 include-hidden-files，这里守住别让它悄悄丢
+          # .nojekyll 关掉 Jekyll，下面这条守住 .well-known/ 域名验证文件别悄悄丢
           if [ -z "$(ls -A dist/.well-known 2>/dev/null)" ]; then
             echo "::error::dist/.well-known 为空，域名验证文件缺失"
             missing=1
           fi
-          # dist 分支随时可作为「从分支发布」的发布源，这两个根文件不能丢：
+          # dist 分支是 Pages 发布源，这两个根文件不能丢：
           # CNAME 存自定义域，.nojekyll 保住 _search/ 与 .well-known/
           test -s dist/CNAME \
             || { echo "::error::dist/CNAME 缺失或为空"; missing=1; }
@@ -201,25 +201,19 @@ jobs:
           [ "$missing" -eq 0 ] && echo "冒烟检查通过"
           exit "$missing"
 
-      # PR 只验证，不上传 artifact（deploy 作业同样跳过 PR）
-      - name: Upload artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: './dist'
-          # v4 起默认排除隐藏文件；v5 才有这个开关，站点有 .well-known/ 验证文件
-          include-hidden-files: true
-
-      # ---------- 产物镜像：dist 分支 = 当前 dist/ 的完整快照 ----------
-      # 排在 artifact 上传之后，避免临时 .git 混进部署包。
-      # 用全新的 orphan 仓库单次提交强推：每次只有一个 commit，几百个 HTML 与
-      # Pagefind 分片不会把仓库历史撑大，也天然清掉上次构建的残留文件。
-      # 这里 dist 分支不是 Pages 发布源，所以 GITHUB_TOKEN 推送不触发 Pages
-      # 构建的限制不适用；真要把 Pages 切成「从分支发布」，见 README 10.3。
+      # ---------- 发布：dist 分支 = 当前 dist/ 的完整快照 ----------
+      # 排在两道产物校验之后。用全新的 orphan 仓库单次提交强推：每次只有一个
+      # commit，几百个 HTML 与 Pagefind 分片不会把仓库历史撑大，也天然清掉上次
+      # 构建的残留文件。临时 .git 只建在 snapshot 里，不会混进产物。
+      #
+      # 凭证必须是 PAT（secret: DIST_PUSH_TOKEN，fine-grained，仅本仓库
+      # Contents: Read and write）：GITHUB_TOKEN 产生的 commit 不会触发 Pages
+      # 构建，分支更新了站点却不会动。PAT 属于仓库所有者，满足「有管理员权限
+      # 且邮箱已验证的人推送到发布源」这一触发条件。见 README 10.3。
       - name: Publish dist snapshot branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
         run: |
           set -euo pipefail
           snapshot="$(mktemp -d)"
@@ -232,13 +226,17 @@ jobs:
           git commit -q -m "chore: 同步 dist 产物（${GITHUB_SHA::7}）"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force --quiet origin dist:refs/heads/dist
-          echo "dist 分支已更新为 ${GITHUB_SHA::7} 的产物快照"
+          echo "dist 分支已更新为 ${GITHUB_SHA::7} 的产物快照，Pages 将从该分支发布"
 
-  # ---------- 2. 部署 ----------
+  # ---------- 2. 旧的 artifact 部署作业（已停用，保留便于回滚） ----------
+  # Pages 只能有一个发布源，现在设为「Deploy from a branch」→ dist / (root)。
+  # 想回滚到 GitHub Actions 部署：把下面的 if 改回
+  # github.event_name != 'pull_request'，全局权限补上 pages: write 与
+  # id-token: write，推送凭证改回 secrets.GITHUB_TOKEN，并在 Settings → Pages
+  # 把 Source 改回 GitHub Actions。
   deploy:
     name: Deploy to Pages
-    # PR 只验证不部署
-    if: github.event_name != 'pull_request'
+    if: false
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
