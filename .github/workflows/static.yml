@@ -27,6 +27,10 @@ jobs:
     name: Build site
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # 最后一步要把 dist/ 作为镜像推到 dist 分支；作业级 permissions 一旦指定，
+    # 未列出的权限会被置为 none，但本作业不需要 pages / id-token（deploy 作业继承全局权限）
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -188,6 +192,12 @@ jobs:
             echo "::error::dist/.well-known 为空，域名验证文件缺失"
             missing=1
           fi
+          # dist 分支随时可作为「从分支发布」的发布源，这两个根文件不能丢：
+          # CNAME 存自定义域，.nojekyll 保住 _search/ 与 .well-known/
+          test -s dist/CNAME \
+            || { echo "::error::dist/CNAME 缺失或为空"; missing=1; }
+          test -f dist/.nojekyll \
+            || { echo "::error::dist/.nojekyll 缺失"; missing=1; }
           [ "$missing" -eq 0 ] && echo "冒烟检查通过"
           exit "$missing"
 
@@ -199,6 +209,30 @@ jobs:
           path: './dist'
           # v4 起默认排除隐藏文件；v5 才有这个开关，站点有 .well-known/ 验证文件
           include-hidden-files: true
+
+      # ---------- 产物镜像：dist 分支 = 当前 dist/ 的完整快照 ----------
+      # 排在 artifact 上传之后，避免临时 .git 混进部署包。
+      # 用全新的 orphan 仓库单次提交强推：每次只有一个 commit，几百个 HTML 与
+      # Pagefind 分片不会把仓库历史撑大，也天然清掉上次构建的残留文件。
+      # 这里 dist 分支不是 Pages 发布源，所以 GITHUB_TOKEN 推送不触发 Pages
+      # 构建的限制不适用；真要把 Pages 切成「从分支发布」，见 README 10.3。
+      - name: Publish dist snapshot branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          snapshot="$(mktemp -d)"
+          cp -a dist/. "$snapshot"/
+          cd "$snapshot"
+          git init -q -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore: 同步 dist 产物（${GITHUB_SHA::7}）"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force --quiet origin dist:refs/heads/dist
+          echo "dist 分支已更新为 ${GITHUB_SHA::7} 的产物快照"
 
   # ---------- 2. 部署 ----------
   deploy:

@@ -600,7 +600,7 @@ engine.register(MyGenerator())
 
 | 作业 | 职责 |
 |------|------|
-| `build` | 检出（含子模块）→ `uv sync --frozen --all-groups` / `npm ci` → 三项静态门禁（Ruff 查 `build/python`、tsc、Biome 查 `src/js` + `build/node`）→ 友链主题色缓存校验 → 离线 `npm run build`（= `vite build`，插件链含压缩与索引）→ `npm run verify:minified` → 冒烟检查 → 上传 `dist` 为 Pages artifact（PR 跳过上传） |
+| `build` | 检出（含子模块）→ `uv sync --frozen --all-groups` / `npm ci` → 三项静态门禁（Ruff 查 `build/python`、tsc、Biome 查 `src/js` + `build/node`）→ 友链主题色缓存校验 → 离线 `npm run build`（= `vite build`，插件链含压缩与索引）→ `npm run verify:minified` → 冒烟检查 → 上传 `dist` 为 Pages artifact → 把同一份产物推到 `dist` 分支（PR 跳过上传与推送） |
 | `deploy` | `actions/deploy-pages` 发布 artifact（PR 跳过） |
 
 要点：
@@ -609,6 +609,8 @@ engine.register(MyGenerator())
 - 不跑 `--force`：CI 每次全新检出，本来就是全量构建；`--force` 只会额外触发头像重抓。
 - **严格模式**：GitHub Actions 自动注入 `CI=true`，`contentPlugin` 给内容侧追加 `--ci`；任一步失败即中止。
 - 隐藏文件：`upload-pages-artifact` 默认排除点文件，上传时显式开 `include-hidden-files: true` 以保留 `.well-known/` 验证文件。
+- 产物镜像：`dist` 分支存的是本次构建的完整快照，用全新的 orphan 仓库单次提交强推，历史始终只有一个 commit，旧文件不会残留。
+- `build` 作业单独开 `contents: write` 用于推分支。`GITHUB_TOKEN` 推送的 commit 不会触发 Pages 构建，但现阶段 `dist` 分支不是发布源，发布仍由 `deploy` 作业完成，所以不受影响。
 - 版本来源：Python / Node 版本分别取自 `.python-version` / `.nvmrc`；Actions 版本已统一升级（checkout@v7、setup-python@v6、setup-node@v6、setup-uv@v7、upload-pages-artifact@v5、configure-pages@v6、deploy-pages@v5）。
 - PR 只验证：不上传 artifact、不部署，节省 runner 时间。
 
@@ -623,6 +625,16 @@ npm run verify:minified
 ```
 
 `dist/` 可直接上传到任意静态托管平台（GitHub Pages、Netlify、Vercel 等）。发布前建议 `--clean`，避免旧文件残留；使用自定义域名时确认 `CNAME`；使用 Twikoo 时确认各页面的 `envId` 指向自己的云函数。
+
+### 10.3 产物镜像分支
+
+每次 push 到 `main` 并通过门禁后，CI 会把 `dist/` 原样推到 `dist` 分支。这个分支只有产物，可以直接 clone 下来看，也可以丢给别的静态托管；Pages 目前仍由 `deploy` 作业发布 artifact，两边内容一致。
+
+产物里已经备好了「从分支发布」需要的两个根文件：`CNAME` 存自定义域 `gxy.cn.mt`，`.nojekyll` 让 GitHub Pages 跳过 Jekyll、保住 `_search/` 和 `.well-known/`。它们由 `src/public/` 同步进 `dist/`，冒烟检查会确认没丢。
+
+想改成直接发布这个分支，在仓库 Settings → Pages 里把 Source 设为「Deploy from a branch」、分支选 `dist`、目录选 `/`，然后删掉或停掉工作流里的 `deploy` 作业（Pages 只能有一个发布源）。还有一处要改：把推送用的 `GITHUB_TOKEN` 换成 PAT 或 GitHub App token，并给工作流配上对应 secret——`GITHUB_TOKEN` 产生的 commit 不会触发 Pages 构建，分支更新了站点却不会动。或者干脆本地构建好手动推 `dist` 分支，那就不需要动 token。
+
+回滚时把 `dist` 分支 reset 到上一次的快照 commit 即可；镜像分支每次只有一个 commit，所以也可以直接从当前 `main` 重新跑一次工作流重建。
 
 ---
 
