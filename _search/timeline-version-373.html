@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.53.0</title></head><body><main data-pagefind-body><h1>版本 v8.53.0</h1><p>变更 首页抬头区重排为四层主次，解决此前&quot;天气块长成第二块内容、与时钟抢主角位&quot;的问题
+  - ① 时间：唯一的大字（约 77px，等宽细字重）→ ② 一行状态条（约 13px 次级灰）：日期 · 已运行时间 · 天气芯片，刻意压成一行 → ③ 站名（约 28px）→ ④ 欢迎语（主题色 + 分隔线）
+  - 天气的城市 / 风向 / 湿度 / 更新时间不再单独占一行，收进天气芯片的悬停提示 变更 天气预警提示改用站点自己的 tooltip（`data-tooltip`），不再依赖浏览器原生 `title` 变更 页脚「隐私政策」从跳转页面改为就地弹窗（与「站点设置」同一套 detail-dialog 外壳）
+  - 内容直接取自 `/privacy/`，不在两处各维护一份文案；会话内只解析一次，样式只注入一次
+  - 保留 `href`：中键 / Ctrl+点击 / 无 JS 时仍能打开独立页面；取不到内容时自动退回整页跳转
+  - 因 router 的 document 级点击监听不检查 `defaultPrevented`，链接加 `data-no-ajax` 并在处理函数里 `stopPropagation()`，避免弹窗开了页面也跳走 新增 `src/js/ui/privacy-dialog.ts`：隐私政策弹窗的取数、解析与绑定</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-373"></span><span data-pagefind-meta="date:2026-10-18"></span></main></body></html>

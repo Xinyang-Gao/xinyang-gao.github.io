@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.70.1</title></head><body><main data-pagefind-body><h1>版本 v8.70.1</h1><p>变更 **网站信息卡头部换成头像**：`site-info-card.ts` 的 `.profile-header` 原本是
+  「高新炀的小站」标题 + 「写点东西，做点东西」简介，现替换为
+  `/assets/avatar.webp` 的方形圆角图片
+  - 复用 `core/layout.css` 中已有的 `.profile-avatar-wrapper` / `.profile-avatar`
+    样式：`--radius-md`(10px) 圆角、`--border-color` 边框、`--shadow-sm` 阴影、
+    `object-fit: cover`，以及卡片 hover 时的轻微放大 + accent 光环
+  - 响应式尺寸沿用原有断点（100 / 110 / 120 / 130px），视觉与站点其它卡片一致
+  - `width` / `height` / `alt` / `decoding=&quot;async&quot;` 齐备，避免布局抖动；
+    `app-initializer.ts` 已有的头像 preload 正好覆盖这个首屏位置
+  - 移除随之失效的 `.profile-name` / `.profile-bio` 样式与 5 处响应式覆盖</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-395"></span><span data-pagefind-meta="date:2026-11-08"></span></main></body></html>

@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.31.0</title></head><body><main data-pagefind-body><h1>版本 v8.31.0</h1><p>变更 统一工具函数、修复缺陷、移除冗余
+ - 统一 escapeHtml 至 Utils.escapeHtml，删除 detail-dialog、image-viewer、jump-dialog、404、home-manager、search-render 等文件中的重复实现
+ - 修复 initNavbar 返回类型，使 app-initializer 能正确调用 playEntranceAnimation，恢复导航栏入场动画
+ - 在 CONFIG 中新增 BREAKPOINTS，统一移动端断点判断（navbar-manager、article、button-manager 等）
+ - 修复 DataService.warmup 中 this 指向错误（误用 getInstance）
+ - 简化 StorageController，移除 Cookie 同意相关逻辑；同步简化 clarity.ts 和 app-initializer.ts 中的同意处理
+ - 删除未使用的私有方法（article.ts 的 escapeHtml）和冗余导入</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-323"></span><span data-pagefind-meta="date:2026-09-12"></span></main></body></html>

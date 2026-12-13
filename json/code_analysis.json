@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-13T05:23:41.820052",
+  "root_dir": "/home/runner/work/xinyang-gao.github.io/xinyang-gao.github.io/dist",
+  "total_files": 123,
+  "total_size_bytes": 2040908,
+  "total_lines": 38943,
+  "non_empty_lines": 35256,
+  "by_extension": [
+    {
+      "extension": ".css",
+      "count": 12,
+      "total_size_bytes": 169315,
+      "total_lines": 6916,
+      "non_empty_lines": 6236
+    },
+    {
+      "extension": ".html",
+      "count": 48,
+      "total_size_bytes": 719662,
+      "total_lines": 10871,
+      "non_empty_lines": 10010
+    },
+    {
+      "extension": ".ico",
+      "count": 1,
+      "total_size_bytes": 10254,
+      "total_lines": 81,
+      "non_empty_lines": 78
+    },
+    {
+      "extension": ".js",
+      "count": 13,
+      "total_size_bytes": 419315,
+      "total_lines": 6702,
+      "non_empty_lines": 6062
+    },
+    {
+      "extension": ".json",
+      "count": 23,
+      "total_size_bytes": 324530,
+      "total_lines": 8575,
+      "non_empty_lines": 8575
+    },
+    {
+      "extension": ".md",
+      "count": 1,
+      "total_size_bytes": 163849,
+      "total_lines": 4183,
+      "non_empty_lines": 2709
+    },
+    {
+      "extension": ".png",
+      "count": 1,
+      "total_size_bytes": 28503,
+      "total_lines": 218,
+      "non_empty_lines": 208
+    },
+    {
+      "extension": ".sb3",
+      "count": 1,
+      "total_size_bytes": 77903,
+      "total_lines": 562,
+      "non_empty_lines": 555
+    },
+    {
+      "extension": ".svg",
+      "count": 14,
+      "total_size_bytes": 47972,
+      "total_lines": 25,
+      "non_empty_lines": 20
+    },
+    {
+      "extension": ".txt",
+      "count": 3,
+      "total_size_bytes": 192,
+      "total_lines": 5,
+      "non_empty_lines": 4
+    },
+    {
+      "extension": ".webp",
+      "count": 1,
+      "total_size_bytes": 55206,
+      "total_lines": 436,
+      "non_empty_lines": 430
+    },
+    {
+      "extension": ".xml",
+      "count": 3,
+      "total_size_bytes": 24198,
+      "total_lines": 368,
+      "non_empty_lines": 368
+    },
+    {
+      "extension": "no_extension",
+      "count": 2,
+      "total_size_bytes": 9,
+      "total_lines": 1,
+      "non_empty_lines": 1
+    }
+  ]
+}

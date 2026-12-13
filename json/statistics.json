@@ -1,0 +1,196 @@
+{
+  "version": 406,
+  "last_updated": "2026-12-13",
+  "last_updated_full": "2026-12-13T05:23:41.539400",
+  "total_articles": 19,
+  "total_word_count": 58462,
+  "average_article_word_count": 3076,
+  "total_works": 20,
+  "total_article_categories": 5,
+  "total_article_tags": 11,
+  "total_work_tags": 18,
+  "total_authors": 1,
+  "total_update_days": 173,
+  "article_tags": [
+    {
+      "name": "作文",
+      "count": 8
+    },
+    {
+      "name": "分享",
+      "count": 5
+    },
+    {
+      "name": "日记",
+      "count": 5
+    },
+    {
+      "name": "技术",
+      "count": 4
+    },
+    {
+      "name": "网站",
+      "count": 3
+    },
+    {
+      "name": "议论文",
+      "count": 3
+    },
+    {
+      "name": "记叙文",
+      "count": 3
+    },
+    {
+      "name": "诗",
+      "count": 3
+    },
+    {
+      "name": "散文",
+      "count": 1
+    },
+    {
+      "name": "文言文",
+      "count": 1
+    },
+    {
+      "name": "诗扩写",
+      "count": 1
+    }
+  ],
+  "article_categories": [
+    {
+      "name": "作文",
+      "count": 8
+    },
+    {
+      "name": "生活",
+      "count": 5
+    },
+    {
+      "name": "分享",
+      "count": 4
+    },
+    {
+      "name": "README文档自动构建",
+      "count": 1
+    },
+    {
+      "name": "技术",
+      "count": 1
+    }
+  ],
+  "work_tags": [
+    {
+      "name": "HTML",
+      "count": 12
+    },
+    {
+      "name": "工具",
+      "count": 5
+    },
+    {
+      "name": "PPT",
+      "count": 4
+    },
+    {
+      "name": "地理",
+      "count": 4
+    },
+    {
+      "name": "游戏",
+      "count": 4
+    },
+    {
+      "name": "数学",
+      "count": 3
+    },
+    {
+      "name": "Minecraft",
+      "count": 2
+    },
+    {
+      "name": "Svg",
+      "count": 2
+    },
+    {
+      "name": "语文",
+      "count": 2
+    },
+    {
+      "name": "Desmos",
+      "count": 1
+    },
+    {
+      "name": "Java",
+      "count": 1
+    },
+    {
+      "name": "JavaScript",
+      "count": 1
+    },
+    {
+      "name": "Mod",
+      "count": 1
+    },
+    {
+      "name": "PCL2",
+      "count": 1
+    },
+    {
+      "name": "Python",
+      "count": 1
+    },
+    {
+      "name": "Scratch",
+      "count": 1
+    },
+    {
+      "name": "Tampermonkey",
+      "count": 1
+    },
+    {
+      "name": "生物",
+      "count": 1
+    }
+  ],
+  "article_tags_list": [
+    "作文",
+    "分享",
+    "技术",
+    "散文",
+    "文言文",
+    "日记",
+    "网站",
+    "议论文",
+    "记叙文",
+    "诗",
+    "诗扩写"
+  ],
+  "article_categories_list": [
+    "README文档自动构建",
+    "作文",
+    "分享",
+    "技术",
+    "生活"
+  ],
+  "work_tags_list": [
+    "Desmos",
+    "HTML",
+    "Java",
+    "JavaScript",
+    "Minecraft",
+    "Mod",
+    "PCL2",
+    "PPT",
+    "Python",
+    "Scratch",
+    "Svg",
+    "Tampermonkey",
+    "地理",
+    "工具",
+    "数学",
+    "游戏",
+    "生物",
+    "语文"
+  ]
+}

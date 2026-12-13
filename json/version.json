@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-12-13T05:23:41.178591",
+  "total_versions": 406,
+  "changelog_hash": "f57071aa478005351cebf0f3f25ee727",
+  "shard_size": 40,
+  "shard_count": 11,
+  "latest_version": "v8.78.0",
+  "latest_date": "2026-12-13",
+  "shards": [
+    {
+      "index": 1,
+      "url": "/json/version/version-1.json",
+      "count": 40,
+      "start_id": 1,
+      "end_id": 40,
+      "first_version": "2025-02-22",
+      "last_version": "v4.2.0",
+      "start_date": "2025-02-22",
+      "end_date": "2026-03-27",
+      "hash": "eef3c51b2979722f3834c48912f441ae"
+    },
+    {
+      "index": 2,
+      "url": "/json/version/version-2.json",
+      "count": 40,
+      "start_id": 41,
+      "end_id": 80,
+      "first_version": "v5.0.0",
+      "last_version": "v6.6.0.1",
+      "start_date": "2026-03-28",
+      "end_date": "2026-04-24",
+      "hash": "3faf1fc00c7a43d0a54ae04ccdea5a83"
+    },
+    {
+      "index": 3,
+      "url": "/json/version/version-3.json",
+      "count": 40,
+      "start_id": 81,
+      "end_id": 120,
+      "first_version": "v6.7.0",
+      "last_version": "v7.6.2",
+      "start_date": "2026-04-25",
+      "end_date": "2026-05-13",
+      "hash": "c252864fc9e6a18419026697855a307f"
+    },
+    {
+      "index": 4,
+      "url": "/json/version/version-4.json",
+      "count": 40,
+      "start_id": 121,
+      "end_id": 160,
+      "first_version": "v7.6.3",
+      "last_version": "v7.14.4",
+      "start_date": "2026-05-13",
+      "end_date": "2026-06-07",
+      "hash": "afaa0f3ad05a203941a2074c149751a8"
+    },
+    {
+      "index": 5,
+      "url": "/json/version/version-5.json",
+      "count": 40,
+      "start_id": 161,
+      "end_id": 200,
+      "first_version": "v7.14.5",
+      "last_version": "v7.19.15",
+      "start_date": "2026-06-08",
+      "end_date": "2026-06-24",
+      "hash": "e40afc101c37a6073194ff83c3a96d40"
+    },
+    {
+      "index": 6,
+      "url": "/json/version/version-6.json",
+      "count": 40,
+      "start_id": 201,
+      "end_id": 240,
+      "first_version": "v7.20.0",
+      "last_version": "v8.6.0",
+      "start_date": "2026-06-24",
+      "end_date": "2026-07-10",
+      "hash": "f869213caed111ca679b10ac2cdda51f"
+    },
+    {
+      "index": 7,
+      "url": "/json/version/version-7.json",
+      "count": 40,
+      "start_id": 241,
+      "end_id": 280,
+      "first_version": "v8.6.1",
+      "last_version": "v8.18.0",
+      "start_date": "2026-07-11",
+      "end_date": "2026-07-28",
+      "hash": "e3f1e52fa00c0cfedc7936b6419c2227"
+    },
+    {
+      "index": 8,
+      "url": "/json/version/version-8.json",
+      "count": 40,
+      "start_id": 281,
+      "end_id": 320,
+      "first_version": "v8.19.0",
+      "last_version": "v8.30.1",
+      "start_date": "2026-07-28",
+      "end_date": "2026-08-29",
+      "hash": "06c71ed4356d8f324245fd70ada64d4d"
+    },
+    {
+      "index": 9,
+      "url": "/json/version/version-9.json",
+      "count": 40,
+      "start_id": 321,
+      "end_id": 360,
+      "first_version": "v8.30.2",
+      "last_version": "v8.45.7",
+      "start_date": "2026-09-06",
+      "end_date": "2026-09-30",
+      "hash": "d9c21984a7a83b78fa67d80a59731cbb"
+    },
+    {
+      "index": 10,
+      "url": "/json/version/version-10.json",
+      "count": 40,
+      "start_id": 361,
+      "end_id": 400,
+      "first_version": "v8.46.0",
+      "last_version": "v8.72.0",
+      "start_date": "2026-10-02",
+      "end_date": "2026-11-28",
+      "hash": "c5a11a2b55fe245a4fc5a3e2d9cf69c8"
+    },
+    {
+      "index": 11,
+      "url": "/json/version/version-11.json",
+      "count": 6,
+      "start_id": 401,
+      "end_id": 406,
+      "first_version": "v8.73.0",
+      "last_version": "v8.78.0",
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-13",
+      "hash": "dcf2a0958dbf2c65aa04b335c1cbca23"
+    }
+  ]
+}

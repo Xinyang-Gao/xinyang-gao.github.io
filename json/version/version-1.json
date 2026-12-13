@@ -1,0 +1,765 @@
+{
+  "index": 1,
+  "count": 40,
+  "start_id": 1,
+  "end_id": 40,
+  "versions": [
+    {
+      "id": 1,
+      "version": "2025-02-22",
+      "date": "2025-02-22",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "初始版本\n - 新增 `index.html`\n - 新增 `LICENSE`（MIT License）"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 2,
+      "version": "2025-02-23",
+      "date": "2025-02-23",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化一些文本"
+        },
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 3,
+      "version": "2025-02-28",
+      "date": "2025-02-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 4,
+      "version": "2025-03-01",
+      "date": "2025-03-01",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 5,
+      "version": "2025-03-02",
+      "date": "2025-03-02",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增日夜模式切换"
+        },
+        {
+          "type": "新增",
+          "description": "新增 `404.html`"
+        },
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 6,
+      "version": "2025-03-03",
+      "date": "2025-03-03",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "在新窗口打开文章"
+        },
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 7,
+      "version": "2025-03-11",
+      "date": "2025-03-11",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "修复跨域问题（注：实际上当时根本没修复）"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 8,
+      "version": "2025-03-12",
+      "date": "2025-03-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 9,
+      "version": "2025-03-13",
+      "date": "2025-03-13",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化代码"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 10,
+      "version": "2025-03-14",
+      "date": "2025-03-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化 markdown 查看器"
+        },
+        {
+          "type": "修复",
+          "description": "修复一些链接指向问题"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 11,
+      "version": "2025-04-26",
+      "date": "2025-04-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "大量文件代码重构和移动"
+        },
+        {
+          "type": "变更",
+          "description": "优化页面布局"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 12,
+      "version": "2025-04-27",
+      "date": "2025-04-27",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增网站配置文件：`jekyll-gh-pages.yml`、`jekyll-docker.yml`"
+        },
+        {
+          "type": "变更",
+          "description": "合并两个 html 文件：`content.html` 和 `index.html`"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 13,
+      "version": "2025-04-29",
+      "date": "2025-04-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增网站图标（注：时间上从加入起图标就一直不显示，2025-12-21 才修复）"
+        },
+        {
+          "type": "变更",
+          "description": "一些样式优化"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 14,
+      "version": "2025-04-30",
+      "date": "2025-04-30",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增文章页面"
+        },
+        {
+          "type": "变更",
+          "description": "分离 HTML、CSS、JS 文件并优化代码"
+        },
+        {
+          "type": "变更",
+          "description": "优化文件结构"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 15,
+      "version": "2025-05-01",
+      "date": "2025-05-01",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增了一个文章：`dilimoxieppt`"
+        },
+        {
+          "type": "新增",
+          "description": "增加文件系统"
+        },
+        {
+          "type": "新增",
+          "description": "添加文章阅读器"
+        },
+        {
+          "type": "新增",
+          "description": "增加了一个自定义 markdown 语法：`<file src=\"文件链接\" title=\"文件标题\" type=\"文件类型\" url=\"跳转链接\">`"
+        },
+        {
+          "type": "变更",
+          "description": "代码和样式优化"
+        },
+        {
+          "type": "变更",
+          "description": "更新 `404.html`"
+        },
+        {
+          "type": "变更",
+          "description": "将导航栏页脚移动至通用脚本"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 16,
+      "version": "2025-05-02",
+      "date": "2025-05-02",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "代码和样式优化"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 17,
+      "version": "2025-05-16",
+      "date": "2025-05-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新页脚文件 `footer.html`"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 18,
+      "version": "2025-05-24",
+      "date": "2025-05-24",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "在 `file.json` 中新增了一项内容 `gaoyaqing的画.jpg`"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 19,
+      "version": "2025-05-30",
+      "date": "2025-05-30",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增了一个作品：`统计计算器.html`"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 20,
+      "version": "2025-09-07",
+      "date": "2025-09-07",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "大量文件代码重构和移动"
+        },
+        {
+          "type": "变更",
+          "description": "分离和部分优化了作品 `统计计算器.html` 的 js 和 css 代码"
+        },
+        {
+          "type": "变更",
+          "description": "缩短切换页面的间隙时间"
+        },
+        {
+          "type": "变更",
+          "description": "优化作品页面卡片流布局"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 21,
+      "version": "2025-09-08",
+      "date": "2025-09-08",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "404页面（`404.html`）"
+        },
+        {
+          "type": "新增",
+          "description": "新增触屏支持（在初始页面可以通过屏幕上滑进入，以前只能使用鼠标滚轮）"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 22,
+      "version": "2025-10-22",
+      "date": "2025-10-22",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增了一个（也可以说是两个）作品：`朗诵1.html`（和 `朗诵2.html`）"
+        },
+        {
+          "type": "变更",
+          "description": "优化作品 `朗诵1.html`（和 `朗诵2.html`）中的图片，以及修复其中的一些链接跳转问题"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 23,
+      "version": "2025-11-23",
+      "date": "2025-11-23",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增了一个作品：`车轮模拟.html`"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 24,
+      "version": "2025-11-30",
+      "date": "2025-11-30",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化网站性能"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 25,
+      "version": "2025-12-02",
+      "date": "2025-12-02",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化导航栏样式"
+        },
+        {
+          "type": "变更",
+          "description": "一些小修改"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 26,
+      "version": "2025-12-03",
+      "date": "2025-12-03",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "分离导航栏代码"
+        },
+        {
+          "type": "变更",
+          "description": "一些小修改"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 27,
+      "version": "2025-12-06",
+      "date": "2025-12-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化网站性能"
+        },
+        {
+          "type": "变更",
+          "description": "优化样式"
+        }
+      ],
+      "is_old": true
+    },
+    {
+      "id": 28,
+      "version": "v3.0.0",
+      "date": "2025-12-19",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构样式，从科技风改信“封”"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些文本"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 29,
+      "version": "v3.1.0",
+      "date": "2025-12-20",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增页面切换动画"
+        },
+        {
+          "type": "变更",
+          "description": "优化网站文件结构，更方便维护"
+        },
+        {
+          "type": "变更",
+          "description": "优化作品详情查看页样式和动画"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `works.json` 结构（合并了一些条目）"
+        },
+        {
+          "type": "变更",
+          "description": "清理上个样式残留的自定义光标和视差背景相关代码"
+        },
+        {
+          "type": "变更",
+          "description": "清理多余无用文件"
+        },
+        {
+          "type": "变更",
+          "description": "同步 `404.html` 页面的样式到新样式并修改了一些文本"
+        },
+        {
+          "type": "变更",
+          "description": "作品页从卡片流样式修改为列表样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 30,
+      "version": "v3.1.1",
+      "date": "2025-12-21",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "文章查看页面（目录 + 内容）"
+        },
+        {
+          "type": "新增",
+          "description": "首页新增“查看网站更新日志”链接"
+        },
+        {
+          "type": "变更",
+          "description": "优化导航栏样式"
+        },
+        {
+          "type": "变更",
+          "description": "清理和优化代码结构（主要是 `script.js`）\n - 将函数定义移出 `DOMContentLoaded` 回调\n - 提取 `generateTagsHTML` 函数\n - 增强了对网络请求、数据解析和 DOM 操作的错误处理\n - 增加了对 `localStorage` 数据和 DOM 元素存在的检查\n - 添加了一些注释"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些样式"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些文本"
+        },
+        {
+          "type": "修复",
+          "description": "修复 404 页面的“返回首页”按钮指向的不是根目录的 `index.html` 的问题"
+        },
+        {
+          "type": "修复",
+          "description": "修复网站图标不显示的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 31,
+      "version": "v3.2.0",
+      "date": "2025-12-23",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "文章和作品页搜索功能，支持搜索“标题”“描述”“标签”“日期”和“所有”"
+        },
+        {
+          "type": "变更",
+          "description": "优化文件结构"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些文本"
+        },
+        {
+          "type": "变更",
+          "description": "修改了 `script.js` 中的一些函数"
+        },
+        {
+          "type": "变更",
+          "description": "移除 `works.json` 中的 `image`"
+        },
+        {
+          "type": "变更",
+          "description": "将一些路径改为绝对路径"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 32,
+      "version": "v3.2.1",
+      "date": "2025-12-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "修复文章页面无法获取到元数据的问题（GitHub Page 的 Jekyll 会识别并删除以 `---` 为标识符的文件的元数据，于是将 `---` 都改为 `+++` 解决了这个问题）"
+        },
+        {
+          "type": "变更",
+          "description": "更改作品“统计计算器”为网站新样式，同时大幅精简代码"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `style.css` 结构"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 33,
+      "version": "v3.3.0",
+      "date": "2025-12-27",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "文章和作品列表页可以选择标签搜索了（相应地，移除了搜索中的“标签”搜索功能）"
+        },
+        {
+          "type": "新增",
+          "description": "文章查看页面菜单标题现在追踪正文"
+        },
+        {
+          "type": "变更",
+          "description": "移动端菜单点击后自动关闭"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `script.js` 结构\n - 优化动画使其更加流畅、自然\n - 减少不必要的 DOM 操作和重绘\n - 优化代码结构和可维护性\n - 添加更完善的错误处理\n - 添加更详细的错误日志"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `style.css` 结构"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些文本"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 34,
+      "version": "v3.3.1",
+      "date": "2025-12-28",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "隐藏带有“隐藏”标签的文章与作品"
+        },
+        {
+          "type": "变更",
+          "description": "修复作品列表页在滚动后打开详情页会出现的显示问题"
+        },
+        {
+          "type": "变更",
+          "description": "文章查看页目录中的不同级别标题具有更明显的视觉差异"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `script.js` 结构\n - 性能优化：为 `SearchManager` 中搜索输入添加了防抖功能；使用 DOMParser 替代 innerHTML 直接操作；优化了事件监听器的管理\n - 代码优化：合并 `fetchWorksData` 和 `fetchArticlesData` 为通用 `fetchData` 函数；合并列表生成函数，减少重复代码；使用 `.list-item` 替代原来的 `.work-item` 和 `.article-item`；使用统一的 `.list-item-header`、`.list-item-title`、`.list-item-meta`、`.list-item-description` 类；使用 `.tag` 类替代原来的 `.work-tag`、`.article-tag`、`.tech-tag`；将 `handleWorkItemClick` 和 `handleArticleItemClick` 合并为 `handleListItemClick`；移除 `setupWorkItemsInteraction` 和 `setupArticleItemsInteraction`，使用统一的 `setupListItemsInteraction`；重构 `SearchManager`；统一了命名规范并拆分了长函数"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `style.css` 结构——合并 `.work-item` 和 `.article-item` 为 `.list-item`"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些文本"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 35,
+      "version": "v3.3.1.1",
+      "date": "2026-01-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 `LICENSE` 文件"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 36,
+      "version": "v3.3.2",
+      "date": "2026-02-05",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "增加了一个作品"
+        },
+        {
+          "type": "变更",
+          "description": "修改了“首页”（跟随时间动态调整）和“关于”页面文本"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 37,
+      "version": "v3.4.0",
+      "date": "2026-03-08",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "修改了“关于”页面文本（终于不是占位文本啦）"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        },
+        {
+          "type": "变更",
+          "description": "重构 `script.js`，优化命名与逻辑"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 38,
+      "version": "v4.0.0",
+      "date": "2026-03-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "为了进行 SEO 优化，重构了网站模式：从 SPA 转为 MAP\n - 分离导航栏（导航栏代码移动至 `navbar.html`，修改导航链接从查询参数形式为直接的 HTML 文件链接）\n - 移动 `pages` 文件夹中的文件到根目录，并为每个文件创建了完整的 HTML 结构\n - 更新 `script.js` 以适应多页面模式：\n   - 移除了页面动态加载逻辑（`PageManager.loadPage`）\n   - 添加了页面特定的初始化函数\n   - 根据当前页面路径初始化相应的功能（问候语、文章列表、作品列表等）\n   - 简化了导航管理，保留了移动菜单和返回顶部功能"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        },
+        {
+          "type": "变更",
+          "description": "由于模式更换，被迫将原动画改为信纸淡入淡出（没想到怎么在多页面模式下实现原来的动画效果）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 39,
+      "version": "v4.1.0",
+      "date": "2026-03-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "支持在文章查看页显示导航栏"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        },
+        {
+          "type": "变更",
+          "description": "动画优化\n - 优化列表项显示动画：每个列表项从下方渐显滑入\n - 优化作品详情弹窗动画\n - 优化文章查看页动画"
+        },
+        {
+          "type": "变更",
+          "description": "代码优化——删除多余的 `style.css` 代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 40,
+      "version": "v4.2.0",
+      "date": "2026-03-27",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "增加了暗黑模式"
+        },
+        {
+          "type": "新增",
+          "description": "增加了一篇文章"
+        },
+        {
+          "type": "新增",
+          "description": "增加了一个作品"
+        },
+        {
+          "type": "已知问题",
+          "description": "文章查看页未适配"
+        },
+        {
+          "type": "已知问题",
+          "description": "在切换页面时会闪烁"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "eef3c51b2979722f3834c48912f441ae"
+}

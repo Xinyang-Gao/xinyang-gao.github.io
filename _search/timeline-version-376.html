@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.56.0</title></head><body><main data-pagefind-body><h1>版本 v8.56.0</h1><p>变更 山脉轮廓重做：用 Catmull-Rom 样条转三次贝塞尔（C1 连续）生成
+  - viewBox 从 `1200×400` 改为 `1200×660`：与容器实际渲染比例接近（横向约 1.27×、纵向约 1.2×），山体不再被纵向拉长成&quot;陡峭的锯齿&quot;
+  - 远山高耸起伏大（峰顶 viewBox y≈45）、中层次之、近处是低缓丘陵 变更 山脉高度从 `0.88×视口` 调为 `1.02×视口`：山脚锚在地表线上，山体向上延伸一屏多一点，于是地面在屏幕下边缘时最高的峰顶落在视口约 10–14% 处 修复 山脚与地面之间在滚动时偶尔露出一条天空色的缝
+  - 根因有两处：一是山脉拿**地面元素顶边**当基准，而元素顶边到真正的土层顶边之间还隔着草丛与丘线的高度（视口 900px 时约 75px），山脚因此悬在半空；二是视差让山比地面走得慢，还没滚到地面时算出的山脚会**提前进入视口**
+  - 现在改为锚在真正的地表线（`.ground-body` 顶边，取不到时按&quot;土层占 56%、顶边在 44% 处&quot;估算），并夹住山脚使其永远不低于地表线、再多压进 6px，接缝由地面的丘线盖住
+  - 实测 1440×900 / 1280×720 / 390×844 三种视口全程滚动（41 个采样点）最大缝隙为 0px，山脚恒在地表线之下</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-376"></span><span data-pagefind-meta="date:2026-10-18"></span></main></body></html>

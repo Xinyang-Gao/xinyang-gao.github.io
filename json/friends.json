@@ -1,0 +1,189 @@
+{
+  "friends": [
+    {
+      "name": "高新炀的小站",
+      "link": "https://xinyang-gao.github.io",
+      "desc": "一个装着些稀奇古怪东西的个人小站，欢迎来逛逛~",
+      "avatar": "https://xinyang-gao.github.io/assets/avatar.webp"
+    },
+    {
+      "name": "THW’s Blog",
+      "link": "https://blog.tianhw.top",
+      "desc": "前途似海，来日方长",
+      "avatar": "https://image.tianhw.top/avatar.webp"
+    },
+    {
+      "name": "Luquiesceneの小屋",
+      "link": "https://luq-blog.xyz",
+      "desc": "To be or not to be: that is the question.",
+      "avatar": "https://luq-blog.xyz/avatar.webp"
+    },
+    {
+      "name": "Olinl Blog",
+      "link": "https://blog.olinl.com",
+      "desc": "分享、实践、学习",
+      "avatar": "https://blog.olinl.com/assets/images/avatar.webp"
+    },
+    {
+      "name": "小枫_QWQ的Blog",
+      "link": "https://blog.xiaofengqwq.com",
+      "desc": "欢迎来到小枫_QWQ的Blog！这是一个致力于分享前后端技术的博客。同时也分享一些闲聊碎语",
+      "avatar": "https://q.qlogo.cn/headimg_dl?dst_uin=1432777209&spec=640&img_type=jpg"
+    },
+    {
+      "name": "TT清沫uk",
+      "link": "https://ttquk.netlify.app",
+      "desc": "TT清沫ukの博客",
+      "avatar": "https://ts1.tc.mm.bing.net/th/id/OIP-C.6WsD9caLSNQFhJOi77soRAHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"
+    },
+    {
+      "name": "熵",
+      "link": "https://www.nekt.qzz.io",
+      "desc": "世界本就浑浊，罪与爱同歌",
+      "avatar": "https://www.nekt.qzz.io/head.png"
+    },
+    {
+      "name": "口袋分享记",
+      "link": "https://111620.xyz",
+      "desc": "所谓过往，皆为序章。虚室生白️",
+      "avatar": "https://img.111620.xyz/2025/07/29/6887b5efbf768.png"
+    },
+    {
+      "name": "启明曙光科技",
+      "link": "https://www.orientdawn.com",
+      "desc": "东方曙光，星火燎原",
+      "avatar": "www.orientdawn.com/image/logo_icon_3d.png"
+    },
+    {
+      "name": "涵哲子居",
+      "link": "https://iluc.cn",
+      "desc": "天哲地理，共公卿好",
+      "avatar": "https://iluc.cn/logo.webp"
+    },
+    {
+      "name": "可爱のElaina",
+      "link": "https://blog.yhx1415926.top",
+      "desc": "或许是不知梦的缘故，流离之人追逐幻影",
+      "avatar": "https://blog.yhx1415926.top/assets/music/cover/cover.jpeg"
+    },
+    {
+      "name": "凛星RinStel",
+      "link": "https://rinx.nz",
+      "desc": "物来顺应, 未来不迎, 当下不杂, 既过不恋",
+      "avatar": "https://rinx.nz/images/avatar_comp.webp"
+    },
+    {
+      "name": "Aimerting",
+      "link": "https://blog.xuioo.com",
+      "desc": "「纯粹祈愿皆成真」",
+      "avatar": "https://blog.xuioo.com/avatar.jpg"
+    },
+    {
+      "name": "思弈云",
+      "link": "https://siyiyun.cn",
+      "desc": "免费部署你的第一个网站 ，为全球创作者助力",
+      "avatar": "https://siyiyun.cn/favicon.ico"
+    },
+    {
+      "name": "Brandon’s Blog",
+      "link": "https://blog.oopss.top",
+      "desc": "知行合一",
+      "avatar": "https://cdn.oopss.top/icon.jpg"
+    },
+    {
+      "name": "JerryLife",
+      "link": "https://www.jerrynis.com",
+      "desc": "Enjoy life",
+      "avatar": "https://img.jerry-nis.top/d8703c5c-4c4a-49cc-bd94-3363c9eda2d8.png"
+    },
+    {
+      "name": "Pinpe 的云端",
+      "link": "https://pinpe.top",
+      "desc": "一片属于自己的云朵",
+      "avatar": "https://pinpe.top/head.jpg"
+    },
+    {
+      "name": "WenBlog",
+      "link": "https:/wenlei.top/",
+      "desc": "Debug The World.",
+      "avatar": "https://wenlei.top/wp-content/uploads/2026/07/cropped-wenblog-iOS-Default-1024@1x.webp"
+    }
+  ],
+  "external": [
+    {
+      "name": "Github Pages",
+      "link": "https://github.com/xinyang-Gao/xinyang-gao.github.io",
+      "desc": "网站部署"
+    },
+    {
+      "name": "Twikoo",
+      "link": "https://twikoo.js.org/",
+      "desc": "网站评论系统"
+    },
+    {
+      "name": "路过图床",
+      "link": "https://imgchr.com/",
+      "desc": "提供图床"
+    },
+    {
+      "name": "Pagefind",
+      "link": "https://github.com/pagefind/pagefind/",
+      "desc": "搜索功能"
+    },
+    {
+      "name": "Font Awesome",
+      "link": "https://fontawesome.com/",
+      "desc": "提供大量风格一致的小图标"
+    },
+    {
+      "name": "APlayer_Glassmorphism-UI",
+      "link": "https://github.com/BB0813/APlayer_Glassmorphism-UI/",
+      "desc": "APlayer 音乐播放器分支（基于 Vue3 的新UI/UX）\n网站的音乐播放器基于此改版"
+    },
+    {
+      "name": "UApiPro",
+      "link": "https://uapis.cn/",
+      "desc": "免费公共 API 服务\n本站的随机一言、天气、农历信息均来自此"
+    },
+    {
+      "name": "Netlify",
+      "link": "https://app.netlify.com/",
+      "desc": "Twikoo 云函数部署"
+    },
+    {
+      "name": "MongoDB",
+      "link": "https://www.mongodb.com/",
+      "desc": "Twikoo 数据存储"
+    },
+    {
+      "name": "github-contrib-graph",
+      "link": "https://www.npmjs.com/package/github-contrib-graph?activeTab=readme",
+      "desc": "GitHub 贡献图小部件"
+    },
+    {
+      "name": "Vercount",
+      "link": "https://www.busuanzi.cc/",
+      "desc": "网站流量计数器"
+    },
+    {
+      "name": "Simple Icons",
+      "link": "https://simpleicons.org/",
+      "desc": "站内图标（Java / Python / HTML5 / JavaScript / TypeScript / Git / Vite / Scratch / CSS）的来源"
+    },
+    {
+      "name": "Moe ICP",
+      "link": "https://icp.gov.moe/",
+      "desc": "萌国 ICP 备案"
+    },
+    {
+      "name": "Fake ICP",
+      "link": "https://fakeicp.top/",
+      "desc": "Fake ICP 备案并提供访问量统计服务"
+    },
+    {
+      "name": "Travelling",
+      "link": "https://www.travellings.cn/",
+      "desc": "开往 – 友链接力"
+    }
+  ]
+}

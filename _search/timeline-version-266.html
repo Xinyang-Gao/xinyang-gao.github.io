@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.12.0</title></head><body><main data-pagefind-body><h1>版本 v8.12.0</h1><p>变更 router：重构无刷新导航，解决内存泄漏、资源累积
+ - 原 `router.ts` 存在以下严重问题：
+  1. 资源管理缺陷：每次导航后内联样式和脚本不断累积，无任何清理机制，导致样式冲突与内存泄漏
+  2. 页面管理器生命周期不完善：部分 destroy 为空实现，事件监听和 DOM 引用未释放
+  3. 导航拦截条件过严：仅拦截 `.html` / 带 `?` / 以 `/` 结尾的链接，导致 `/about` 等路径触发整页刷新
+  4. 缓存与并发控制缺陷：缓存未关联资源依赖，切换页面时旧资源加载仍在继续
+  5. SPA 功能遗漏：懒加载图片和滚动揭示在导航后未刷新
+  6. 错误处理薄弱：网络请求失败后页面状态混乱，无重试或降级
+  7. 性能问题：非关键操作阻塞主线程，低端设备适配不足
+  8. 历史记录与滚动恢复存在 Edge Case：快速前进/后退重复请求，哈希变化处理不当
+  9. 代码维护性差：`pageManagerMap` 硬编码，全局变量过多</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-266"></span><span data-pagefind-meta="date:2026-07-18"></span></main></body></html>

@@ -1,0 +1,221 @@
+{
+  "index": 11,
+  "count": 6,
+  "start_id": 401,
+  "end_id": 406,
+  "versions": [
+    {
+      "id": 401,
+      "version": "v8.73.0",
+      "date": "2026-11-28",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "集成 Pagefind 站内搜索：导航栏放大镜支持文章正文、作品详情、时间线条目与静态页面，不含更新日志"
+        },
+        {
+          "type": "新增",
+          "description": "时间线页增加单独搜索框，默认范围与导航栏一致，勾选「搜索更新日志」后才检索更新日志"
+        },
+        {
+          "type": "新增",
+          "description": "404 页增加搜索栏，范围与导航栏一致"
+        },
+        {
+          "type": "新增",
+          "description": "文章页与作品页保留原先的关键词搜索框，只搜各自列表里的文章 / 作品"
+        },
+        {
+          "type": "新增",
+          "description": "构建期把文章、作品与更新日志的时间线条目落成可索引的静态页面，更新日志可被检索"
+        },
+        {
+          "type": "新增",
+          "description": "搜索支持键盘上下选择、Enter 打开、Esc 关闭与 Ctrl/Cmd + K 唤起，外链结果在新标签打开"
+        },
+        {
+          "type": "新增",
+          "description": "构建时裁掉 Pagefind 自带的默认 UI 资源，只保留纯 JS API 所需的加载器与索引分片"
+        },
+        {
+          "type": "变更",
+          "description": "构建管线在压缩之后追加搜索索引步骤，产物新增 dist/pagefind/ 与 dist/_search/"
+        },
+        {
+          "type": "变更",
+          "description": "压缩与校验脚本跳过 Pagefind 生成物，避免重复压缩破坏索引"
+        },
+        {
+          "type": "变更",
+          "description": "CI 冒烟检查加入搜索索引与搜索面板样式断言"
+        },
+        {
+          "type": "变更",
+          "description": "README 补上站内搜索说明，并把文字改得更平实"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 402,
+      "version": "v8.74.0",
+      "date": "2026-12-06",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "构建系统改为以 Vite 为唯一入口：`npm run build` 即 `vite build`，`build/node/plugins.mts` 的 contentPlugin / finalizePlugin 串起内容生成、前端编译、产物压缩、搜索索引与校验"
+        },
+        {
+          "type": "新增",
+          "description": "`npm run build:clean` 提供跨平台的干净全量构建（等价于 `npm run build --clean`，由 Python 的 `--clean` 清 `dist`）"
+        },
+        {
+          "type": "变更",
+          "description": "构建代码统一收进 `build/`：Python 内容侧（`build/python/`）、Vite 插件与产物后处理（`build/node/`）、独立工具（`build/tools/`）；根目录只留配置"
+        },
+        {
+          "type": "变更",
+          "description": "Python 保留 Markdown 解析、RSS / sitemap / JSON 聚合、更新日志分片、友链取色、模板占位符与增量哈希；产物路径与 `dist/` 结构不变"
+        },
+        {
+          "type": "变更",
+          "description": "项目根目录定位改用 `parents[3]`，不再依赖工作目录；静态资源拷贝在元数据不可写时降级，避免容器环境下 `copystat` 失败中断构建"
+        },
+        {
+          "type": "变更",
+          "description": "Ruff、Biome、CI 门禁与 README 的目录结构、命令与构建章节同步到新路径"
+        },
+        {
+          "type": "变更",
+          "description": "删除 `deprecated/` 历史归档"
+        },
+        {
+          "type": "移除",
+          "description": "`scripts/build.mjs`：构建编排职责并入 Vite 插件"
+        },
+        {
+          "type": "移除",
+          "description": "`npm run build:frontend`：完整构建已由 `npm run build` 统一承担"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 403,
+      "version": "v8.75.0",
+      "date": "2026-12-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "样式值统一取自 `src/css/core/variables.css` 的既有 token 阶：字号、圆角、字重、阴影不再有离群值；标签的 lg / md / sm 仍保持三档"
+        },
+        {
+          "type": "变更",
+          "description": "次要文字改用 `--text-secondary`。原先「主文字 + 透明度」在浅色主题下低于 WCAG AA 4.5:1，改用后浅色 5.21:1、暗色 7.34:1；层级交给字号和字重"
+        },
+        {
+          "type": "变更",
+          "description": "结果类型徽标改用 `--accent-hover`，搜索高亮文字回到主文字色，避开临界对比度"
+        },
+        {
+          "type": "变更",
+          "description": "时间线、友链页写死的主色改用 `rgba(var(--accent-rgb), …)`，暗色模式不再残留浅色主题的红"
+        },
+        {
+          "type": "变更",
+          "description": "新增 `--shadow-focus` / `--shadow-focus-strong`：焦点环跟随主题强调色，搜索输入框、结果项与圆形按钮的键盘焦点都有可见指示"
+        },
+        {
+          "type": "变更",
+          "description": "结果面板按 14 / 8 / 4 的既有间距阶排布，外层间距大于内层"
+        },
+        {
+          "type": "变更",
+          "description": "文章 / 作品列表的空结果改为与其它页面一致的空状态卡片"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 404,
+      "version": "v8.76.0",
+      "date": "2026-12-06",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "图库页 `/gallery/` 增加独立搜索：按标题、备注、日期、标签本地过滤，多词需全部命中；支持 `?gq=` 分享链接、`/` 聚焦、`Esc` 清空、一键清空与无结果空状态"
+        },
+        {
+          "type": "新增",
+          "description": "图库头部补上说明文字、总数与「返回小站」链接；搜索栏与标题左右分栏，窄屏堆叠"
+        },
+        {
+          "type": "新增",
+          "description": "筛选后瀑布流只重排命中的卡片，图片节点复用；大图查看器只翻当前命中的图片"
+        },
+        {
+          "type": "变更",
+          "description": "图库搜索与全站搜索隔离：不调用 Pagefind、不加载 `site-search.ts` / `site-search.css`、不占用 `Ctrl/Cmd + K`；控件放在 `<header>`，全站索引只标 `<main>`"
+        },
+        {
+          "type": "变更",
+          "description": "图库头部与网格对齐到同一条留白线并居中到 1600px；卡片间距、圆角、字号与焦点环统一取 `core/variables.css` 的既有 token"
+        },
+        {
+          "type": "变更",
+          "description": "图片浮层改为明暗各一套的手挑深色，去掉文字阴影；状态提示改成与列表页一致的空状态卡片"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 405,
+      "version": "v8.77.0",
+      "date": "2026-12-12",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "图库预览图向图床请求中等图：在文件名与扩展名之间插一段 `.md`（`xxx.png` → `xxx.md.png`），完整图只在点开查看器时加载，查看器胶片条复用中等图；中等图缺失时预览退回原图"
+        },
+        {
+          "type": "新增",
+          "description": "侧栏「此刻」文案在下雨、下雪、深夜以及部分晴天会接一句疑问和两个小选项；选完选项收起，在话尾接上一句回应，其余天气只留一段话"
+        },
+        {
+          "type": "变更",
+          "description": "侧栏信息卡按层级重排：三行带图标的字段合成一句话，两个并排按钮改成文字链，头像移到左上与站名同行，卡片里只留一条分隔线"
+        },
+        {
+          "type": "变更",
+          "description": "天气、农历、节气与季节揉成一整段话，不再分成三段分段排版；提醒的语气放软，同一小时内文案保持稳定"
+        },
+        {
+          "type": "变更",
+          "description": "清掉侧栏卡片旧区块在样式表和断点里已经失效的规则；关于页与页脚复用的社交链接、技术栈标签样式保留"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 406,
+      "version": "v8.78.0",
+      "date": "2026-12-13",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "CI 在门禁通过后把 `dist/` 作为完整快照推到 `dist` 分支：orphan 仓库单次提交强推，历史始终只有一个 commit，旧产物不会残留；Pages 暂仍由 `deploy` 作业发布 artifact"
+        },
+        {
+          "type": "新增",
+          "description": "`src/public/` 加入 `CNAME` 与空的 `.nojekyll`，随产物发布到根目录，为将来把 Pages 切到「从分支发布」备好自定义域与跳过 Jekyll 的开关；冒烟检查加了对应断言"
+        },
+        {
+          "type": "变更",
+          "description": "`build` 作业单独开 `contents: write` 用于推分支；镜像推送排在 artifact 上传之后，临时仓库不会混进部署包"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "dcf2a0958dbf2c65aa04b335c1cbca23"
+}

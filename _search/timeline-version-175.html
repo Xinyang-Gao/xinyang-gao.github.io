@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v7.16.5</title></head><body><main data-pagefind-body><h1>版本 v7.16.5</h1><p>变更 优化外部资源加载，提取通用 Twikoo 管理器，显著降低 LCP
+ - 音乐播放器改为动态导入，在空闲时加载，避免阻塞主线程
+ - 移除 `main.js` 中静态导入音乐播放器，首屏加载更流畅
+ - 新增 `/js/core/twikoo-manager.js` 统一管理 Twikoo 库加载与初始化
+ - 重构 `article.js` 和 `friends-manager.js`，使用通用 Twikoo 管理器，消除重复代码
+ - 各页面管理器销毁时正确清理 Twikoo 容器，避免内存泄漏</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-175"></span><span data-pagefind-meta="date:2026-06-18"></span></main></body></html>

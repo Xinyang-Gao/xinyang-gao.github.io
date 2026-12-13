@@ -1,0 +1,537 @@
+{
+  "index": 8,
+  "count": 40,
+  "start_id": 281,
+  "end_id": 320,
+  "versions": [
+    {
+      "id": 281,
+      "version": "v8.19.0",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构网站首页"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 282,
+      "version": "v8.20.0",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构图片查看器，重构更现代简约的页面并优化代码质量，有一定性能提升"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 283,
+      "version": "v8.21.0",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构twikoo样式，基于新的 1.7.15 原版改版替换原 1.7.7 原版改版\n - 增加与网站样式的统一性\n - 大幅减少代码量（减少约 1700 行）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 284,
+      "version": "v8.21.1",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新隐私政策"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 285,
+      "version": "v8.21.2",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化图片查看器代码，增加可维护性"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 286,
+      "version": "v8.21.3",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化文章查看页样式，统一风格，减少代码量（减少约 200 行）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 287,
+      "version": "v8.22.0",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "在 `mouse-effects.ts` 中添加基于[ Cursor Fx 脚本](https://github.com/Xinyang-Gao/cursor-fx-userscript) `WEB API` 的判断：若用户已加载此脚本，则不再初始化网站自身的鼠标特效，以避免视觉冲突和性能影响"
+        },
+        {
+          "type": "变更",
+          "description": "大幅重构 `mouse-effects.ts` 的 `MouseEffectManager` 类，以优化性能和可维护性"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 288,
+      "version": "v8.22.1",
+      "date": "2026-07-31",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "清理代码，减少外部网络依赖"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 289,
+      "version": "v8.22.2",
+      "date": "2026-08-03",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "为文章查看页添加 markdown admonition 扩展语法解析"
+        },
+        {
+          "type": "变更",
+          "description": "清理构建系统多余代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 290,
+      "version": "v8.22.3",
+      "date": "2026-08-03",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构设置面板，移除多余的文本和元素，调整了布局"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 291,
+      "version": "v8.23.0",
+      "date": "2026-08-03",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构 `router.ts` 修复一些BUG，优化逻辑，减少极端情况下报错的概率"
+        },
+        {
+          "type": "已知问题",
+          "description": "无刷新导航对浏览器的前进/后退无法相应（技术问题，之后修复）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 292,
+      "version": "v8.23.1",
+      "date": "2026-08-03",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构 加载覆盖层 的样式，减少冗余代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 293,
+      "version": "v8.23.2",
+      "date": "2026-08-07",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化关于页文本"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 294,
+      "version": "v8.24.0",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "ui：统一弹窗组件为通用 `detail-dialog`\n - 新增 `/js/ui/detail-dialog.ts` 通用弹窗，支持标题、HTML 内容和来源标注\n - 作品详情弹窗（`list-events.js`）改用 `detail-dialog`，移除原有 `showWorkDetails`\n - 路由错误弹窗（`router.ts`）改用 `detail-dialog`，移除 `showErrorOverlay`\n - 设置面板（`settings.ts`）改用 `detail-dialog`，移除自定义 `overlay/panel` 创建逻辑\n - 删除 `components.css` 中废弃的 `.settings-panel-overlay`、`.settings-panel`、`.settings-close-btn` 及相关媒体查询样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 295,
+      "version": "v8.25.0",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "合并归档与更新日志为统一时间线页面\n - 新增 `/timeline.html` 及其 TS/CSS 实现\n - 时间线整合文章、作品和版本更新，按年月分组展示\n - 版本条目支持点击展开/收起变更详情（Markdown 渲染）\n - 移除旧归档页 `/archive.html` 及对应 CSS 和 TS\n - 移除旧更新日志页 `/changelog.html` 及对应 CSS 和 TS"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 296,
+      "version": "v8.25.1",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "补全构建 `works.json`、`friends.json`、`friend_colors.json`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 297,
+      "version": "v8.25.2",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "简化时间线页面中网站更新日志的显示"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 298,
+      "version": "v8.25.3",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "修复特定窗口宽度下时间线更新日志详情内容布局过窄"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 299,
+      "version": "v8.25.4",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "时间线页面新增筛选文章、作品、更新日志选择功能和搜索功能"
+        },
+        {
+          "type": "新增",
+          "description": "为回到顶部按钮增加进度条"
+        },
+        {
+          "type": "修复",
+          "description": "修复时间线页面同时间多版本排序错误问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 300,
+      "version": "v8.26.0",
+      "date": "2026-08-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "移除 `stats-init.ts` 包装层，让 `Router` 直接实例化 `FullStatsManager`"
+        },
+        {
+          "type": "变更",
+          "description": "一些文本修改"
+        },
+        {
+          "type": "修复",
+          "description": "修复统计页面缺失`<div id=\"router-view\">`导致无刷新导航失效的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 301,
+      "version": "v8.26.1",
+      "date": "2026-08-13",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构统计页样式，优化一些条目的显示"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 302,
+      "version": "v8.26.2",
+      "date": "2026-08-13",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "友链页的互换友链部分使用更合理的布局，调整一些文本样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 303,
+      "version": "v8.26.3",
+      "date": "2026-08-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.15 -> 1.7.19）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 304,
+      "version": "v8.26.4",
+      "date": "2026-08-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构twikoo样式，基于新的 1.7.19 原版改版替换原 1.7.15 原版改版\n - 为新增的搜索功能添加样式\n - 增加与网站样式的统一性\n - 修复标签输入弹窗显示异常的问题\n - 修复暗色模式下一些文本显示异常的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 305,
+      "version": "v8.26.5",
+      "date": "2026-08-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.19 -> 1.7.20）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 306,
+      "version": "v8.26.6",
+      "date": "2026-08-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化关于页代码，便于维护"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 307,
+      "version": "v8.26.7",
+      "date": "2026-08-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "同步文章和作品页的筛选便签样式同步首页标签云，并支持根据数量多少调整大小"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 308,
+      "version": "v8.26.8",
+      "date": "2026-08-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "同步 Github 提示框样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 309,
+      "version": "v8.26.9",
+      "date": "2026-08-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "微调深浅模式切换按钮中太阳的图标样式和切换动画"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 310,
+      "version": "v8.26.10",
+      "date": "2026-08-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "删除友链页冗余部分，优化文本"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 311,
+      "version": "v8.27.0",
+      "date": "2026-08-27",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增 tooltip"
+        },
+        {
+          "type": "变更",
+          "description": "使用 tooltip 精简设置面板文字"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 312,
+      "version": "v8.27.1",
+      "date": "2026-08-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化友链 `本站用到的工具和服务` 板块"
+        },
+        {
+          "type": "修复",
+          "description": "~~修复 tooltip 文本测量误差导致显示时可能出现一个字符被迫换行超出背景的情况~~（实际上这次修复几乎没有解决此问题——来自2026年8月28日）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 313,
+      "version": "v8.27.2",
+      "date": "2026-08-28",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "移除多余的 friends-manager 全局调用"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 314,
+      "version": "v8.27.3",
+      "date": "2026-08-28",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "彻底修复 tooltip 文本测量误差导致显示时可能出现一个字符被迫换行超出背景的情况"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 315,
+      "version": "v8.28.0",
+      "date": "2026-08-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "使 APlayer 适配网站主题，支持拖拽、顺序折叠动画"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 316,
+      "version": "v8.28.1",
+      "date": "2026-08-29",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "在友链页完善我的网站信息，优化一些 tooltip 的显示"
+        },
+        {
+          "type": "修复",
+          "description": "修复友链复制信息中含多余空格的 BUG"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 317,
+      "version": "v8.29.0",
+      "date": "2026-08-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加更多设置功能并优化设置面板布局"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 318,
+      "version": "v8.29.1",
+      "date": "2026-08-29",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "跳转欢迎覆盖层的更新日志显示，现在看起来更美观清楚了，排序改为又新到旧"
+        },
+        {
+          "type": "修复",
+          "description": "修复上个版本设置面板打开就刷新背景图，以及一些设置写入读写问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 319,
+      "version": "v8.30.0",
+      "date": "2026-08-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "将很多直接调用 `localStorage` 的代码改为统一使用 `storageController`"
+        },
+        {
+          "type": "修复",
+          "description": "修复 `CookieConsentManager` 并未被实例化导致 `storageController` 一直处于禁用状态，导致所有 `setItem` 被忽略，`getItem` 返回 `null` 的 BUG\n - 此修复也连带将欢迎覆盖层的一系列关于存储的问题给修复了（包括一段时间内刷新网页会再次显示覆盖层的问题）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 320,
+      "version": "v8.30.1",
+      "date": "2026-08-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "优化友链颜色提取算法，避免极端颜色\n - 引入 HSV 色彩空间过滤机制，排除亮度 < 0.15 或 > 0.85、饱和度 < 0.20 的颜色\n - 在有效候选中按“频次 × 饱和度系数”评分，优先选择辨识度高且适中的颜色\n - 若无可接受颜色，依次尝试亮度适中的颜色、频次最高的颜色，最后返回 None 并由上层使用默认灰色 (200,200,200)\n - 解决了头像背景为白/黑时主色被误取为纯白/纯黑的问题，使友链卡片颜色更丰富且视觉友好"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "06c71ed4356d8f324245fd70ada64d4d"
+}

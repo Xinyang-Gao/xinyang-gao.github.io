@@ -1,0 +1,736 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-13T05:23:44.842Z",
+  "idempotentRun": false,
+  "strategy": {
+    "html": "html-minifier-terser (removeComments + collapseWhitespace + minifyJS/minifyCSS)",
+    "htmlFallback": "regex fallback (removeComments + collapseWhitespace only)",
+    "pagefind": "data-pagefind-body / data-pagefind-meta injected before HTML minify",
+    "css": "lightningcss transform (minify: true)",
+    "js": "terser (compress passes:2 + mangle + drop comments)",
+    "jsBundles": "vite build with build.minify=\"terser\""
+  },
+  "groups": {
+    "html": {
+      "processed": 48,
+      "before": 719662,
+      "after": 631995,
+      "saved": 87667,
+      "ratio": 0.1218
+    },
+    "js": {
+      "processed": 10,
+      "before": 244842,
+      "after": 126103,
+      "saved": 118739,
+      "ratio": 0.485
+    },
+    "css": {
+      "processed": 12,
+      "before": 169315,
+      "after": 113485,
+      "saved": 55830,
+      "ratio": 0.3297
+    }
+  },
+  "total": {
+    "processed": 70,
+    "before": 1133819,
+    "after": 871583,
+    "saved": 262236,
+    "ratio": 0.2313
+  },
+  "skipped": [
+    {
+      "file": "css/components/comments.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/footer.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/github-contrib-graph.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/image-viewer.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/loading-overlay.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/navbar.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/site-search.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/components/tooltip.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core/base.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core/components.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core/ground.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core/layout.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core/sky-backdrop.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/core/variables.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/404.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/about.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/article.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/friends.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/gallery.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/home.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/stats.css",
+      "reason": "vite"
+    },
+    {
+      "file": "css/pages/timeline.css",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/core.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/data-service.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/friends-manager.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/global-music-player.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/image-viewer.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/modal-base.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/page-manager.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/privacy-content.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/rolldown-runtime.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/scroll-dispatcher.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/search-render.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/stats-manager.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/theme-controller.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/tooltip.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/chunk/twikoo-manager.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/data/sw.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/entry/main.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/pages/404.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/pages/about.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/pages/article.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/pages/gallery.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/pages/timeline.js",
+      "reason": "vite"
+    },
+    {
+      "file": "js/vendor/APlayer.min.js",
+      "reason": "pre-minified"
+    },
+    {
+      "file": "js/vendor/browser.global.min.js",
+      "reason": "pre-minified"
+    },
+    {
+      "file": "js/vendor/vercount.min.js",
+      "reason": "pre-minified"
+    }
+  ],
+  "fallbacks": [
+    "articles/将Bing壁纸变成你网站的背景.html",
+    "works/寒假作业管理/index.html"
+  ],
+  "failed": [],
+  "files": [
+    {
+      "file": "404.html",
+      "kind": "html",
+      "before": 2736,
+      "after": 2448,
+      "saved": 288
+    },
+    {
+      "file": "about/index.html",
+      "kind": "html",
+      "before": 31197,
+      "after": 18275,
+      "saved": 12922
+    },
+    {
+      "file": "articles/.hidden/test.html",
+      "kind": "html",
+      "before": 20752,
+      "after": 19137,
+      "saved": 1615
+    },
+    {
+      "file": "articles/.hidden/网站的起源.html",
+      "kind": "html",
+      "before": 11818,
+      "after": 10651,
+      "saved": 1167
+    },
+    {
+      "file": "articles/README.html",
+      "kind": "html",
+      "before": 72725,
+      "after": 71086,
+      "saved": 1639
+    },
+    {
+      "file": "articles/index.html",
+      "kind": "html",
+      "before": 41451,
+      "after": 32538,
+      "saved": 8913
+    },
+    {
+      "file": "articles/为网站嵌入一个优雅的音乐播放器.html",
+      "kind": "html",
+      "before": 22532,
+      "after": 21350,
+      "saved": 1182
+    },
+    {
+      "file": "articles/从一株小草开始.html",
+      "kind": "html",
+      "before": 9679,
+      "after": 8621,
+      "saved": 1058
+    },
+    {
+      "file": "articles/体育考试记录.html",
+      "kind": "html",
+      "before": 11044,
+      "after": 9986,
+      "saved": 1058
+    },
+    {
+      "file": "articles/你知道那个像WiFi一样的小图标吗.html",
+      "kind": "html",
+      "before": 10862,
+      "after": 9804,
+      "saved": 1058
+    },
+    {
+      "file": "articles/古诗扩写-十五从军征.html",
+      "kind": "html",
+      "before": 11248,
+      "after": 10144,
+      "saved": 1104
+    },
+    {
+      "file": "articles/太阳偷喝了柿子酒.html",
+      "kind": "html",
+      "before": 7897,
+      "after": 6838,
+      "saved": 1059
+    },
+    {
+      "file": "articles/家乡的秋天.html",
+      "kind": "html",
+      "before": 7226,
+      "after": 6168,
+      "saved": 1058
+    },
+    {
+      "file": "articles/将Bing壁纸变成你网站的背景.html",
+      "kind": "html",
+      "before": 21369,
+      "after": 19838,
+      "saved": 1531,
+      "strategy": "regex-fallback"
+    },
+    {
+      "file": "articles/小钟摆.html",
+      "kind": "html",
+      "before": 7588,
+      "after": 6530,
+      "saved": 1058
+    },
+    {
+      "file": "articles/就这样走过2025.html",
+      "kind": "html",
+      "before": 6976,
+      "after": 5918,
+      "saved": 1058
+    },
+    {
+      "file": "articles/开卷与经典-阅读的两翼.html",
+      "kind": "html",
+      "before": 9068,
+      "after": 8010,
+      "saved": 1058
+    },
+    {
+      "file": "articles/想找回一个注销账号却写了个让文字凭空消失的工具.html",
+      "kind": "html",
+      "before": 25108,
+      "after": 23871,
+      "saved": 1237
+    },
+    {
+      "file": "articles/我帮Tooltip治好了强迫换行症过程比想象中曲折.html",
+      "kind": "html",
+      "before": 22065,
+      "after": 20906,
+      "saved": 1159
+    },
+    {
+      "file": "articles/我看到了你的眼睛.html",
+      "kind": "html",
+      "before": 8673,
+      "after": 7615,
+      "saved": 1058
+    },
+    {
+      "file": "articles/无泛读则窄-无精读则浅.html",
+      "kind": "html",
+      "before": 8181,
+      "after": 7123,
+      "saved": 1058
+    },
+    {
+      "file": "articles/论网络游戏的功与过.html",
+      "kind": "html",
+      "before": 11869,
+      "after": 10811,
+      "saved": 1058
+    },
+    {
+      "file": "articles/雪中的思绪.html",
+      "kind": "html",
+      "before": 14622,
+      "after": 13564,
+      "saved": 1058
+    },
+    {
+      "file": "articles/马生复宋濂书.html",
+      "kind": "html",
+      "before": 12242,
+      "after": 11161,
+      "saved": 1081
+    },
+    {
+      "file": "contact/index.html",
+      "kind": "html",
+      "before": 2984,
+      "after": 2865,
+      "saved": 119
+    },
+    {
+      "file": "footer.html",
+      "kind": "html",
+      "before": 11469,
+      "after": 8875,
+      "saved": 2594
+    },
+    {
+      "file": "friends/index.html",
+      "kind": "html",
+      "before": 38414,
+      "after": 26539,
+      "saved": 11875
+    },
+    {
+      "file": "gallery/index.html",
+      "kind": "html",
+      "before": 4893,
+      "after": 3838,
+      "saved": 1055
+    },
+    {
+      "file": "index.html",
+      "kind": "html",
+      "before": 7829,
+      "after": 6399,
+      "saved": 1430
+    },
+    {
+      "file": "nojs.html",
+      "kind": "html",
+      "before": 26385,
+      "after": 20438,
+      "saved": 5947
+    },
+    {
+      "file": "offline.html",
+      "kind": "html",
+      "before": 1410,
+      "after": 1230,
+      "saved": 180
+    },
+    {
+      "file": "stats/index.html",
+      "kind": "html",
+      "before": 2949,
+      "after": 2757,
+      "saved": 192
+    },
+    {
+      "file": "timeline/index.html",
+      "kind": "html",
+      "before": 4890,
+      "after": 4106,
+      "saved": 784
+    },
+    {
+      "file": "works/SVG绘制动画/index.html",
+      "kind": "html",
+      "before": 2066,
+      "after": 1991,
+      "saved": 75
+    },
+    {
+      "file": "works/SVG绘制动画/work-js.js",
+      "kind": "js",
+      "before": 7409,
+      "after": 4872,
+      "saved": 2537
+    },
+    {
+      "file": "works/SVG绘制动画/work-style.css",
+      "kind": "css",
+      "before": 3007,
+      "after": 2615,
+      "saved": 392
+    },
+    {
+      "file": "works/index.html",
+      "kind": "html",
+      "before": 31774,
+      "after": 27152,
+      "saved": 4622
+    },
+    {
+      "file": "works/pixiv图片检索/index.html",
+      "kind": "html",
+      "before": 3476,
+      "after": 2915,
+      "saved": 561
+    },
+    {
+      "file": "works/pixiv图片检索/work-js.js",
+      "kind": "js",
+      "before": 11366,
+      "after": 5272,
+      "saved": 6094
+    },
+    {
+      "file": "works/pixiv图片检索/work-style.css",
+      "kind": "css",
+      "before": 11884,
+      "after": 7743,
+      "saved": 4141
+    },
+    {
+      "file": "works/中考倒计时/index.html",
+      "kind": "html",
+      "before": 8116,
+      "after": 6159,
+      "saved": 1957
+    },
+    {
+      "file": "works/中考倒计时/work-js.js",
+      "kind": "js",
+      "before": 16708,
+      "after": 12023,
+      "saved": 4685
+    },
+    {
+      "file": "works/中考倒计时/work-style.css",
+      "kind": "css",
+      "before": 21794,
+      "after": 15853,
+      "saved": 5941
+    },
+    {
+      "file": "works/公式对决小工具/index.html",
+      "kind": "html",
+      "before": 3891,
+      "after": 3142,
+      "saved": 749
+    },
+    {
+      "file": "works/公式对决小工具/work-js.js",
+      "kind": "js",
+      "before": 116618,
+      "after": 47732,
+      "saved": 68886
+    },
+    {
+      "file": "works/公式对决小工具/work-style.css",
+      "kind": "css",
+      "before": 24761,
+      "after": 13372,
+      "saved": 11389
+    },
+    {
+      "file": "works/四类细胞模型/index.html",
+      "kind": "html",
+      "before": 130249,
+      "after": 128943,
+      "saved": 1306
+    },
+    {
+      "file": "works/寒假作业管理/index.html",
+      "kind": "html",
+      "before": 5214,
+      "after": 3937,
+      "saved": 1277,
+      "strategy": "regex-fallback"
+    },
+    {
+      "file": "works/寒假作业管理/work-js.js",
+      "kind": "js",
+      "before": 25830,
+      "after": 17145,
+      "saved": 8685
+    },
+    {
+      "file": "works/寒假作业管理/work-style.css",
+      "kind": "css",
+      "before": 22871,
+      "after": 17719,
+      "saved": 5152
+    },
+    {
+      "file": "works/文言文词汇闯关/index.html",
+      "kind": "html",
+      "before": 2159,
+      "after": 1998,
+      "saved": 161
+    },
+    {
+      "file": "works/文言文词汇闯关/work-js.js",
+      "kind": "js",
+      "before": 12468,
+      "after": 9347,
+      "saved": 3121
+    },
+    {
+      "file": "works/文言文词汇闯关/work-style.css",
+      "kind": "css",
+      "before": 10508,
+      "after": 7203,
+      "saved": 3305
+    },
+    {
+      "file": "works/朗诵音乐/group3.html",
+      "kind": "html",
+      "before": 4525,
+      "after": 2981,
+      "saved": 1544
+    },
+    {
+      "file": "works/朗诵音乐/index.html",
+      "kind": "html",
+      "before": 4563,
+      "after": 3015,
+      "saved": 1548
+    },
+    {
+      "file": "works/朗诵音乐/work-style.css",
+      "kind": "css",
+      "before": 8489,
+      "after": 5925,
+      "saved": 2564
+    },
+    {
+      "file": "works/毕业赠诗/index.html",
+      "kind": "html",
+      "before": 2292,
+      "after": 1662,
+      "saved": 630
+    },
+    {
+      "file": "works/毕业赠诗/work-js.js",
+      "kind": "js",
+      "before": 14052,
+      "after": 7121,
+      "saved": 6931
+    },
+    {
+      "file": "works/毕业赠诗/work-style.css",
+      "kind": "css",
+      "before": 18157,
+      "after": 12306,
+      "saved": 5851
+    },
+    {
+      "file": "works/统计计算器/index.html",
+      "kind": "html",
+      "before": 2271,
+      "after": 1962,
+      "saved": 309
+    },
+    {
+      "file": "works/统计计算器/work-js.js",
+      "kind": "js",
+      "before": 6896,
+      "after": 4989,
+      "saved": 1907
+    },
+    {
+      "file": "works/统计计算器/work-style.css",
+      "kind": "css",
+      "before": 3805,
+      "after": 2730,
+      "saved": 1075
+    },
+    {
+      "file": "works/谁是卧底/index.html",
+      "kind": "html",
+      "before": 4364,
+      "after": 3092,
+      "saved": 1272
+    },
+    {
+      "file": "works/谁是卧底/work-js.js",
+      "kind": "js",
+      "before": 13505,
+      "after": 9183,
+      "saved": 4322
+    },
+    {
+      "file": "works/谁是卧底/work-style.css",
+      "kind": "css",
+      "before": 27391,
+      "after": 18638,
+      "saved": 8753
+    },
+    {
+      "file": "works/车轮模拟/index.html",
+      "kind": "html",
+      "before": 488,
+      "after": 529,
+      "saved": -41
+    },
+    {
+      "file": "works/车轮模拟/work-style.css",
+      "kind": "css",
+      "before": 133,
+      "after": 88,
+      "saved": 45
+    },
+    {
+      "file": "works/零宽隐写/index.html",
+      "kind": "html",
+      "before": 4063,
+      "after": 3077,
+      "saved": 986
+    },
+    {
+      "file": "works/零宽隐写/work-js.js",
+      "kind": "js",
+      "before": 19990,
+      "after": 8419,
+      "saved": 11571
+    },
+    {
+      "file": "works/零宽隐写/work-style.css",
+      "kind": "css",
+      "before": 16515,
+      "after": 9293,
+      "saved": 7222
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.35.0</title></head><body><main data-pagefind-body><h1>版本 v8.35.0</h1><p>变更 core：统一工具函数与导航事件，消除重复实现
+ - 在 Utils 中收敛 getTags、parseArticleDate、parseArticleTimestamp、isSameOrigin、renderTags 等公共方法
+ - 新增顶层导出 escapeHtml、getTags、parseArticleDate、renderTags、isSameOrigin，方便按需引入
+ - 删除 search-render、timeline、charts、loading-overlay-manager 等模块中的本地重复实现
+ - 统一 isDev 判定，复用 core 导出的 IS_DEV
+ - 新增 onNavigation / dispatchNavigation 集中管理 ajax:navigation 事件订阅，替代散落的独立监听
+ - personal-card 移除模块内自动初始化，改由编排器或 onNavigation 统一调度
+ - initUIEffects 复用 core.scheduleIdle，移除本地 idle 降级逻辑</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-328"></span><span data-pagefind-meta="date:2026-09-12"></span></main></body></html>

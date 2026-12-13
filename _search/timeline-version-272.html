@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.14.0</title></head><body><main data-pagefind-body><h1>版本 v8.14.0</h1><p>新增 统一数据服务并全面重构缓存与请求层
+ - 新增 `DataService` 单例，统一管理 `articles`/`works`/`statistics`/`codeAnalysis`/`friends`/`version` 等所有数据请求
+ - 实现内存 + `localStorage` 双层缓存，统一 5 分钟 TTL 过期策略，支持强制刷新
+ - 添加并发请求去重（pending Map），避免同一数据在短时间内重复发起网络请求
+ - 迁移 `loading-overlay-manager`、`stats-manager`、`home-manager`、`site-state`、`app-initializer` 等模块，全部改用 `DataService` 获取数据
+ - 移除各模块中散落的独立 fetch 逻辑，精简冗余代码
+ - 优化 `sw.js`：剥离 `?t=` 缓存破坏参数进行缓存匹配，启用 `Navigation Preload`，静态资源策略升级为 `Cache First`，提升离线性能与加载速度
+ - 统一页脚统计信息、预加载等数据获取入口，提升可维护性</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-272"></span><span data-pagefind-meta="date:2026-07-22"></span></main></body></html>
