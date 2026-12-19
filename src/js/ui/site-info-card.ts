@@ -62,14 +62,14 @@ export function generateSiteInfoCardHTML(): string {
         <img
           class="site-info__avatar"
           src="/assets/avatar.webp"
-          alt="高新炀的小站头像"
+          alt="GaoXinYang"
           width="56"
           height="56"
           decoding="async"
         >
         <div class="site-info__who">
-          <p class="site-info__name">高新炀的小站</p>
-          <p class="site-info__tagline">放文章、草图，和一路捡到的小东西。</p>
+          <p class="site-info__name">GaoXinyang's Website</p>
+          <p class="site-info__tagline">放一些文章还有些古怪的小玩意~</p>
         </div>
       </div>
 
