@@ -48,6 +48,12 @@ from .common import (
     save_json,
     slugify,
 )
+from .content_schema import (
+    ContentSchemaError,
+    validate_article_frontmatter,
+    validate_friends_payload,
+    validate_work_metadata,
+)
 
 # SEO <head> 片段（canonical / OG / Twitter Card / RSS 自动发现 / JSON-LD）
 from .seo import json_ld_webpage, seo_head_tags
@@ -860,7 +866,8 @@ def _parse_bool(value: Any) -> bool:
 
 
 def _process_markdown_file(md_file_path: Path, old_article: dict | None = None, category: str = None,
-                           title_fallback: str = '未命名文章') -> Article:
+                           title_fallback: str = '未命名文章', *,
+                           allow_empty_frontmatter: bool = False) -> Article:
     with open(md_file_path, encoding='utf-8') as f:
         md_content = f.read()
 
@@ -880,18 +887,11 @@ def _process_markdown_file(md_file_path: Path, old_article: dict | None = None, 
         if HAS_YAML:
             try:
                 yaml_data = yaml.safe_load(meta_text)
-                if isinstance(yaml_data, dict):
-                    metadata = yaml_data
-                    if 'date' in metadata and hasattr(metadata['date'], 'isoformat'):
-                        metadata['date'] = metadata['date'].isoformat()
-                    if 'tag' in metadata:
-                        tags = metadata['tag']
-                        if isinstance(tags, str):
-                            metadata['tag'] = [t.strip() for t in re.split(r'[,\s]+', tags) if t.strip()]
-                        elif isinstance(tags, list):
-                            metadata['tag'] = [str(t).strip() for t in tags if str(t).strip()]
-            except yaml.YAMLError:
-                pass
+            except yaml.YAMLError as e:
+                raise ContentSchemaError(rel_path, [f'frontmatter YAML 解析失败: {e}']) from e
+            if yaml_data is not None and not isinstance(yaml_data, dict):
+                raise ContentSchemaError(rel_path, ['frontmatter 应为键值映射'])
+            metadata = yaml_data or {}
         else:
             # 简易解析
             for line in meta_text.split('\n'):
@@ -912,6 +912,12 @@ def _process_markdown_file(md_file_path: Path, old_article: dict | None = None, 
                     metadata[key] = tags
                 else:
                     metadata[key] = value
+
+    # 构建期 schema 校验：类型、必填字段与日期格式在这里一次性挡住，
+    # 避免 format_date_iso 把写错的日期静默降级成「未指定日期」。
+    metadata = validate_article_frontmatter(
+        metadata, rel_path, allow_empty=allow_empty_frontmatter
+    )
 
     # ---------- 类别处理 ----------
     if 'category' in metadata and metadata['category']:
@@ -1097,7 +1103,8 @@ def load_articles(force_refresh: bool = False, strict: bool = True) -> list[Arti
         else:
             try:
                 article = _process_markdown_file(readme_path, old, category="README文档自动构建",
-                                                  title_fallback="README")
+                                                  title_fallback="README",
+                                                  allow_empty_frontmatter=True)
                 new_articles.append(article)
                 changed_count += 1
             except Exception as e:
@@ -1193,8 +1200,9 @@ def _prune_stale_article_html(articles: list[Article]) -> None:
         log_info(f"共清理 {removed} 个陈旧文章产物")
 
 # ---------- 作品加载 ----------
-def load_works() -> list[Work]:
+def load_works(strict: bool = True) -> list[Work]:
     works_list = []
+    failures: list[str] = []
     works_root = WORKS_SRC_DIR
     if not works_root.exists():
         log_warning(f"作品目录不存在: {works_root}")
@@ -1214,6 +1222,12 @@ def load_works() -> list[Work]:
         archived = False
         if metadata_path.exists():
             meta = load_json(metadata_path, {})
+            try:
+                meta = validate_work_metadata(meta, str(metadata_path.relative_to(PROJECT_ROOT)))
+            except ContentSchemaError as e:
+                failures.append(str(e))
+                log_error(str(e))
+                continue
             description = meta.get("description", "") or ""
             author = meta.get("author", "") or ""
             date = meta.get("date", "") or ""
@@ -1243,29 +1257,34 @@ def load_works() -> list[Work]:
             archived=archived
         ))
 
+    if failures:
+        summary = f"{len(failures)} 个作品元数据校验失败：\n  - " + "\n  - ".join(failures)
+        if strict:
+            raise RuntimeError(summary)
+        log_error(f"（宽容模式，继续构建）{summary}")
+
     works_list.sort(key=lambda x: x.date, reverse=True)
     log_info(f"加载到 {len(works_list)} 个作品")
     return works_list
 
 # ---------- 友链加载 ----------
-def load_friends() -> list[Friend]:
+def load_friends(strict: bool = True) -> list[Friend]:
     friends_src = ASSETS_DIR / "friends.json"
     data = load_json(friends_src, {})
-    if isinstance(data, list):
-        friends_data = data
-    elif isinstance(data, dict):
-        friends_data = data.get("friends", [])
-    else:
+    source = str(friends_src.relative_to(PROJECT_ROOT))
+    try:
+        friends_data = validate_friends_payload(data, source)
+    except ContentSchemaError as e:
+        if strict:
+            raise RuntimeError(f"友链数据校验失败：{e}") from e
+        log_error(f"（宽容模式，继续构建）友链数据校验失败：{e}")
         friends_data = []
-    friends = []
-    for f in friends_data:
-        if f.get("name") and f.get("link"):
-            friends.append(Friend(
-                name=f.get("name"),
-                link=f.get("link"),
-                desc=f.get("desc", ""),
-                avatar=f.get("avatar", "")
-            ))
+    friends = [Friend(
+        name=f["name"],
+        link=f["link"],
+        desc=f["desc"],
+        avatar=f["avatar"],
+    ) for f in friends_data]
     log_info(f"加载到 {len(friends)} 条友链")
     return friends
 
@@ -1274,8 +1293,8 @@ def load_all(force_articles: bool = False, force_version: bool = False, strict: 
     log_info("开始加载所有输入数据...")
     ctx = BuildContext()
     ctx.articles = load_articles(force_refresh=force_articles, strict=strict)
-    ctx.works = load_works()
-    ctx.friends = load_friends()
+    ctx.works = load_works(strict=strict)
+    ctx.friends = load_friends(strict=strict)
     ctx.version = load_version(force=force_version)
     log_info("所有数据加载完成")
     return ctx

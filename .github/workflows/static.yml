@@ -39,9 +39,8 @@ jobs:
     name: Build site
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # restore 与 publish 共用同一份 dist 分支检出，位于工作区之外
-      DIST_BRANCH_DIR: ${{ runner.temp }}/dist-branch
+    # DIST_BRANCH_DIR 用到了 runner context，只能在 step 级 env 里写；
+    # 作业级 env 不接受 runner，会让整个工作流解析失败。
     # 作业级 permissions 一旦指定，未列出的权限会被置为 none；
     # 这里只需要 contents: write 用于推分支，deploy 作业已停用。
     permissions:
@@ -72,6 +71,8 @@ jobs:
         if: steps.mode.outputs.mode == 'incremental'
         env:
           GH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
+          # restore 与 publish 共用同一份 dist 分支检出，位于工作区之外
+          DIST_BRANCH_DIR: ${{ runner.temp }}/dist-branch
         run: node build/node/dist-branch.mjs restore
 
       # ---------- Python（uv + uv.lock，不再用 pip） ----------
@@ -256,6 +257,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
           DIST_MODE: ${{ steps.mode.outputs.mode }}
+          DIST_BRANCH_DIR: ${{ runner.temp }}/dist-branch
         run: node build/node/dist-branch.mjs publish
 
   # ---------- 2. 旧的 artifact 部署作业（已停用，保留便于回滚） ----------

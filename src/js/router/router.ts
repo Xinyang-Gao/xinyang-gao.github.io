@@ -1,16 +1,10 @@
 // /js/router/router.ts
 // 无刷新导航
 
-import { bindPrivacyLinks } from '/js/ui/privacy-dialog.js';
 import { Utils } from '/js/core/core.js';
-import { ensureScrollReveal } from '/js/ui/ui-effects.js';
-import { initHomePage } from '/js/pages/home-manager.js';
 import type { PageManager } from '/js/core/page-manager.js';
-import { LazyImageLoader } from '/js/ui/image-manager.js';
-import { showDetailDialog } from '/js/ui/detail-dialog.js';
 import { initNavbar, refreshNavbarTitle, initNavigation } from '/js/ui/navbar-manager.js';
 import type { NavbarManager } from '/js/ui/navbar-manager.js';
-import { initBrandLogos } from '/js/ui/brand-logo.js';
 
 // 保持对外的兼容 API：导航栏相关工具函数实际定义在 navbar-manager。
 // 通过 re-export 保证旧引用路径继续可用，同时打破 router 与 navbar-manager 循环依赖。
@@ -306,7 +300,10 @@ export function registerPageManager(pattern: string | RegExp, factory: PageManag
 
 // 页面注册
 function registerDefaultPages(): void {
-  PageManagerRegistry.register('index', async () => await initHomePage());
+  PageManagerRegistry.register('index', async () => {
+    const { initHomePage } = await import('/js/pages/home-manager.js');
+    return await initHomePage();
+  });
 
   PageManagerRegistry.register('articles', async (fn) => {
     const { initSearchPage } = await import('/js/pages/search-render.js');
@@ -510,9 +507,13 @@ function refreshUIEffects(): void {
   if (inst) {
     inst.refresh();
   } else {
-    ensureScrollReveal()?.refresh();
+    void import('/js/ui/ui-effects.js')
+      .then(({ ensureScrollReveal }) => ensureScrollReveal()?.refresh())
+      .catch(console.warn);
   }
-  LazyImageLoader.refresh();
+  void import('/js/ui/image-manager.js')
+    .then(({ LazyImageLoader }) => LazyImageLoader.refresh())
+    .catch(console.warn);
 }
 
 // ==================== 核心导航逻辑 ====================
@@ -733,6 +734,7 @@ export async function fetchAndReplaceContent(
       return fetchAndReplaceContent(url, pushState, scrollData, retryCount + 1, isPopState);
     }
 
+    const { showDetailDialog } = await import('/js/ui/detail-dialog.js');
     const { close } = showDetailDialog({
       title: '呜呜，好像出了点小问题…',
       htmlContent: `
@@ -930,6 +932,10 @@ export async function loadFooter(): Promise<void> {
     ph.innerHTML = html;
     // 页脚脚本（统计挂件）需手动重建才会执行，必须在品牌 LOGO 初始化前完成
     reviveInjectedScripts(ph);
+    const [{ initBrandLogos }, { bindPrivacyLinks }] = await Promise.all([
+      import('/js/ui/brand-logo.js'),
+      import('/js/ui/privacy-dialog.js'),
+    ]);
     // 页脚品牌 LOGO：滚动进入视口后勾边并显示
     initBrandLogos(ph);
     // 「隐私政策」就地弹窗（页脚是 fetch 进来的，必须在这里绑定）

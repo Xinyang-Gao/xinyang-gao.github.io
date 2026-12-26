@@ -45,13 +45,10 @@ export default defineConfig({
   },
   build: {
     /**
-     * ⚠️ 构建时会有两条 `INEFFECTIVE_DYNAMIC_IMPORT` 警告，属**预期行为**，不要"修"：
-     *   · `button-manager.ts` → `import('/js/data/settings.js')`
-     *   · `settings.ts` → `import('/js/ui/ui-effects.js')`
-     * 这两个模块同时被别处静态导入，所以动态导入不会把它们切成独立 chunk
-     * （代码已在主包里，运行时正常）。
-     * 之所以保留动态写法，是因为 settings ↔ ui-effects 相互引用，
-     * 用动态 import **打破循环依赖** —— 改成静态 import 会真的产生循环。
+     * 入口包只保留 shell 必需的同步依赖。app-initializer / router 里
+     * 装饰性、空闲时才用或只在导航后用的模块一律动态 import，Rollup 会
+     * 切成 /js/chunk/*.js；settings ↔ ui-effects 的相互引用也靠动态 import
+     * 打破循环，不要改回静态写法，否则会同时产生循环依赖和无效的 chunk 切分。
      */
     outDir: 'dist',
     /**
@@ -110,7 +107,8 @@ export default defineConfig({
        * 并配合 `entryFileNames: '[name].js'` 固定输出路径，硬编码才继续有效。
        *
        * 其余页面脚本（home-manager / search-render / stats-manager / friends-manager /
-       * image-viewer / twikoo-manager / privacy-content 等）由 router 动态 import，
+       * image-viewer / twikoo-manager / privacy-content 等）由 router 动态 import；
+       * 侧栏卡片、天空背景、设置、UI 效果等由 app-initializer 按需 import。
        * Rollup 会自动切成独立 chunk 并改写引用，无需在此声明。
        */
       input: {

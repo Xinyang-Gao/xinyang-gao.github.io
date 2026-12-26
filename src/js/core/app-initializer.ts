@@ -1,10 +1,13 @@
 // /js/core/app-initializer.ts
 // 应用启动编排器 + 全站导航后刷新入口
+//
+// 首屏只保留 shell 必需的同步依赖。装饰性、空闲时才用或只在导航后用的模块
+// 一律按需 import，让 /js/entry/main.js 尽量薄；chunk 由 Rollup 切成
+// /js/chunk/*.js，重复引用会自动合并成同一份缓存。
 
 import { CONFIG, IS_DEV, scheduleIdle, onNavigation } from '/js/core/core.js';
 import { Utils } from '/js/core/core.js';
 import { themeController } from '/js/core/theme-controller.js';
-import { startSiteAgeUpdater, updateFooterUpdateTime } from '/js/core/page-runtime.js';
 import {
   loadNavbar,
   loadFooter,
@@ -12,18 +15,12 @@ import {
   initPageFeatures,
   initPopstate,
 } from '/js/router/router.js';
-import { initUIEffects, ensureScrollReveal } from '/js/ui/ui-effects.js';
-import { LazyImageLoader, GlobalImageManager } from '/js/ui/image-manager.js';
 import { initButtons, refreshButtonsOnNavigation } from '/js/ui/button-manager.js';
-import { renderSiteInfoCard } from '/js/ui/site-info-card.js';
-import { registerServiceWorker, initFooterStats } from '/js/data/site-state.js';
-import { handleListItemClick } from '/js/ui/list-events.js';
-import { LoadingOverlayManager } from '/js/ui/loading-overlay-manager.js';
-import { dataService } from '/js/core/data-service.js';
-import { applyStoredSettings } from '/js/data/settings.js';
-import { initSkyBackdrop, refreshSkyBackdrop } from '/js/ui/sky-backdrop.js';
 import { ensureGround } from '/js/ui/ground.js';
 import type { NavbarManager } from '/js/ui/navbar-manager.js';
+
+/** 覆盖层模块与首屏并行预取，finalize 时直接 await，不额外等一轮网络 */
+const overlayModule = import('/js/ui/loading-overlay-manager.js');
 
 export class AppInitializer {
   private static navbarInstance: NavbarManager | null = null;
@@ -55,11 +52,20 @@ export class AppInitializer {
 
   private static initInfrastructure(): void {
     this.addOptimizationLinks();
-    ensureScrollReveal();
     themeController.init();
 
-    // 渐变天空：读本地设置后建 DOM，纯装饰不阻塞首屏
-    scheduleIdle(() => initSkyBackdrop(), { timeout: 100 });
+    // 滚动揭示、渐变天空都是纯装饰：按需加载，不进首屏入口包
+    void import('/js/ui/ui-effects.js')
+      .then(({ ensureScrollReveal }) => ensureScrollReveal())
+      .catch(console.warn);
+    scheduleIdle(
+      () => {
+        void import('/js/ui/sky-backdrop.js')
+          .then(({ initSkyBackdrop }) => initSkyBackdrop())
+          .catch(console.warn);
+      },
+      { timeout: 100 },
+    );
   }
 
   // ---------- 阶段 2：页面骨架 ----------
@@ -67,6 +73,14 @@ export class AppInitializer {
   private static async initShell(): Promise<void> {
     // 1. 加载导航栏（必须等待）
     this.navbarInstance = await loadNavbar();
+
+    // shell 阶段必需的三个模块并行取回，避免一个等一个
+    const [{ applyStoredSettings }, { startSiteAgeUpdater }, { renderSiteInfoCard }] =
+      await Promise.all([
+        import('/js/data/settings.js'),
+        import('/js/core/page-runtime.js'),
+        import('/js/ui/site-info-card.js'),
+      ]);
 
     // 2. 应用所有本地设置（含字体大小、滚动揭示、背景图开关等）
     applyStoredSettings();
@@ -90,16 +104,20 @@ export class AppInitializer {
   // ---------- 阶段 3：空闲任务 ----------
 
   private static scheduleDeferredTasks(): void {
-    // 无刷新导航和列表点击
+    // 无刷新导航和列表点击：导航绑定不等 chunk，列表点击模块按需取
     scheduleIdle(
       () => {
         enableAjaxNavigation();
-        document.addEventListener('click', handleListItemClick);
+        void import('/js/ui/list-events.js')
+          .then(({ handleListItemClick }) => {
+            document.addEventListener('click', handleListItemClick);
+          })
+          .catch(console.warn);
       },
       { timeout: 500 },
     );
 
-    // 当前页面特性初始化
+    // 当前页面特性初始化（router 本身属于 shell 链，直接调用）
     scheduleIdle(
       () => {
         let currentPage = Utils.getPageNameFromPath(window.location.pathname) || 'index';
@@ -114,15 +132,25 @@ export class AppInitializer {
       { timeout: 800 },
     );
 
-    // 其他非关键功能
+    // 其他非关键功能：一次性并行取回，再按原顺序执行
     scheduleIdle(
       () => {
-        initUIEffects();
-        dataService.warmup();
-        LazyImageLoader.init();
-        GlobalImageManager.init();
-        updateFooterUpdateTime().catch(console.warn);
-        initFooterStats().catch(console.warn);
+        void Promise.all([
+          import('/js/ui/ui-effects.js'),
+          import('/js/ui/image-manager.js'),
+          import('/js/core/data-service.js'),
+          import('/js/core/page-runtime.js'),
+          import('/js/data/site-state.js'),
+        ])
+          .then(([effects, images, service, runtime, state]) => {
+            effects.initUIEffects();
+            service.dataService.warmup();
+            images.LazyImageLoader.init();
+            images.GlobalImageManager.init();
+            runtime.updateFooterUpdateTime().catch(console.warn);
+            state.initFooterStats().catch(console.warn);
+          })
+          .catch(console.warn);
       },
       { timeout: 3000 },
     );
@@ -143,6 +171,7 @@ export class AppInitializer {
     initPopstate();
 
     // 加载覆盖层（等待用户交互或版本确认）
+    const { LoadingOverlayManager } = await overlayModule;
     const overlayManager = new LoadingOverlayManager();
     await overlayManager.show();
 
@@ -157,7 +186,7 @@ export class AppInitializer {
     console.log('[AppInitializer] 初始化完成');
 
     // Service Worker 注册（仅生产环境）
-    this.registerServiceWorkerByEnv();
+    await this.registerServiceWorkerByEnv();
   }
 
   // ---------- 阶段 5：导航后刷新（唯一入口） ----------
@@ -168,17 +197,29 @@ export class AppInitializer {
    */
   private static initNavigationHandlers(): void {
     onNavigation(() => {
-      // 同步：立即重新计算 UI 状态
-      renderSiteInfoCard();
+      // 同步：立即重新计算 UI 状态（按钮管理属于 shell 链）
       refreshButtonsOnNavigation();
-      applyStoredSettings();
+
+      // 已在 shell 阶段加载过的 chunk，这里只是取模块缓存，不产生新请求
+      void import('/js/ui/site-info-card.js')
+        .then(({ renderSiteInfoCard }) => renderSiteInfoCard())
+        .catch(console.warn);
+      void import('/js/data/settings.js')
+        .then(({ applyStoredSettings }) => applyStoredSettings())
+        .catch(console.warn);
 
       // 延迟：等待新 DOM 插入后再更新（避免拿到旧 DOM）
       window.setTimeout(() => {
-        initFooterStats().catch(console.warn);
-        updateFooterUpdateTime().catch(console.warn);
+        void import('/js/data/site-state.js')
+          .then(({ initFooterStats }) => initFooterStats())
+          .catch(console.warn);
+        void import('/js/core/page-runtime.js')
+          .then(({ updateFooterUpdateTime }) => updateFooterUpdateTime())
+          .catch(console.warn);
         // 页脚是异步插入的，文档高度变了才能算准"离地进度"
-        refreshSkyBackdrop();
+        void import('/js/ui/sky-backdrop.js')
+          .then(({ refreshSkyBackdrop }) => refreshSkyBackdrop())
+          .catch(console.warn);
       }, 100);
     });
   }
@@ -213,8 +254,9 @@ export class AppInitializer {
     });
   }
 
-  private static registerServiceWorkerByEnv(): void {
+  private static async registerServiceWorkerByEnv(): Promise<void> {
     if (!IS_DEV) {
+      const { registerServiceWorker } = await import('/js/data/site-state.js');
       registerServiceWorker();
       return;
     }

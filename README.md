@@ -164,11 +164,11 @@ flowchart LR
 
 | 阶段 | 负责 | 写入 `dist` 的内容 |
 |------|------|--------------------|
-| 内容（buildStart） | `build/node/plugins.mts` → `build/python/main.py` | 文章页、列表页、`nojs.html` / `offline.html`、RSS、sitemap、`json/*`、`assets/*`、`works/*`、`src/public/*` 原样文件 |
+| 内容（buildStart） | `build/node/plugins.mts` → `build/python/main.py` | 文章页、列表页、`nojs.html` / `offline.html`、RSS、sitemap、`json/*`、`assets/*`、`works/*`、`src/public/*` 原样文件；解析前先过一遍内容 schema |
 | 前端（Vite 自身） | `vite.config.mts` + `build/node/css-pipeline.mts` | `js/entry/*`、`js/pages/*`、`js/chunk/*`、`js/data/sw.js`、`css/**`（含合并的 `core.css`） |
 | 后处理（closeBundle） | `build/node/minify-assets.mjs` + `pagefind-*.mjs` + `verify-minified.mjs` | 压缩后的 HTML / CSS / JS、`minify-report.json`、`pagefind/`、`_search/` |
 
-Python 只保留确实占优的部分：Markdown / Frontmatter 解析、RSS / sitemap / JSON 聚合、更新日志分片、友链头像取色、模板占位符渲染、增量哈希与静态资源同步。前端打包、产物压缩、搜索索引与校验都在 Vite / Node 侧。
+Python 只保留确实占优的部分：Markdown / Frontmatter 解析与 schema 校验、RSS / sitemap / JSON 聚合、更新日志分片、友链头像取色、模板占位符渲染、增量哈希与静态资源同步。前端打包、产物压缩、搜索索引与校验都在 Vite / Node 侧。
 
 三个约定：
 
@@ -326,6 +326,7 @@ xinyang-gao.github.io
 │  │     │  ├─ friend_colors.py       # 友链头像主色提取
 │  │     │  └─ base.py
 │  │     ├─ static_assets.py          # 声明式静态资源规则（AssetRule）
+│  │     ├─ content_schema.py          # 文章 / 作品 / 友链的构建期校验
 │  │     ├─ input_loader.py / engine.py / config.py / common.py / build_context.py
 │  │     └─ seo.py
 │  ├─ node/                           # Vite 插件与产物后处理
@@ -356,6 +357,7 @@ xinyang-gao.github.io
 │  ├─ templates/*.html                # 首页 / 404 / 子目录页 / 图库 / 页脚片段
 │  └─ works/                          # Git 子模块：作品页 + metadata.json
 ├─ dist/                              # 构建产物（部署目录，.gitignore 忽略）
+│  ├─ js/chunk/*                      # 按需加载的页面 / 功能分片
 │  ├─ json/minify-report.json         # 压缩报告
 │  ├─ pagefind/                       # Pagefind 加载器、wasm 与索引分片
 │  └─ _search/                        # 动态内容的可索引页面（noindex）
@@ -372,6 +374,9 @@ xinyang-gao.github.io
 ## 7. 前端架构
 
 前端没有用框架，是一个客户端 SPA。代码按模块拆分，页面切换时统一创建和释放资源。
+
+入口 `/js/entry/main.js` 只保留导航栏、主题、按钮这类 shell 必需的同步依赖；渐变天空、侧栏卡片、设置、UI 效果、加载遮罩、页脚 LOGO、隐私弹窗、错误弹窗以及各页面管理器
+都由 `AppInitializer` 和 `router.ts` 按需 `import()`，Rollup 切成 `/js/chunk/*.js` 并改写引用。同一模块被多处引用时合并成一份分片缓存，`settings` 与 `ui-effects` 的相互引用也靠动态 import 打破循环。
 
 ```mermaid
 flowchart TB
@@ -540,6 +545,16 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 图库页自带一个独立的搜索框：按 `title`、`description`、`date`、`tags` 做本地子串匹配，多个词用空格分隔、需要全部命中，中文不分词。它不调用 Pagefind，也不加载 `site-search.ts` / `site-search.css`；搜索词用 `history.replaceState` 同步到 `?gq=`，刷新或分享链接可以保留，`/` 聚焦、`Esc` 清空，刻意不占主站全站搜索的 `Ctrl/Cmd + K`。搜索栏放在 `<header>`，而 `data-pagefind-body` 由构建插件标在 `<main>` 上，所以这些控件不会混进全站索引。筛选后瀑布流只重排命中的卡片，图片节点全程复用；点开大图时查看器也只翻当前命中的图片。数据为空或加载失败时搜索栏一并收起，无结果会给一个可一键清空的空状态。
 
 布局仍是「最高图优先投进最矮列」的瀑布流，列数随宽度分 2/3/4/5/6 档。头部与网格共用一条 `clamp(20px, 4vw, 56px)` 的留白线并一起居中到 1600px；卡片间距、圆角、字号、焦点环都取 `core/variables.css` 的既有 token，图片浮层在明暗主题下各用一套手挑深色。可调变量在 `src/css/pages/gallery.css` 顶部：`--gallery-gap` / `--gallery-gutter` / `--gallery-radius` / `--gallery-max-width`，以及 `--gallery-overlay*`。
+
+### 8.7 内容 schema
+
+`build/python/builder/content_schema.py` 在 `input_loader` 读取内容时做一次构建期校验，覆盖三类数据：文章 frontmatter、`src/works/<作品名>/metadata.json`、`src/assets/friends.json` 的每条友链。
+
+校验的是「出现过的值类型对不对、必填字段在不在、日期格式对不对」，并顺手把值规整好：YAML 读出的 `date` 对象转成 `YYYY-MM-DD`，逗号分隔的 `tag` 字符串转成数组，`archived` 的多种写法统一成布尔。缺字段的默认值仍由后面的解析逻辑给，schema 不替它做决定。
+
+文章必填 `title` / `date` / `author` / `tag`；作品必填 `description` / `author` / `date` / `tag`；友链四个字段都必填。日期只接受 `YYYY-MM-DD`（允许不补零）或 `YYYY年M月D日`，写错会直接报错，而不是被 `format_date_iso` 静默降级成「未指定日期」。未登记的字段只警告、不阻断。仓库根 `README.md` 是唯一允许没有 frontmatter 的文章。
+
+问题会汇进内容侧的 failures：严格模式（默认，CI 下由 `--ci` 开启）让构建直接失败并列出 `文件: 字段: 原因`，宽容模式只记错误继续。这样「日期写错」「tag 里混进对象」「友链头像写成数组」都能在 push 前挡住。
 
 ---
 

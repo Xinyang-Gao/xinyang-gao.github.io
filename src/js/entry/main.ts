@@ -3,9 +3,9 @@
 
 import { AppInitializer } from '/js/core/app-initializer.js';
 
-// 暴露全局函数（供其他模块调用）
+// 暴露全局函数（供其他模块调用）。router 属于 shell 链，必须静态引入；
+// ui-effects 只在被外部真正调用时才加载，不占入口体积。
 import { fetchAndReplaceContent } from '/js/router/router.js';
-import { refreshScrollReveal } from '/js/ui/ui-effects.js';
 
 // 以下函数仍保留在此，因为它们是全局 API
 export async function clearAllServiceWorkerCache() {
@@ -28,5 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 暴露必要函数到全局
 window.fetchAndReplaceContent = fetchAndReplaceContent;
-window.refreshScrollReveal = refreshScrollReveal;
+// 保持全局 API 的同步签名，内部按需加载 ui-effects chunk
+window.refreshScrollReveal = () => {
+  void import('/js/ui/ui-effects.js')
+    .then(({ refreshScrollReveal }) => refreshScrollReveal())
+    .catch(console.warn);
+};
 window.clearAllServiceWorkerCache = clearAllServiceWorkerCache;

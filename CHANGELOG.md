@@ -14,6 +14,22 @@
 - **修复** —— 缺陷修复
 - **安全** —— 安全相关的改进
 
+## [8.80.0] - 2026-12-26
+
+### 新增
+
+- 内容 schema：`build/python/builder/content_schema.py` 在构建期校验文章 frontmatter、作品 `metadata.json` 与友链字段，规整日期 / 标签 / 布尔值；问题汇入内容侧 failures，严格模式直接让构建失败，仓库根 README 是唯一允许无 frontmatter 的文章
+- README 新增 8.7 说明校验口径，4.1 / 6 / 7 同步到现状
+
+### 变更
+
+- 入口包瘦身：`AppInitializer` 与 `router.ts` 把渐变天空、侧栏卡片、设置、UI 效果、加载遮罩、页脚 LOGO、隐私 / 错误弹窗、首页管理器等改成按需 `import()`，Rollup 切成 `/js/chunk/*.js`；`/js/entry/main.js` 从 167.6 kB 降到 47.9 kB，两条 `INEFFECTIVE_DYNAMIC_IMPORT` 警告随之消失
+- `window.refreshScrollReveal` 保留同步签名、内部按需加载；导航后刷新与空闲任务的模块从已缓存的分片取回，不新增请求
+
+### 修复
+
+- `static.yml` 的 `DIST_BRANCH_DIR` 用到 `runner.temp`，原先写在作业级 `env` 导致 `Unrecognized named-value: 'runner'`；下移到 `Restore dist baseline` 与 `Publish dist branch` 两个步骤的 `env`，作业级不再声明
+
 ## [8.79.0] - 2026-12-26
 
 ### 新增
