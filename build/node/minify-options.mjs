@@ -77,12 +77,42 @@ export function fallbackMinifyHtml(source) {
   return text;
 }
 
-/** HTML：优先严格压缩，解析失败自动降级为兜底压缩 */
+/**
+ * 历史作品页里偶尔把尖括号当书名号用，例如 <2026年寒假>。这不是标签，
+ * 但严格 HTML 解析器会报 Parse Error，整页只能退到兜底压缩（内联 JS/CSS
+ * 与属性都压不到）。这里先把这类非标签片段转义成实体，再交给严格压缩器。
+ *
+ * 两道保险：字符白名单只允许数字、中文、字母与常用标点（排除 `|` `,` `:`
+ * 等 JS 语法字符），并且 <pre>/<textarea>/<script>/<style> 整块跳过，
+ * 不会碰到内联代码里的比较表达式。转义后浏览器显示完全一致。
+ */
+const BARE_ANGLE_TEXT = /<([0-9\u3400-\u9fff][0-9\u3400-\u9fffA-Za-z·、，。！？\s]{0,40})>/g;
+
+export function sanitizeBareAngleText(source) {
+  const slots = [];
+  const mask = (match) => {
+    slots.push(match);
+    return `\u0000S${slots.length - 1}\u0000`;
+  };
+  let text = source.replace(PROTECTED_BLOCK, mask);
+  text = text.replace(BARE_ANGLE_TEXT, (_match, inner) => `&lt;${inner}&gt;`);
+  for (let i = 0; i < slots.length; i += 1) {
+    text = text.replace(`\u0000S${i}\u0000`, slots[i]);
+  }
+  return text;
+}
+
+/** HTML：先做安全的尖括号转义，再优先严格压缩，解析失败才降级为兜底压缩 */
 export async function compressHtml(source) {
+  const prepared = sanitizeBareAngleText(source);
   try {
-    return { code: await minifyHtml(source, HTML_OPTIONS), strategy: 'html-minifier-terser' };
+    return {
+      code: await minifyHtml(prepared, HTML_OPTIONS),
+      strategy: 'html-minifier-terser',
+      sanitized: prepared !== source,
+    };
   } catch {
-    return { code: fallbackMinifyHtml(source), strategy: 'regex-fallback' };
+    return { code: fallbackMinifyHtml(source), strategy: 'regex-fallback', sanitized: false };
   }
 }
 

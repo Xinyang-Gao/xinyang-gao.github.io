@@ -183,6 +183,7 @@ Python 只保留确实占优的部分：Markdown / Frontmatter 解析、RSS / si
 - 前端源码 `src/js/` / `src/css/` 不计入内容侧哈希——它们由 Vite 独立构建，改动不该触发 HTML / RSS 重生成。
 - 所有文本 / JSON 产物统一 LF 换行，避免 Windows 与 CI 产物抖动。
 - `--force` 忽略增量判断全量重建；`--force-colors` 只强制刷新友链主题色。
+- CI 的增量模式会把 `dist` 分支的产物与 `.build_state.json` 拉回本地作基线，内容侧据此跳过未变的生成器；状态文件存在分支根，不进入站点产物。
 
 ### 4.3 内容侧 CLI 与环境变量
 
@@ -332,6 +333,8 @@ xinyang-gao.github.io
 │  │  ├─ css-pipeline.mts            # Lightning CSS 压缩 + core.css 合并
 │  │  ├─ minify-options.mjs          # 压缩参数单一真源 + 兜底压缩
 │  │  ├─ minify-assets.mjs           # dist 产物压缩 + 压缩报告
+│  │  ├─ detect-build-mode.mjs      # 按改动路径判断增量 / 全量
+│  │  ├─ dist-branch.mjs            # dist 分支基线恢复、覆盖与重置
 │  │  ├─ verify-minified.mjs         # 压缩与搜索产物校验
 │  │  ├─ pagefind-annotate.mjs       # HTML 索引标注
 │  │  ├─ pagefind-prepare.mjs        # 动态内容索引页
@@ -480,6 +483,8 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 
 `link` 留空时为站内作品，目录约定：`index.html`、`work-style.css`、`work-js.js`、可选 `data.json`、`metadata.json`（构建期使用，不发布）。样式与脚本一律外链，站内资源用 `/works/<作品名>/` 开头的绝对路径。`cover` / `archived` 可选，`archived` 支持 `true` / `"true"` / `1` / `"yes"`。
 
+站内作品页连同 `work-style.css`、`work-js.js` 一起在构建期压缩。页面里非标签的裸尖括号写法（如 `<2026年寒假>`）会让严格 HTML 解析器报错，压缩链会先把它安全转义成实体，浏览器显示不变，这样历史作品页也能走完整压缩而不用退到兜底。
+
 ### 8.3 友链（`src/assets/friends.json`）
 
 ```json
@@ -600,19 +605,19 @@ engine.register(MyGenerator())
 
 | 作业 | 职责 |
 |------|------|
-| `build` | 检出（含子模块）→ `uv sync --frozen --all-groups` / `npm ci` → 三项静态门禁（Ruff 查 `build/python`、tsc、Biome 查 `src/js` + `build/node`）→ 友链主题色缓存校验 → 离线 `npm run build`（= `vite build`，插件链含压缩与索引）→ `npm run verify:minified` → 冒烟检查 → 上传 `dist` 为 Pages artifact → 把同一份产物推到 `dist` 分支（PR 跳过上传与推送） |
-| `deploy` | `actions/deploy-pages` 发布 artifact（PR 跳过） |
+| `build` | 检出（含子模块、完整历史）→ 检测构建模式 → 增量模式恢复 `dist` 分支基线 → `uv sync --frozen --all-groups` / `npm ci` → 三项静态门禁（Ruff 查 `build/python`、tsc、Biome 查 `src/js` + `build/node`）→ 友链主题色缓存校验 → 离线 `npm run build`（全量模式带 `BUILD_CLEAN=1`，插件链含压缩与索引）→ `npm run verify:minified` → 冒烟检查 → 发布到 `dist` 分支（PR 跳过发布） |
+| `deploy` | 已停用（`if: false`），保留便于回滚；Pages 从 `dist` 分支发布 |
 
 要点：
 
 - 完全离线：`friend_colors.json` 随代码提交，CI 先校验覆盖全部友链，再以 `SKIP_NETWORK=true` 构建，不抓头像、不依赖外部站点。
-- 不跑 `--force`：CI 每次全新检出，本来就是全量构建；`--force` 只会额外触发头像重抓。
+- 不跑 `--force`：增量模式从 `dist` 分支恢复产物与构建状态，全量模式由 `BUILD_CLEAN=1` 清空 `dist` 重新构建；`--force` 只会额外触发头像重抓。
 - **严格模式**：GitHub Actions 自动注入 `CI=true`，`contentPlugin` 给内容侧追加 `--ci`；任一步失败即中止。
-- 隐藏文件：`upload-pages-artifact` 默认排除点文件，上传时显式开 `include-hidden-files: true` 以保留 `.well-known/` 验证文件。
-- 产物镜像：`dist` 分支存的是本次构建的完整快照，用全新的 orphan 仓库单次提交强推，历史始终只有一个 commit，旧文件不会残留。
-- `build` 作业单独开 `contents: write` 用于推分支。`GITHUB_TOKEN` 推送的 commit 不会触发 Pages 构建，但现阶段 `dist` 分支不是发布源，发布仍由 `deploy` 作业完成，所以不受影响。
+- 隐藏文件：`.nojekyll` 关掉 Jekyll，`_search/`（索引页）与 `.well-known/`（域名验证文件）才能从分支正常发布；冒烟检查会确认这两处与 `CNAME` 都在。
+- 两种发布模式：只改内容时基于分支基线增量构建、把新产物覆盖上去做普通提交；改代码 / 配置 / 工作流时清空产物、用 orphan 仓库单次强推重置分支。详见 10.3。
+- `build` 作业单独开 `contents: write` 用于推分支，实际凭证是 Secret `DIST_PUSH_TOKEN`（fine-grained PAT，仅本仓库 `Contents: Read and write`）；`GITHUB_TOKEN` 产生的 commit 不会触发 Pages 构建。token 到期后推送会 403，记得更新 Secret。
 - 版本来源：Python / Node 版本分别取自 `.python-version` / `.nvmrc`；Actions 版本已统一升级（checkout@v7、setup-python@v6、setup-node@v6、setup-uv@v7、upload-pages-artifact@v5、configure-pages@v6、deploy-pages@v5）。
-- PR 只验证：不上传 artifact、不部署，节省 runner 时间。
+- PR 只验证：不发布分支，节省 runner 时间。
 
 ### 10.2 手动构建与部署
 
@@ -626,15 +631,26 @@ npm run verify:minified
 
 `dist/` 可直接上传到任意静态托管平台（GitHub Pages、Netlify、Vercel 等）。发布前建议 `--clean`，避免旧文件残留；使用自定义域名时确认 `CNAME`；使用 Twikoo 时确认各页面的 `envId` 指向自己的云函数。
 
-### 10.3 产物镜像分支
+### 10.3 产物分支与增量发布
 
-每次 push 到 `main` 并通过门禁后，CI 会把 `dist/` 原样推到 `dist` 分支。这个分支只有产物，可以直接 clone 下来看，也可以丢给别的静态托管；Pages 目前仍由 `deploy` 作业发布 artifact，两边内容一致。
+仓库 Settings → Pages 的 Source 设为「Deploy from a branch」、分支 `dist`、目录 `/`，发布的就是这个分支。每次 push 到 `main` 并通过门禁后，CI 把 `dist/` 发布到该分支；旧的 `deploy` 作业用 `if: false` 停用，Pages 只能有一个发布源。
 
-产物里已经备好了「从分支发布」需要的两个根文件：`CNAME` 存自定义域 `gxy.cn.mt`，`.nojekyll` 让 GitHub Pages 跳过 Jekyll、保住 `_search/` 和 `.well-known/`。它们由 `src/public/` 同步进 `dist/`，冒烟检查会确认没丢。
+CI 按改动路径分两种模式，规则在 `build/node/detect-build-mode.mjs`：
 
-想改成直接发布这个分支，在仓库 Settings → Pages 里把 Source 设为「Deploy from a branch」、分支选 `dist`、目录选 `/`，然后删掉或停掉工作流里的 `deploy` 作业（Pages 只能有一个发布源）。还有一处要改：把推送用的 `GITHUB_TOKEN` 换成 PAT 或 GitHub App token，并给工作流配上对应 secret——`GITHUB_TOKEN` 产生的 commit 不会触发 Pages 构建，分支更新了站点却不会动。或者干脆本地构建好手动推 `dist` 分支，那就不需要动 token。
+| 模式 | 触发 | 行为 |
+|------|------|------|
+| 增量 | 只改了文章 Markdown、素材与数据 JSON、`src/works/`、`CHANGELOG.md` 等内容 | 先恢复 `dist` 分支的产物与 `.build_state.json` 作基线，再增量构建；`build/node/dist-branch.mjs` 把新产物覆盖到分支上做普通提交，产物没变化就跳过推送 |
+| 全量 | 改了 `build/`、`src/js/`、`src/css/`、`src/templates/`、配置、工作流等，或首次发布、拿不准时 | 清空 `dist` 全量构建，用全新的 orphan 仓库单次提交强推，重置整个 `dist` 分支 |
 
-回滚时把 `dist` 分支 reset 到上一次的快照 commit 即可；镜像分支每次只有一个 commit，所以也可以直接从当前 `main` 重新跑一次工作流重建。
+判断刻意保守：不在内容白名单里的路径一律按全量处理。手动触发工作流时可选 `mode`（`auto` / `incremental` / `full`）覆盖自动判断。
+
+产物里备好了从分支发布需要的两个根文件：`CNAME` 存自定义域 `gxy.cn.mt`，`.nojekyll` 让 GitHub Pages 跳过 Jekyll、保住 `_search/` 和 `.well-known/`。它们由 `src/public/` 同步进 `dist/`，冒烟检查会确认没丢。构建状态放在 `dist` 分支根的 `.build_state.json`，不进入站点产物。
+
+推送用 Secret `DIST_PUSH_TOKEN`：在 Settings → Developer settings → Personal access tokens → Fine-grained tokens 生成，Resource owner 选 `Xinyang-Gao`，Repository access 只勾 `xinyang-gao.github.io`，Repository permissions 里把 `Contents` 设为 `Read and write`，然后存到仓库 Settings → Secrets and variables → Actions。`GITHUB_TOKEN` 产生的 commit 不会触发 Pages 构建，所以不能用它推送。若 CI 报 `Permission to ... denied to ...` 的 403，依次确认 PAT 没过期、Repository access 确实勾选了本仓库、`Contents` 是 `Read and write`；改完 token 权限不需要重新签发。
+
+回滚到 Actions 部署：Settings → Pages 的 Source 改回 `GitHub Actions`，工作流里 `deploy` 的 `if` 改回 `github.event_name != 'pull_request'`、全局权限补上 `pages: write` 与 `id-token: write`、`GH_TOKEN` 改回 `${{ secrets.GITHUB_TOKEN }}`，再 push `main`。
+
+增量模式下分支历史会逐次累积 commit，可以按 commit 回退；全量模式每次强推只有一个 commit，线上产物出问题时最快是回退 `main` 的源码提交后重跑工作流。想强制重发，在 Actions 手动 `Run workflow` 即可。
 
 ---
 

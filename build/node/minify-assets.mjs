@@ -87,6 +87,7 @@ async function main() {
   const files = [];
   const skipped = [];
   const fallbacks = [];
+  const sanitized = [];
   const failed = [];
 
   const candidates = walk(DIST).filter((file) =>
@@ -115,6 +116,7 @@ async function main() {
         output = result.code;
         strategy = result.strategy;
         if (strategy === 'regex-fallback') fallbacks.push(rel);
+        if (result.sanitized) sanitized.push(rel);
       } else if (kind === 'css') {
         output = compressCss(source, rel);
       } else {
@@ -165,6 +167,7 @@ async function main() {
     total,
     skipped,
     fallbacks,
+    sanitized,
     failed,
     files,
   };

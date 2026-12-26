@@ -6,14 +6,25 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: '构建模式：auto 按改动自动判断，full 强制重置分支全量构建，incremental 强制增量覆盖'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - incremental
+          - full
 
 # 发布源已切到 dist 分支，不再走 actions/deploy-pages，pages / id-token 用不上。
 # build 作业自己声明 contents: write（实际推送凭证由 PAT 提供）。
 permissions:
   contents: read
 
-# PR 只构建不发布；push 到 main 通过门禁后把 dist/ 推到 dist 分支，
-# GitHub Pages 从该分支根目录发布。
+# PR 只构建不发布。push 到 main 通过门禁后：只改文章/作品等内容时增量构建并
+# 把新产物覆盖到 dist 分支；改了代码/配置/工作流则重置分支并全量构建。
+# GitHub Pages 始终从 dist 分支根目录发布。
 concurrency:
   group: "pages-${{ github.ref }}"
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -28,6 +39,9 @@ jobs:
     name: Build site
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # restore 与 publish 共用同一份 dist 分支检出，位于工作区之外
+      DIST_BRANCH_DIR: ${{ runner.temp }}/dist-branch
     # 作业级 permissions 一旦指定，未列出的权限会被置为 none；
     # 这里只需要 contents: write 用于推分支，deploy 作业已停用。
     permissions:
@@ -36,9 +50,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # 无需完整历史：仅需工作树 + works 子模块内容
-          fetch-depth: 1
+          # 需要 before..after 的改动列表来判断增量还是全量，取完整历史
+          fetch-depth: 0
           submodules: 'recursive'
+
+      # ---------- 构建模式：内容改动 → 增量；代码/配置改动 → 重置分支全量 ----------
+      # 规则在 build/node/detect-build-mode.mjs，刻意保守：拿不准就全量。
+      - name: Detect build mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_AFTER: ${{ github.event.after }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: node build/node/detect-build-mode.mjs
+
+      # ---------- 增量基线：把 dist 分支的产物与构建状态拉回本地 ----------
+      # 排在构建之前，Python 内容侧才能凭 .build_state.json 跳过未变的生成器；
+      # 新产物只会覆盖分支上的同名文件，不会重置历史。
+      - name: Restore dist baseline
+        if: steps.mode.outputs.mode == 'incremental'
+        env:
+          GH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
+        run: node build/node/dist-branch.mjs restore
 
       # ---------- Python（uv + uv.lock，不再用 pip） ----------
       - name: Setup Python
@@ -112,13 +146,22 @@ jobs:
       #       finalizePlugin (closeBundle) → 压缩产物 / Pagefind 索引 / 产物校验
       #       uv run --no-sync 把 .venv/bin 加进 PATH，插件里的 python 才会
       #       解析到装好依赖的解释器；CI=true 与 SKIP_NETWORK 由插件转成 --ci / --offline。
-      #       CI 每次都是全新检出，不存在 .build_state.json，天然等价于全量构建，
-      #       因此不需要 --force（它会强制重新抓取全部友链头像，拖慢且增加失败率）。
+      #       全量模式清空 dist 重新生成；增量模式已恢复 dist 分支产物与
+      #       .build_state.json，内容侧自行跳过未变的生成器，都不需要 --force
+      #       （它会强制重新抓取全部友链头像，拖慢且增加失败率）。
       #       任一步失败即让工作流失败，避免发布半成品。
       - name: Build site
-        run: uv run --no-sync npm run build
         env:
           SKIP_NETWORK: "true"
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.mode.outputs.mode }}" = "full" ]; then
+            echo "[build] 代码/配置改动或首次发布：清空 dist 后全量构建"
+            BUILD_CLEAN=1 uv run --no-sync npm run build
+          else
+            echo "[build] 仅内容改动：基于 dist 分支基线增量构建"
+            uv run --no-sync npm run build
+          fi
 
       # ---------- 质量门禁：压缩与搜索索引 ----------
       # 校验 minify-report.json、HTML 无注释、OG/LD+JSON 完整、本地资源未断链、
@@ -201,32 +244,19 @@ jobs:
           [ "$missing" -eq 0 ] && echo "冒烟检查通过"
           exit "$missing"
 
-      # ---------- 发布：dist 分支 = 当前 dist/ 的完整快照 ----------
-      # 排在两道产物校验之后。用全新的 orphan 仓库单次提交强推：每次只有一个
-      # commit，几百个 HTML 与 Pagefind 分片不会把仓库历史撑大，也天然清掉上次
-      # 构建的残留文件。临时 .git 只建在 snapshot 里，不会混进产物。
-      #
+      # ---------- 发布：增量覆盖或重置分支 ----------
+      # 具体逻辑在 build/node/dist-branch.mjs：
+      #   incremental → 现有分支上提交变化的文件，普通推送；无变化则跳过
+      #   full        → 全新 orphan 仓库单次提交强推，历史始终只有一个 commit
       # 凭证必须是 PAT（secret: DIST_PUSH_TOKEN，fine-grained，仅本仓库
       # Contents: Read and write）：GITHUB_TOKEN 产生的 commit 不会触发 Pages
-      # 构建，分支更新了站点却不会动。PAT 属于仓库所有者，满足「有管理员权限
-      # 且邮箱已验证的人推送到发布源」这一触发条件。见 README 10.3。
-      - name: Publish dist snapshot branch
+      # 构建，分支更新了站点却不会动。见 README 10.3。
+      - name: Publish dist branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
-        run: |
-          set -euo pipefail
-          snapshot="$(mktemp -d)"
-          cp -a dist/. "$snapshot"/
-          cd "$snapshot"
-          git init -q -b dist
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "chore: 同步 dist 产物（${GITHUB_SHA::7}）"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push --force --quiet origin dist:refs/heads/dist
-          echo "dist 分支已更新为 ${GITHUB_SHA::7} 的产物快照，Pages 将从该分支发布"
+          DIST_MODE: ${{ steps.mode.outputs.mode }}
+        run: node build/node/dist-branch.mjs publish
 
   # ---------- 2. 旧的 artifact 部署作业（已停用，保留便于回滚） ----------
   # Pages 只能有一个发布源，现在设为「Deploy from a branch」→ dist / (root)。
