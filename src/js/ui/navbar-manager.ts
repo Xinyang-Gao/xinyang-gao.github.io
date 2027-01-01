@@ -51,6 +51,10 @@ export class NavbarManager {
   private titleMode = false;
   private scrollTicking = false;
   private resizeTicking = false;
+  /** 顶部热区唤回后的一段保护期，避免鼠标停在顶边时「唤回→立刻又收走」抖动 */
+  private revealHoldUntil = 0;
+  /** 交错入场 class 的清理定时器 */
+  private entranceTimer: number | undefined;
   /** 上一次判定折叠时的滚动位置（用于累计方向位移） */
   private lastCollapseY = 0;
   /** 当前是否整条隐藏。初值 false：首屏默认展开 */
@@ -109,6 +113,12 @@ export class NavbarManager {
       a.textContent = text;
       navItems.appendChild(a);
     }
+    // 激活项下划线改成一条可滑动的指示器：SPA 切换时从旧项滑到新项，
+    // 而不是各自 ::after 的一隐一现
+    const indicator = document.createElement('span');
+    indicator.className = 'nav-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    navItems.appendChild(indicator);
     nav.appendChild(navItems);
     navbar.appendChild(nav);
 
@@ -155,15 +165,64 @@ export class NavbarManager {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = CSS_PATH;
+    // 样式表是异步的：早于它加载完成量到的导航项宽度是裸样式尺寸，
+    // 指示器会短一截并偏位，落地后必须重算一次。
+    link.addEventListener('load', () => navbarManager.updateIndicator(), { once: true });
     document.head.appendChild(link);
   }
 
   /* ================= 入场与滚动状态 ================= */
 
+  /**
+   * 播放入场动画。
+   *
+   * 时机由 AppInitializer 在加载遮罩完全淡出后调用：initNavbar 阶段遮罩还盖着，
+   * 那时播完等于没播。`.is-entering` 让子元素的交错入场跟着这一刻一起起跑，
+   * 动画收尾后移除，避免 animation 的 backwards 填充长期锁住 transform。
+   */
   playEntranceAnimation(): void {
-    if (this.entrancePlayed || !this.elements.navbar) return;
-    this.elements.navbar.classList.remove('initial');
+    const navbar = this.elements.navbar;
+    if (this.entrancePlayed || !navbar) return;
     this.entrancePlayed = true;
+
+    window.clearTimeout(this.entranceTimer);
+    navbar.classList.add('is-entering');
+    // 强制回流：让浏览器把 .initial 的状态作为过渡起点
+    void navbar.offsetWidth;
+    navbar.classList.remove('initial');
+    this.updateIndicator();
+    this.entranceTimer = window.setTimeout(() => {
+      navbar.classList.remove('is-entering');
+    }, 900);
+  }
+
+  /* ================= 激活指示器 ================= */
+
+  /**
+   * 把下划线指示器挪到当前 .active 项下方。
+   * 用 transform + width 过渡（合成属性优先），位置基于 navItems 的 padding box，
+   * 因此窗口 resize、字体加载、LOGO 交接后都要重算一次。
+   */
+  updateIndicator(): void {
+    const navItems = this.elements.navItems;
+    if (!navItems) return;
+    const indicator = navItems.querySelector<HTMLElement>('.nav-indicator');
+    if (!indicator) return;
+
+    const active = navItems.querySelector<HTMLElement>('.nav-item.active');
+    // 标题模式（长文章标题）下菜单已隐藏，指示器也该收起
+    const show = !!active && !this.titleMode && window.innerWidth > DESKTOP_BREAKPOINT;
+    if (!show) {
+      if (indicator.classList.contains('visible')) indicator.classList.remove('visible');
+      return;
+    }
+    // 只在值真的变化时才写：ResizeObserver / MutationObserver 都会回调到这里，
+    // 无谓的属性写入既触发重排也可能引发观察器循环。
+    const width = `${active.offsetWidth}px`;
+    const transform = `translateX(${active.offsetLeft}px)`;
+    if (indicator.style.width !== width) indicator.style.width = width;
+    if (indicator.style.transform !== transform) indicator.style.transform = transform;
+    if (!indicator.classList.contains('visible')) indicator.classList.add('visible');
   }
 
   /* ================= 品牌 LOGO 交接 ================= */
@@ -275,7 +334,7 @@ export class NavbarManager {
       !!navbar?.querySelector('.site-search-panel:not([hidden])') ||
       (navbar?.contains(document.activeElement) ?? false);
 
-    if (y <= HIDE_AFTER || busy) {
+    if (y <= HIDE_AFTER || busy || performance.now() < this.revealHoldUntil) {
       this.setHidden(false);
       this.lastCollapseY = y;
       return;
@@ -299,6 +358,7 @@ export class NavbarManager {
     requestAnimationFrame(() => {
       this.resizeTicking = false;
       this.refreshNavbarTitle();
+      this.updateIndicator();
     });
   };
 
@@ -312,6 +372,7 @@ export class NavbarManager {
         if (e.clientY <= REVEAL_ZONE) {
           this.setHidden(false);
           this.lastCollapseY = window.scrollY;
+          this.revealHoldUntil = performance.now() + 1500;
         }
       }) as EventListener,
       { passive: true },
@@ -319,6 +380,13 @@ export class NavbarManager {
 
     this.stack.addEventListener(window, 'scroll', this.onScroll, { passive: true });
     this.stack.addEventListener(window, 'resize', this.onResize, { passive: true });
+    // 字体、CSS、LOGO 交接或标题长度变化都会改变 navItems 的尺寸，
+    // 观察容器尺寸比逐个猜时机更可靠。
+    if (this.elements.navItems) {
+      const ro = new ResizeObserver(() => this.updateIndicator());
+      ro.observe(this.elements.navItems);
+      this.stack.addObserver(ro);
+    }
     this.observeMenuToggle();
     // 首屏默认展开；再跑一次判定以同步 scrolled 等初始状态
     this.setHidden(false);
@@ -398,6 +466,7 @@ export class NavbarManager {
       if (nav?.matches(':hover')) nav.classList.add('title-hovered');
     }
     this.measureTitle();
+    this.updateIndicator();
   }
 
   private exitTitleMode(): void {
@@ -407,6 +476,7 @@ export class NavbarManager {
     this.elements.nav?.classList.remove('title-hovered');
     this.elements.navItems?.classList.remove('title-mode-hidden');
     this.elements.titlePlaceholder?.classList.remove('active', 'scrolling');
+    this.updateIndicator();
   }
 
   /** 标题超出容器 → 开启匀速 marquee，速度恒 ≈45px/s */
@@ -446,7 +516,19 @@ export class NavbarManager {
 
   /** 监听 .active 与 <title> 变化 → 自动进出标题模式 */
   private observeNavState(): void {
-    const observer = new MutationObserver(() => this.refreshNavbarTitle());
+    const observer = new MutationObserver((records) => {
+      // 只响应导航项 / 容器自身的 class 变化。指示器位于 navItems 内部，
+      // 它的 class 由 updateIndicator 写入；若不排除，就会形成
+      // 「写 class → 触发 observer → 再写 class」的自激循环把主线程占死。
+      const relevant = records.some(
+        (r) =>
+          r.target === this.elements.navItems ||
+          (r.target instanceof Element && r.target.classList.contains('nav-item')),
+      );
+      if (!relevant) return;
+      this.refreshNavbarTitle();
+      this.updateIndicator();
+    });
 
     if (this.elements.navItems) {
       observer.observe(this.elements.navItems, {
@@ -530,14 +612,23 @@ export class NavbarManager {
     this.createTitlePlaceholder();
     this.mountLogo();
 
-    if (fresh) {
-      requestAnimationFrame(() => requestAnimationFrame(() => this.playEntranceAnimation()));
-    } else {
+    // 入场刻意不在这里播：此刻加载遮罩还盖着，播完用户看不到。
+    // AppInitializer 在遮罩淡出后调用 playEntranceAnimation()，
+    // 容器过渡与子元素交错入场一起起跑。
+    if (!fresh) {
       this.entrancePlayed = true;
       navbar.classList.remove('initial');
     }
 
+    // 字体落地后导航项宽度会变，指示器要重新量一次
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => this.updateIndicator());
+    }
+
     this.refreshNavbarTitle();
+    this.updateIndicator();
+    // 布局稳定后的最后一次兜底（前面几条路径谁先到都不影响结果）
+    requestAnimationFrame(() => requestAnimationFrame(() => this.updateIndicator()));
   }
 
   /** 释放所有资源（一般只在测试或极端场景调用） */
@@ -545,6 +636,8 @@ export class NavbarManager {
     this.stack.dispose();
     this.stack = new DisposableStack();
     window.clearTimeout(this.titleHoverTimer);
+    window.clearTimeout(this.entranceTimer);
+    this.elements.navbar?.classList.remove('is-entering');
     this.initialized = false;
     this.entrancePlayed = false;
     this.titleMode = false;
@@ -572,6 +665,7 @@ export function initNavigation(): void {
   const items = document.querySelectorAll<HTMLAnchorElement>('.nav-item[data-page]');
   const cur = Utils.getPageNameFromPath(location.pathname);
   items.forEach((el) => el.classList.toggle('active', el.dataset.page === cur));
+  navbarManager.updateIndicator();
 }
 
 let menuInit = false;

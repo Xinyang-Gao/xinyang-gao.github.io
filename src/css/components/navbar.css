@@ -35,23 +35,26 @@
   border: 1px solid var(--nav-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-nav), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  /* 一条 transition 同时服务入场、滚动收紧与整条隐藏；
-     显式列出属性，避免 all 把子元素的交错入场也卷进来 */
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.34s ease,
+  /* 回场（从隐藏恢复）用略带弹性的曲线；显式列出属性，避免 all 把
+     子元素的交错入场也卷进来。fixed + backdrop-filter 本身已是合成层，
+     不再常驻 will-change——那会让 blur 背景在软件合成下每帧重算。 */
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.3s ease,
               top 0.35s ease,
               box-shadow 0.35s ease,
               border-color 0.35s ease,
               background-color 0.35s ease;
 }
 
-/* 未入场：轻微上浮 + 透明；JS 移除 .initial 后自然过渡到位 */
+/* 未入场：轻微上浮 + 透明；遮罩淡出后由 JS 移除 .initial */
 .navbar.initial {
   opacity: 0;
   transform: translate(-50%, -14px);
 }
-.navbar:not(.initial) .nav-logo    { animation: navPartIn 0.45s ease 0.08s backwards; }
-.navbar:not(.initial) .nav-actions { animation: navPartIn 0.45s ease 0.22s backwards; }
+/* 交错入场只在 .is-entering 这一小段窗口内生效，播完即移除，
+   animation 的 backwards 填充不会长期锁住子元素的 transform。 */
+.navbar.is-entering .nav-logo    { animation: navPartIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s backwards; }
+.navbar.is-entering .nav-actions { animation: navPartIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.18s backwards; }
 
 /* 滚动后收紧（由 NavbarManager 添加 .scrolled） */
 .navbar.scrolled {
@@ -64,6 +67,9 @@
    顶部始终展开；向下滚动越过阈值后整条上移淡出，向上滚动立即回来。
    鼠标靠近屏幕顶部热区、键盘聚焦、移动菜单展开时都强制展开。 */
 .navbar.is-hidden {
+  /* 收起比回场更快、更「顺坡下」，且只过渡合成属性：
+     box-shadow / 边框色这些非合成属性在位移时重绘会拖慢 backdrop-filter。 */
+  transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
   transform: translate(-50%, calc(-100% - 26px));
   opacity: 0;
   pointer-events: none;
@@ -156,12 +162,32 @@ nav {
   min-height: 40px;
 }
 .nav-items {
+  position: relative; /* .nav-indicator 与 nav-item 的 offsetLeft 基准 */
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 0 6px;
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* 单一滑动指示器：位置/宽度由 NavbarManager 量算，SPA 切换时在条目间滑行。
+   尺寸与 ::after 下划线保持一致，移动端由下方的竖条规则接管。 */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: 0;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--accent-color);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
+}
+.nav-indicator.visible { opacity: 1; }
 .nav-item {
   position: relative;
   display: inline-flex;
@@ -370,7 +396,8 @@ nav {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.28s;
 }
 .nav-title-placeholder.active {
   opacity: 1;
@@ -378,12 +405,13 @@ nav {
   pointer-events: auto;
 }
 
-/* 悬停 nav 中部：菜单交叉淡入，标题退场 */
+/* 悬停 nav 中部：菜单交叉淡入，标题退场；指示器随菜单一起回来 */
 nav.title-hovered .nav-items.title-mode-hidden {
   opacity: 1;
   pointer-events: auto;
   transform: none;
 }
+nav.title-hovered .nav-indicator { opacity: 1; }
 nav.title-hovered .nav-title-placeholder.active {
   opacity: 0;
   pointer-events: none;
@@ -438,15 +466,19 @@ nav.title-hovered .nav-title-placeholder.active {
   .nav-item::after { left: 12px; right: 12px; }
   .slider { width: 34px; height: 34px; }
 
-  /* 导航项交错入场（仅桌面，animation 不影响 hover） */
-  .navbar:not(.initial) .nav-item { animation: navPartIn 0.45s ease backwards; }
-  .navbar:not(.initial) .nav-item:nth-child(1) { animation-delay: 0.10s; }
-  .navbar:not(.initial) .nav-item:nth-child(2) { animation-delay: 0.14s; }
-  .navbar:not(.initial) .nav-item:nth-child(3) { animation-delay: 0.18s; }
-  .navbar:not(.initial) .nav-item:nth-child(4) { animation-delay: 0.22s; }
-  .navbar:not(.initial) .nav-item:nth-child(5) { animation-delay: 0.26s; }
-  .navbar:not(.initial) .nav-item:nth-child(6) { animation-delay: 0.30s; }
-  .navbar:not(.initial) .nav-item:nth-child(7) { animation-delay: 0.34s; }
+  /* 桌面：下划线交给滑动指示器，关掉每项自带的 ::after */
+  .nav-item::after { display: none; }
+  .nav-indicator { bottom: 4px; }
+
+  /* 导航项交错入场（仅桌面，且只在入场窗口内） */
+  .navbar.is-entering .nav-item { animation: navPartIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .navbar.is-entering .nav-item:nth-child(1) { animation-delay: 0.10s; }
+  .navbar.is-entering .nav-item:nth-child(2) { animation-delay: 0.14s; }
+  .navbar.is-entering .nav-item:nth-child(3) { animation-delay: 0.18s; }
+  .navbar.is-entering .nav-item:nth-child(4) { animation-delay: 0.22s; }
+  .navbar.is-entering .nav-item:nth-child(5) { animation-delay: 0.26s; }
+  .navbar.is-entering .nav-item:nth-child(6) { animation-delay: 0.30s; }
+  .navbar.is-entering .nav-item:nth-child(7) { animation-delay: 0.34s; }
 }
 
 /* ---------- 桌面（≥ 1024px） ---------- */
@@ -530,6 +562,9 @@ nav.title-hovered .nav-title-placeholder.active {
   .nav-items.active .nav-item:nth-child(5) { animation-delay: 0.15s; }
   .nav-items.active .nav-item:nth-child(6) { animation-delay: 0.18s; }
   .nav-items.active .nav-item:nth-child(7) { animation-delay: 0.21s; }
+
+  /* 移动端回到左侧竖条指示器 */
+  .nav-indicator { display: none; }
 
   /* 移动端禁用标题替换 */
   .nav-title-placeholder { display: none !important; }

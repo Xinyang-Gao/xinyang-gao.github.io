@@ -2,11 +2,12 @@
 // 统计仪表板：负责数据获取、布局渲染、图表生命周期
 // 图表定义全部外置到 /js/pages/stats/charts.ts，通过注册表管理
 
-import { CONFIG } from '/js/core/core.js';
+import { CONFIG, Utils } from '/js/core/core.js';
 import { dataService } from '/js/core/data-service.js';
 import { themeController } from '/js/core/theme-controller.js';
 import {
   getChartDefinitions,
+  type ChartDefinition,
   type StatisticsData,
   type ArticleItem,
   type WorkItem,
@@ -172,6 +173,7 @@ export class StatsManager {
     if (!hero) return;
     const stats = this.data.statistics || {};
     hero.innerHTML = `
+      <span class="stats-eyebrow">Site Analytics</span>
       <h1>统计</h1>
       <p class="stats-subhead">
         基于 ${this.articlesList.length} 篇文章 · ${this.worksList.length} 个作品
@@ -193,28 +195,11 @@ export class StatsManager {
     const totalWorks = stats.total_works ?? this.worksList.length;
     const totalWords =
       stats.total_word_count ?? this.articlesList.reduce((s, a) => s + (a.word_count || 0), 0);
-    const articleTags = stats.total_article_tags ?? stats.article_tags?.length ?? 0;
-    const workTags = stats.total_work_tags ?? stats.work_tags?.length ?? 0;
     const totalFiles = code.total_files ?? '—';
     const totalLines = code.non_empty_lines ?? code.total_lines ?? '—';
-    const avgWord = totalArticles ? Math.round(totalWords / totalArticles) : 0;
 
-    // 平均标签数
-    const totalTagCount = this.articlesList.reduce((s, a) => s + (a.tags?.length || 0), 0);
-    const avgTag = totalArticles ? (totalTagCount / totalArticles).toFixed(1) : '—';
-
-    // 阅读总时长
-    let totalReadMins = 0;
-    for (const art of this.articlesList) {
-      if (art.read_time) {
-        const mins = parseInt(String(art.read_time), 10);
-        if (!isNaN(mins)) totalReadMins += mins;
-        else if (art.word_count) totalReadMins += Math.ceil(art.word_count / 300);
-      } else if (art.word_count) {
-        totalReadMins += Math.ceil(art.word_count / 300);
-      }
-    }
-
+    // 只留 6 个一眼能读懂的主指标；篇均、标签数、阅读时长等派生值
+    // 放到洞察卡片里，避免 10 张同权重的卡片把视觉层级抹平。
     const kpis = [
       { icon: 'fas fa-file-lines', number: totalArticles, label: '文章总数', sub: '篇' },
       { icon: 'fas fa-box', number: totalWorks, label: '作品总数', sub: '个' },
@@ -224,8 +209,6 @@ export class StatsManager {
         label: '总字数',
         sub: '字',
       },
-      { icon: 'fas fa-tags', number: articleTags, label: '文章标签', sub: '种' },
-      { icon: 'fas fa-palette', number: workTags, label: '作品标签', sub: '类' },
       {
         icon: 'fas fa-folder-open',
         number: typeof totalFiles === 'number' ? totalFiles.toLocaleString() : totalFiles,
@@ -239,17 +222,10 @@ export class StatsManager {
         sub: '非空',
       },
       {
-        icon: 'fas fa-chart-line',
-        number: avgWord.toLocaleString(),
-        label: '篇均字数',
-        sub: '深度',
-      },
-      { icon: 'fas fa-bookmark', number: avgTag, label: '篇均标签', sub: '维度' },
-      {
-        icon: 'fas fa-clock',
-        number: totalReadMins > 0 ? `${totalReadMins}min` : '—',
-        label: '阅读总时长',
-        sub: '≈' + (totalReadMins / 60).toFixed(1) + 'h',
+        icon: 'fas fa-calendar-check',
+        number: stats.total_update_days ?? '—',
+        label: '更新天数',
+        sub: '天',
       },
     ];
 
@@ -267,6 +243,30 @@ export class StatsManager {
       .join('');
   }
 
+  /** 派生指标：不作为主 KPI，放到洞察卡里补充说明 */
+  private derivedMetrics() {
+    const stats = this.data.statistics || {};
+    const totalArticles = stats.total_articles ?? this.articlesList.length;
+    const totalWords =
+      stats.total_word_count ?? this.articlesList.reduce((s, a) => s + (a.word_count || 0), 0);
+    const avgWord = totalArticles ? Math.round(totalWords / totalArticles) : 0;
+    const tagCount = this.articlesList.reduce((s, a) => s + (a.tags?.length || 0), 0);
+    const avgTag = totalArticles ? (tagCount / totalArticles).toFixed(1) : '—';
+
+    let totalReadMins = 0;
+    for (const art of this.articlesList) {
+      const mins = parseInt(String(art.read_time || ''), 10);
+      totalReadMins += !isNaN(mins) ? mins : Math.ceil((art.word_count || 0) / 300);
+    }
+    return {
+      articleTags: stats.total_article_tags ?? stats.article_tags?.length ?? 0,
+      workTags: stats.total_work_tags ?? stats.work_tags?.length ?? 0,
+      avgWord,
+      avgTag,
+      totalReadMins,
+    };
+  }
+
   // ==================== 渲染：图表（从注册表循环） ====================
 
   private renderCharts(): void {
@@ -275,35 +275,38 @@ export class StatsManager {
 
     const defs = getChartDefinitions();
 
-    // 构建容器骨架
+    const bundle = this.buildBundle();
+    const colors = this.getChartColors();
+    const ChartCtor = window.Chart;
+
+    // 构建容器骨架：span 决定占整行还是半行，readout 让卡片自带结论
     grid.innerHTML = defs
-      .map(
-        (def) => `
-      <div class="chart-card" data-chart-id="${def.id}">
+      .map((def) => {
+        const readout = def.readout?.(bundle) ?? '';
+        return `
+      <div class="chart-card ${def.span === 'full' ? 'span-full' : 'span-half'}"
+           data-chart-id="${def.id}">
         <div class="chart-header">
           <span class="chart-icon">${def.icon || ''}</span>
           <h3>${def.title}</h3>
           <span class="chart-subtitle">${def.subtitle || ''}</span>
         </div>
+        ${readout ? `<p class="chart-readout">${readout}</p>` : ''}
         <div class="chart-container">
-          <canvas id="${def.id}" width="500" height="280"></canvas>
+          ${
+            ChartCtor
+              ? `<canvas id="${def.id}" role="img" aria-label="${def.title}"></canvas>`
+              : this.renderFallback(def, bundle)
+          }
         </div>
       </div>
-    `,
-      )
+    `;
+      })
       .join('');
 
-    // 执行渲染
-    const bundle = this.buildBundle();
-    const colors = this.getChartColors();
-    const ChartCtor = window.Chart;
-
     if (!ChartCtor) {
-      // 降级：至少告诉用户图表为什么是空的，而不是留一排空白画布
-      console.warn('[StatsManager] Chart.js 未就绪，图表降级为占位提示');
-      grid.querySelectorAll<HTMLElement>('.chart-card .chart-container').forEach((box) => {
-        box.innerHTML = '<p class="chart-error">图表加载失败，请检查网络后刷新</p>';
-      });
+      // Chart.js 走 CDN，拿不到时不做空画布：用纯 HTML 条形榜把数据照样讲清楚
+      console.warn('[StatsManager] Chart.js 未就绪，图表降级为 HTML 条形榜');
       return;
     }
 
@@ -324,12 +327,27 @@ export class StatsManager {
       } catch (e) {
         console.warn(`[StatsManager] 图表 ${def.id} 渲染失败:`, e);
         const card = grid.querySelector(`[data-chart-id="${def.id}"]`);
-        if (card) {
-          const container = card.querySelector('.chart-container');
-          if (container) container.innerHTML = '<p class="chart-error">图表渲染失败</p>';
-        }
+        const container = card?.querySelector('.chart-container');
+        if (container) container.innerHTML = this.renderFallback(def, bundle);
       }
     }
+  }
+
+  /** Chart.js 缺席或单图渲染失败时的纯 HTML 条形榜，不依赖任何 CDN */
+  private renderFallback(def: ChartDefinition, bundle: StatsDataBundle): string {
+    const rows = def.fallback?.(bundle) ?? [];
+    if (!rows.length) return '<p class="chart-error">暂无数据</p>';
+    const max = Math.max(1, ...rows.map((r) => r.value));
+    return `<ul class="chart-fallback">${rows
+      .slice(0, 14)
+      .map(
+        (r) => `<li>
+          <span class="fallback-label">${Utils.escapeHtml(r.label)}</span>
+          <span class="fallback-track"><i style="width:${Math.max(2, (r.value / max) * 100)}%"></i></span>
+          <span class="fallback-value">${r.value.toLocaleString()}${r.note ? `<small>${Utils.escapeHtml(r.note)}</small>` : ''}</span>
+        </li>`,
+      )
+      .join('')}</ul>`;
   }
 
   private buildBundle(): StatsDataBundle {
@@ -349,16 +367,24 @@ export class StatsManager {
 
     const stats = this.data.statistics || {};
     const code = this.data.codeAnalysis || {};
+    const derived = this.derivedMetrics();
 
-    // 最长文章 TOP5
+    // 最长文章 TOP5：带序号与相对长度条，排名一眼可比
     const sortedByWords = [...this.articlesList]
       .sort((a, b) => (b.word_count || 0) - (a.word_count || 0))
       .slice(0, 5);
+    const maxWords = Math.max(1, ...sortedByWords.map((a) => a.word_count || 0));
     const topArticlesHtml = sortedByWords.length
       ? sortedByWords
           .map(
-            (art) =>
-              `<li><span>${art.title || '无题'}</span><span>${(art.word_count || 0).toLocaleString()}字</span></li>`,
+            (art, i) => `<li>
+              <span class="rank">${String(i + 1).padStart(2, '0')}</span>
+              <span class="rank-main">
+                <span class="rank-title">${Utils.escapeHtml(art.title || '无题')}</span>
+                <i class="rank-bar" style="width:${((art.word_count || 0) / maxWords) * 100}%"></i>
+              </span>
+              <span class="rank-value">${(art.word_count || 0).toLocaleString()}字</span>
+            </li>`,
           )
           .join('')
       : '<li>暂无数据</li>';
@@ -411,6 +437,9 @@ export class StatsManager {
         <div class="insight-item"><span class="insight-label">文章作者</span><strong>${authors.size}</strong></div>
         <div class="insight-item"><span class="insight-label">最近更新月份</span><strong>${lastActive}</strong></div>
         <div class="insight-item"><span class="insight-label">总更新天数</span><strong>${stats.total_update_days ?? '—'}</strong></div>
+        <div class="insight-item"><span class="insight-label">篇均字数 / 标签</span><strong>${derived.avgWord.toLocaleString()} 字 · ${derived.avgTag}</strong></div>
+        <div class="insight-item"><span class="insight-label">标签种类</span><strong>文章 ${derived.articleTags} · 作品 ${derived.workTags}</strong></div>
+        <div class="insight-item"><span class="insight-label">阅读总时长</span><strong>${derived.totalReadMins} 分钟 ≈ ${(derived.totalReadMins / 60).toFixed(1)} 小时</strong></div>
         <div class="insight-item"><span class="insight-label">站点版本</span><strong>${stats.version ?? '—'}</strong></div>
         <div class="insight-item"><span class="insight-label">数据快照</span><strong>${stats.last_updated_full ? new Date(stats.last_updated_full).toLocaleString() : '—'}</strong></div>
       </div>
@@ -455,8 +484,12 @@ export class StatsManager {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     return {
       textColor: isDark ? '#eceef2' : '#2c2c2c',
-      gridColor: isDark ? '#3f3f4b' : '#e8e2db',
+      gridColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(44,44,44,0.09)',
       accent: '#ab4f57',
+      muted: isDark ? '#a8abb6' : '#7c7a78',
+      surface: isDark ? '#23232c' : '#fffdfb',
+      border: isDark ? '#3f3f4b' : '#e8e2db',
+      accentSoft: isDark ? 'rgba(171,79,87,0.16)' : 'rgba(171,79,87,0.1)',
     };
   }
 

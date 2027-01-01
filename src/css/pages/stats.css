@@ -1,5 +1,5 @@
 /* /css/pages/stats.css */
-/* 现代统计仪表板样式，遵循主站设计令牌 */
+/* 统计仪表板：主指标 → 图表 → 洞察 三段式，遵循主站设计令牌 */
 
 .stats-root {
     max-width: 1400px;
@@ -8,19 +8,20 @@
     animation: fadeIn 0.5s ease;
 }
 
+/* ---------- 英雄区 ---------- */
 .stats-hero {
     text-align: center;
-    margin-bottom: 2.8rem;
+    margin: 1.6rem 0 2.4rem;
 }
 
 .stats-eyebrow {
+    display: block;
     font-size: var(--font-size-tag);
     letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--accent-color);
     font-weight: 600;
     margin-bottom: 0.4rem;
-    display: block;
 }
 
 .stats-hero h1 {
@@ -39,39 +40,49 @@
     margin: 0 auto;
 }
 
-/* KPI 卡片网格 */
+/* ---------- 主指标 ---------- */
 .stats-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 1.2rem;
-    margin-bottom: 2.8rem;
+    margin-bottom: 2.4rem;
 }
 
 .stat-card {
+    position: relative;
+    overflow: hidden;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
     padding: 1.4rem 0.8rem;
     text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(2px);
-    cursor: default;
+    transition: transform 0.25s var(--transition-ui-ease, ease), box-shadow 0.25s, border-color 0.25s;
 }
 
 .stat-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     border-color: var(--accent-light);
     box-shadow: var(--shadow-md);
 }
 
 .stat-card-icon {
-    font-size: 2rem;
-    margin-bottom: 0.4rem;
+    position: absolute;
+    right: -5px;
+    bottom: -8px;
+    font-size: 5rem;
+    opacity: 0.12;
+    color: var(--accent-color);
+    pointer-events: none;
+    transform: rotate(3deg) scale(1.1);
+    transition: opacity 0.3s ease;
 }
 
+.stat-card:hover .stat-card-icon { opacity: 0.24; }
+
 .stat-card-number {
-    font-size: 2.2rem;
+    position: relative;
+    font-size: 2.1rem;
     font-weight: 800;
     line-height: 1.2;
     color: var(--accent-color);
@@ -79,34 +90,38 @@
 }
 
 .stat-card-label {
+    position: relative;
     font-size: var(--font-size-small);
     color: var(--text-secondary);
     margin-top: 0.2rem;
 }
 
 .stat-card-sub {
+    position: relative;
     font-size: var(--font-size-xs);
     color: var(--text-secondary);
     opacity: 0.7;
 }
 
-/* 图表网格 */
+/* ---------- 图表栅格 ---------- */
 .charts-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.8rem;
-    margin-bottom: 2.8rem;
+    gap: 1.6rem;
+    margin-bottom: 2.4rem;
 }
 
 .chart-card {
+    min-width: 0;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
-    padding: 1.2rem 1rem 0.8rem;
+    padding: 1.1rem 1.2rem 1rem;
     box-shadow: var(--shadow-sm);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.25s, box-shadow 0.25s;
 }
 
+.chart-card.span-full { grid-column: 1 / -1; }
 .chart-card:hover {
     border-color: var(--accent-light);
     box-shadow: var(--shadow-md);
@@ -116,51 +131,121 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-bottom: 0.8rem;
     border-left: 3px solid var(--accent-color);
     padding-left: 0.8rem;
 }
 
-.chart-icon {
-    font-size: 1.2rem;
-}
+.chart-icon { font-size: 1.1rem; }
 
 .chart-header h3 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 600;
     color: var(--text-color);
 }
 
 .chart-subtitle {
+    margin-left: auto;
     font-size: var(--font-size-xs);
     color: var(--text-secondary);
-    margin-left: auto;
     background: var(--surface-color-secondary);
-    padding: 0.2rem 0.8rem;
+    padding: 0.2rem 0.7rem;
     border-radius: 40px;
+    white-space: nowrap;
 }
 
+/* 图表自带结论：不必让读者自己数格子 */
+.chart-readout {
+    margin: 0.55rem 0 0.7rem;
+    padding-left: 0.9rem;
+    font-size: var(--font-size-small);
+    color: var(--accent-color);
+    font-family: var(--font-mono);
+}
+
+/* 固定容器高度 + maintainAspectRatio:false，canvas 由 Chart.js 按容器绘制，
+   不再用 width/height 硬编码把图形拉伸变形 */
 .chart-container {
     position: relative;
     width: 100%;
-    min-height: 240px;
+    height: 250px;
 }
 
-.chart-container canvas {
-    max-height: 240px;
-    width: 100%;
+.span-full .chart-container { height: 260px; }
+.chart-error {
+    margin: 0;
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: var(--font-size-small);
 }
 
-/* 洞察卡片网格 */
+/* ---------- CDN 失败时的 HTML 条形榜 ---------- */
+.chart-fallback {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.chart-fallback li {
+    display: grid;
+    grid-template-columns: minmax(80px, 28%) 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: var(--font-size-small);
+}
+
+.fallback-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-color);
+}
+
+.fallback-track {
+    display: block;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--surface-color-secondary);
+    overflow: hidden;
+}
+
+.fallback-track i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent-color);
+}
+
+.fallback-value {
+    font-family: var(--font-mono);
+    color: var(--accent-color);
+    white-space: nowrap;
+}
+
+.fallback-value small {
+    display: block;
+    font-family: inherit;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+/* ---------- 洞察 ---------- */
 .insights-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.8rem;
-    margin-bottom: 2.8rem;
+    gap: 1.6rem;
+    margin-bottom: 2.4rem;
 }
 
 .insight-card {
+    min-width: 0;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
@@ -169,50 +254,75 @@
 }
 
 .insight-card h4 {
-    margin: 0 0 0.8rem 0;
+    margin: 0 0 0.8rem;
     font-size: var(--font-size-base);
     color: var(--accent-color);
     border-bottom: 1px solid var(--border-light);
     padding-bottom: 0.4rem;
 }
 
-.ranking-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
+.ranking-list { list-style: none; padding: 0; margin: 0; }
 
 .ranking-list li {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
     border-bottom: 1px dashed var(--border-light);
-    padding: 0.5rem 0;
+    padding: 0.55rem 0;
     font-size: var(--font-size-small);
 }
 
-.ranking-list li:last-child {
-    border-bottom: none;
+.ranking-list li:last-child { border-bottom: none; }
+
+.rank {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--accent-color);
+    opacity: 0.7;
+}
+
+.rank-main { min-width: 0; }
+
+.rank-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rank-bar {
+    display: block;
+    height: 2px;
+    margin-top: 0.3rem;
+    border-radius: var(--radius-full);
+    background: var(--accent-color);
+    opacity: 0.55;
+}
+
+.rank-value {
+    font-family: var(--font-mono);
+    color: var(--accent-color);
+    white-space: nowrap;
 }
 
 .insight-item {
     display: flex;
     justify-content: space-between;
-    padding: 0.3rem 0;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
     font-size: var(--font-size-small);
     border-bottom: 1px dashed var(--border-light);
 }
 
-.insight-item:last-child {
-    border-bottom: none;
-}
-
-.insight-label {
-    color: var(--text-secondary);
-}
+.insight-item:last-child { border-bottom: none; }
+.insight-label { color: var(--text-secondary); flex-shrink: 0; }
 
 .insight-item strong {
     color: var(--accent-color);
     font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
 }
 
 .badge {
@@ -223,7 +333,7 @@
     color: var(--text-color);
 }
 
-/* 页脚信息 */
+/* ---------- 页脚 ---------- */
 .stats-footer {
     display: flex;
     flex-wrap: wrap;
@@ -237,191 +347,30 @@
     color: var(--text-secondary);
 }
 
-/* 响应式 */
-@media (max-width: 900px) {
-    .charts-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
+/* ---------- 响应式 ---------- */
+@media (max-width: 1000px) {
+    .insights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-    .insights-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+@media (max-width: 900px) {
+    .charts-grid { grid-template-columns: minmax(0, 1fr); }
+    .chart-card.span-full { grid-column: auto; }
+    .chart-container,
+    .span-full .chart-container { height: 240px; }
 }
 
 @media (max-width: 600px) {
-    .stats-root {
-        padding: 0 16px;
-    }
-
-    .stats-cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .insights-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .stats-footer {
-        flex-direction: column;
-        align-items: center;
-        border-radius: 28px;
-    }
-
-    .stat-card-number {
-        font-size: 1.8rem;
-    }
+    .stats-root { padding: 0 16px; }
+    .stats-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .insights-grid { grid-template-columns: minmax(0, 1fr); }
+    .stats-footer { flex-direction: column; align-items: center; border-radius: 28px; }
+    .stat-card-number { font-size: 1.8rem; }
+    .chart-card { padding: 1rem 0.9rem 0.8rem; }
+    .chart-subtitle { display: none; }
 }
 
-.stats-main-area {
-    max-width: 100% !important;
-    margin: var(--nav-height) 0 0 0 !important;
-    padding: 0 !important;
-    width: 100%;
-}
-
-.stats-container {
-    max-width: 100% !important;
-    padding: 0 20px;
-    margin: 0 auto;
-    background: transparent;
-    box-shadow: none;
-}
-
-@media (min-width: 1600px) {
-    .stats-container {
-        padding: 0 40px;
-    }
-}
-
-.stats-cards-grid {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.8rem;
-}
-
-.stat-card-item {
-    padding: 1.8rem 0.8rem;
-}
-
-.charts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-    gap: 2rem;
-}
-
-.extra-stats-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1.8rem;
-    margin: 2rem 0;
-}
-
-.extra-card {
-    flex: 1;
-    min-width: 280px;
-    background: var(--surface-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
-    padding: 1.4rem 1.6rem;
-    transition: var(--transition-ui-ease);
-    box-shadow: var(--shadow-sm);
-}
-
-.extra-card:hover {
-    border-color: var(--accent-light);
-    transform: translateY(-3px);
-}
-
-.extra-card h4 {
-    margin: 0 0 0.75rem 0;
-    font-size: 1.2rem;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--accent-color);
-    border-left: 3px solid var(--accent-color);
-    padding-left: 12px;
-}
-
-.ranking-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.ranking-list li {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px dashed var(--border-light);
-    padding: 0.6rem 0;
-    font-size: var(--font-size-base);
-}
-
-.badge-stat {
-    background: var(--tag-bg);
-    padding: 0.2rem 0.6rem;
-    border-radius: 40px;
-    font-size: var(--font-size-tag);
-}
-
-.insight-highlight {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--accent-color);
-    line-height: 1;
-}
-
-hr {
-    margin: 0.5rem 0;
-}
-
-@media (max-width: 860px) {
-    .charts-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .extra-stats-row {
-        flex-direction: column;
-    }
-
-    .stats-container {
-        padding: 0 16px;
-    }
-}
-
-.stats-hero {
-    text-align: center;
-    margin: 2rem 0 2.5rem 0;
-}
-
-.stats-hero h1 {
-    font-size: 3rem;
-}
-.stat-card {
-    position: relative;
-    overflow: hidden;
-}
-
-.stat-card-icon {
-    position: absolute;
-    right: -5px;
-    bottom: -5px;
-    font-size: 5.5rem;
-    opacity: 0.16;
-    color: var(--accent-color);
-    pointer-events: none;
-    z-index: 0;
-    transform: rotate(3deg) scale(1.1);
-    transition: opacity 0.3s ease;
-}
-
-.stat-card-number,
-.stat-card-label,
-.stat-card-sub {
-    position: relative;
-    z-index: 1;
-}
-
-.stat-card:hover .stat-card-icon {
-    opacity: 0.3;
+@media (prefers-reduced-motion: reduce) {
+    .stats-root,
+    .stat-card,
+    .chart-card { animation: none; transition: none; }
 }

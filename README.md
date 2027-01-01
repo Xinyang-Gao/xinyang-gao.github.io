@@ -416,10 +416,14 @@ flowchart TB
 | `src/js/core/data-service.ts` | 单例数据服务：60s TTL、并发去重、强制刷新、失败降级到过期缓存 |
 | `src/js/core/theme-controller.ts` | 主题单一数据源（`auto` / `light` / `dark`） |
 | `src/js/pages/` | 各页面管理器：`home-manager` / `search-render` / `article` / `timeline` / `stats-manager` / `friends-manager` / `about` / `gallery` 等 |
+| `src/js/pages/stats/{chart-registry,charts}.ts` | 统计图表注册表与 7 张图表的定义、读数摘要、降级数据 |
+| `src/js/ui/navbar-manager.ts` | 导航栏 DOM、入场动画、标题替换、滚动状态、滑动指示器、移动菜单无障碍、SPA 复用 |
 | `src/js/ui/` | 导航栏、信息卡、天气 / 农历、天空背景、图片查看器、弹窗、Tooltip、滚动揭示 |
 | `src/js/ui/site-search.ts` | 导航栏、时间线页与 404 页共用的 Pagefind 搜索逻辑与结果面板 |
 | `src/js/ui/site-info-card.ts` 与 `site-ambient-text.ts` | 侧栏信息卡，以及末尾「此刻」那段随天气 / 农历变化的文案 |
 | `src/js/data/sw.js` | Service Worker：静态资源 Cache First、JSON Stale-While-Revalidate、HTML Network First、Navigation Preload |
+
+**导航栏动效**：入场刻意等加载遮罩淡出后才由 `AppInitializer` 触发，遮罩盖着的阶段播完等于没播；容器用 `transition`（不用 `animation`，避免 fill-mode 锁住 `transform` 导致滚动隐藏失效），子元素交错入场只在 `.is-entering` 这 900ms 窗口内生效。激活项下划线是一条 `.nav-indicator`，由 `updateIndicator()` 量算 `offsetLeft` / `offsetWidth` 后滑动到位；CSS 加载、字体就绪、`ResizeObserver`、窗口 resize 和导航状态变化都会重算。导航状态观察器只响应导航项 / 容器的 `class` 变化，指示器的写入也做了幂等——否则会形成「写 class → 触发 observer → 再写 class」的自激循环。滚动显隐分两条曲线：收起快而顺、回场略带弹性，且只过渡合成属性；顶部热区唤回后有 1.5s 保护期，避免鼠标停在顶边时反复开合。
 
 侧栏信息卡分三层：站点身份、一句话的近况、两个文字链出口，末尾才是「此刻」。原先三行带图标的「已运行 / 文章数 / 建站日」合成了一句话，数字是里面唯一加重的地方；两个出口也不再并排做成按钮。卡片里只留一条分隔线，其余靠留白分组，取值都来自 `core/variables.css`。
 
@@ -555,6 +559,24 @@ cover: /assets/cover.webp       # 可选，列表项封面 / 背景图
 文章必填 `title` / `date` / `author` / `tag`；作品必填 `description` / `author` / `date` / `tag`；友链四个字段都必填。日期只接受 `YYYY-MM-DD`（允许不补零）或 `YYYY年M月D日`，写错会直接报错，而不是被 `format_date_iso` 静默降级成「未指定日期」。未登记的字段只警告、不阻断。仓库根 `README.md` 是唯一允许没有 frontmatter 的文章。
 
 问题会汇进内容侧的 failures：严格模式（默认，CI 下由 `--ci` 开启）让构建直接失败并列出 `文件: 字段: 原因`，宽容模式只记错误继续。这样「日期写错」「tag 里混进对象」「友链头像写成数组」都能在 push 前挡住。
+
+### 8.8 统计仪表板
+
+`src/templates/stats.html` 只放骨架，内容由 `stats-manager.ts` 拉取 4 份 JSON 后渲染成三段：**6 张主指标卡 → 7 张图表 → 3 张洞察卡 → 页脚**。图表定义在 `src/js/pages/stats/charts.ts`，通过 `chart-registry.ts` 自注册，管理器只管数据、布局与生命周期。
+
+选型按「这张图要回答什么问题」来，而不是一律画饼：
+
+| 图表 | 形式 | 理由 |
+|------|------|------|
+| 文章发布趋势 | 全宽折线 + 渐变面积 | 补齐首尾之间的空白月份，折线不会跳过空窗期误导；x 轴每年首月标年份 |
+| 文章分类 / 热门文章标签 / 作品标签 | 横向条形（降序） | 18 类作品标签、13 种扩展名用饼图只会得到一堆辨认不出的碎片；横向条能排序、长标签不截断 |
+| 文章字数分布 | 直方图（柱间无缝） | 与「分类比较」的条形图在视觉上区分；配色按区间递进 |
+| 作品年份分布 | 柱状 | 少量年份、比较数量 |
+| 代码资产构成 | 全宽横向条（合并原两张饼图） | 按非空行排序，悬停追加显示文件数；原先「文件分布」与「行数占比」两张图讲的是同一批扩展名 |
+
+配色统一走 accent 单色阶，不再每张图配一套彩虹。容器固定高度 + `maintainAspectRatio: false`，canvas 由 Chart.js 按容器绘制，不用 `width` / `height` 硬编码拉伸变形；全宽图表独占一行，其余半行，`< 900px` 全改单列。每张卡片自带一句 `readout` 结论（如「峰值 <500 字（5 篇）· 篇均 3,195 字」），不必让读者自己数格子。
+
+Chart.js 走 CDN，拿不到时不做空画布：注册表为每个图表提供 `fallback()`，`renderCharts()` 直接渲染成纯 HTML 条形榜，单张图渲染失败也退回同一份数据。主题切换会销毁并重建全部图表，`ChartColors` 随 `data-theme` 提供文字、网格、提示框底色。主指标从 10 张精简到 6 张，篇均字数、标签种类、阅读总时长等派生值移到洞察卡；「最长文章 TOP5」带序号与相对长度条。
 
 ---
 

@@ -82,6 +82,8 @@ export interface StatisticsPayload {
   version?: string | number;
   total_articles?: number;
   total_word_count?: number;
+  average_article_word_count?: number;
+  total_authors?: number;
   total_works?: number;
   total_article_categories?: number;
   total_article_tags?: number;

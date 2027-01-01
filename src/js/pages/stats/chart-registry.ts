@@ -40,6 +40,21 @@ export interface ChartColors {
   textColor: string;
   gridColor: string;
   accent: string;
+  /** 次要文字 / 刻度 */
+  muted: string;
+  /** 提示框底色 */
+  surface: string;
+  /** 提示框边框 */
+  border: string;
+  /** 面积填充 / 浅色条 */
+  accentSoft: string;
+}
+
+/** CDN 不可用时降级条形榜的一行 */
+export interface FallbackRow {
+  label: string;
+  value: number;
+  note?: string;
 }
 
 /** 单个图表渲染时接收的上下文 */
@@ -66,6 +81,12 @@ export interface ChartDefinition {
   icon?: string;
   /** 卡片副标题（可选） */
   subtitle?: string;
+  /** 栅格宽度：full 独占一行，half 半行（默认） */
+  span?: 'full' | 'half';
+  /** 卡片头部的读数摘要：图表自带结论，不必让读者自己数格子 */
+  readout?: (data: StatsDataBundle) => string;
+  /** Chart.js 未就绪时用于纯 HTML 条形榜的数据 */
+  fallback?: (data: StatsDataBundle) => FallbackRow[];
   /** 渲染函数 */
   render: (context: ChartContext) => void;
 }
