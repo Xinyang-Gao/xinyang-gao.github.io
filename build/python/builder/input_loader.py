@@ -611,10 +611,10 @@ def _convert_markdown_to_html(md_content: str, headings: list[dict]) -> str:
 
     html_content = md.convert(md_content)
 
-    # 图片懒加载处理
+    # 图片懒加载处理（decoding=async 让解码不阻塞主线程渲染）
     html_content = re.sub(
         r'<img\s+([^>]*?)src=(["\'])([^"\']+)\2([^>]*)>',
-        lambda m: f'<img {m.group(1)}data-src={m.group(2)}{m.group(3)}{m.group(2)} src="{LAZY_PLACEHOLDER}" class="lazy-image" {m.group(4)}>',
+        lambda m: f'<img {m.group(1)}data-src={m.group(2)}{m.group(3)}{m.group(2)} src="{LAZY_PLACEHOLDER}" class="lazy-image" decoding="async" {m.group(4)}>',
         html_content
     )
 

@@ -82,22 +82,21 @@ last_updated: 2026-04-20
 行内代码示例：`const message = "Hello, world!";`
 
 代码块（支持语法高亮）：
-[code] 
-    function greet(name) {
-        console.log(`Hello, ${name}!`);
-    }
-    greet('Markdown');
-    
-[/code]
-[code] 
-    # Python 示例
-    def fibonacci(n):
-        a, b = 0, 1
-        for _ in range(n):
-            yield a
-            a, b = b, a + b
-    
-[/code]
+```js
+function greet(name) {
+    console.log(`Hello, ${name}!`);
+}
+greet('Markdown');
+```
+
+```python
+# Python 示例
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+```
 
 ## 6\. 引用块
 
@@ -186,14 +185,13 @@ $$ \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi} $$
 $$ \mathbf{X} = \begin{bmatrix} x_{11} & x_{12} \ x_{21} & x_{22} \end{bmatrix} $$
 
 ## 15\. 图表与流程图
-[code] 
-    graph TD;
-        A-->B;
-        A-->C;
-        B-->D;
-        C-->D;
-    
-[/code]
+```text
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
+```
 
 ## 16\. 脚注与引用
 

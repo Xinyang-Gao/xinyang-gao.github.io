@@ -19,6 +19,8 @@ class ThemeController {
   private listeners = new Set<ChangeListener>();
   private mediaQuery: MediaQueryList | null = null;
   private initialized = false;
+  /** 是否已应用过至少一次主题（用于跳过首次渲染的切换动画） */
+  private hasAppliedTheme = false;
 
   /**
    * 初始化控制器：读取模式、应用主题、监听系统偏好。
@@ -105,13 +107,34 @@ class ThemeController {
     this.emit();
   }
 
-  private applyTheme(theme: Theme): void {
-    document.documentElement.setAttribute('data-theme', theme);
-    // 触发 CSS 过渡类
-    document.body.classList.add('theme-changing');
-    window.setTimeout(() => {
-      document.body.classList.remove('theme-changing');
-    }, 600);
+  private applyTheme(theme: Theme, animate = true): void {
+    const update = (): void => {
+      document.documentElement.setAttribute('data-theme', theme);
+      // 触发 CSS 过渡类
+      document.body.classList.add('theme-changing');
+      window.setTimeout(() => {
+        document.body.classList.remove('theme-changing');
+      }, 600);
+    };
+
+    // 支持 View Transitions API 且未开启"减少动画"时，换肤走整页交叉淡入；
+    // 首次初始化不播动画（页面还没渲染完，快照没有意义）。
+    if (
+      animate &&
+      this.hasAppliedTheme &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const doc = document as Document & {
+        startViewTransition?: (callback: () => void) => void;
+      };
+      if (typeof doc.startViewTransition === 'function') {
+        doc.startViewTransition(update);
+        return;
+      }
+    }
+
+    this.hasAppliedTheme = true;
+    update();
   }
 
   private resolveTheme(mode: ThemeMode): Theme {

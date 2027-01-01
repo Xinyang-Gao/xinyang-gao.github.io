@@ -12,6 +12,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-height);
+  /* 预留滚动条槽位：SPA 各页内容高度不同，切换页面时避免布局横移 */
+  scrollbar-gutter: stable;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -29,6 +31,9 @@ body {
   color: var(--text-color);
   line-height: var(--line-height-base);
   text-rendering: optimizeLegibility;
+  /* 中文悬挂标点（Safari 等支持时生效，其余浏览器忽略）：
+     行首的引号/括号悬挂到边界外，正文两缘更整齐 */
+  hanging-punctuation: first allow-end;
   min-height: 100vh;
   overflow-x: hidden;
   transition: background-color 0.5s ease, color 0.5s ease;
@@ -83,6 +88,15 @@ body::before {
   color: #fff;
 }
 
+/* ---------- 主题切换交叉淡入（View Transitions API） ----------
+   theme-controller 在换肤时调用 document.startViewTransition，
+   这里只调时长与曲线；不支持的浏览器自动退回原有的颜色过渡 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: ease;
+}
+
 /* ---------- 排版 ---------- */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
@@ -92,6 +106,8 @@ h1, h2, h3, h4, h5, h6 {
   line-height: var(--line-height-heading);
   letter-spacing: -0.01em;
   font-weight: 600;
+  /* 多行标题均衡折行，避免最后一行孤字（长中文标题尤其明显） */
+  text-wrap: balance;
 }
 
 h1 {
@@ -135,6 +151,8 @@ p {
   line-height: 1.7;
   color: var(--text-color);
   max-width: var(--reading-width);
+  /* 避免段落末行出现孤字/孤词（渐进增强，不支持时忽略） */
+  text-wrap: pretty;
 }
 
 ul, ol {
@@ -176,6 +194,8 @@ code {
   padding: 0.15em 0.4em;
   border-radius: var(--radius-sm);
   font-size: 0.85em;
+  /* 连字在代码里易与运算符混淆，关闭 */
+  font-variant-ligatures: none;
 }
 pre {
   background: var(--code-bg);
@@ -183,10 +203,16 @@ pre {
   border-radius: var(--radius-md);
   overflow-x: auto;
   margin: 1em 0;
+  /* 4 空格缩进（默认 8 过宽，长行更早触发横向滚动） */
+  tab-size: 4;
 }
-pre code {
-  background: transparent;
-  padding: 0;
+
+/* ---------- 图片基线 ----------
+   仅约束未命中任何组件规则的裸图（正文/评论外链图等），
+   防止长图撑破容器；组件内图片均有更高优先级的专属规则 */
+img {
+  max-width: 100%;
+  height: auto;
 }
 
 /* ---------- 链接 ---------- */
@@ -246,6 +272,11 @@ a:hover::after { width: 100%; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* 伪元素树不被 * 命中，单独关闭（JS 侧也已跳过，双保险） */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
 

@@ -19,10 +19,9 @@ Bing 搜索引擎每天都会更新一张精美的首页背景图片，这些图
 要接入 Bing 壁纸，先得明白 Bing 官方图片地址的结构。下面是一个 Bing 壁纸请求链接：
 
 ![https://cn.bing.com/th?id=OHR.MayLaborDayY26_ZH-CN7554485395_UHD.jpg&rf=LaDigue_UHD.jpg&pid=hp&w=3840&h=2160&rs=1&c=4](https://cn.bing.com/th?id=OHR.MayLaborDayY26_ZH-CN7554485395_UHD.jpg&rf=LaDigue_UHD.jpg&pid=hp&w=3840&h=2160&rs=1&c=4)
-[code] 
-    https://cn.bing.com/th?id=OHR.MayLaborDayY26_ZH-CN7554485395_UHD.jpg&rf=LaDigue_UHD.jpg&pid=hp&w=3840&h=2160&rs=1&c=4
-    
-[/code]
+```text
+https://cn.bing.com/th?id=OHR.MayLaborDayY26_ZH-CN7554485395_UHD.jpg&rf=LaDigue_UHD.jpg&pid=hp&w=3840&h=2160&rs=1&c=4
+```
 
 **th** ：即 "thumbnail"（缩略图）的缩写，表示这是一个图片资源请求。
 
@@ -53,27 +52,25 @@ Bing 搜索引擎每天都会更新一张精美的首页背景图片，这些图
 [bing.img.run](https://bing.img.run) 是一个纯手工更新收录的 Bing 壁纸库，不仅收录了 UHD 超高清原图，还有 1920×1080 的高清壁纸、1366×768 的普清壁纸以及 1080×1920 的竖版手机壁纸等多种规格。 它还提供了**开放的 API 接口** ，支持直接以图片链接的形式调用。
 
 **今日壁纸接口** ：
-[code] 
-    <!-- 4K 超高清原图 -->
-    <img src="https://bing.img.run/uhd.php">
-    
-    <!-- 1080P 高清 -->
-    <img src="https://bing.img.run/1920x1080.php">
-    
-    <!-- 手机竖版 1080×1920 -->
-    <img src="https://bing.img.run/m.php">
-    
-[/code]
+```html
+<!-- 4K 超高清原图 -->
+<img src="https://bing.img.run/uhd.php">
+
+<!-- 1080P 高清 -->
+<img src="https://bing.img.run/1920x1080.php">
+
+<!-- 手机竖版 1080×1920 -->
+<img src="https://bing.img.run/m.php">
+```
 
 **随机历史壁纸接口** （收录范围从 2020 年 9 月至今）：
-[code] 
-    <!-- 随机 4K 超高清原图 -->
-    <img src="https://bing.img.run/rand_uhd.php">
-    
-    <!-- 随机 1080P 高清 -->
-    <img src="https://bing.img.run/rand.php">
-    
-[/code]
+```html
+<!-- 随机 4K 超高清原图 -->
+<img src="https://bing.img.run/rand_uhd.php">
+
+<!-- 随机 1080P 高清 -->
+<img src="https://bing.img.run/rand.php">
+```
 
 ### 3\. 更多值得关注的 Bing 壁纸资源
 
@@ -91,74 +88,70 @@ Bing 搜索引擎每天都会更新一张精美的首页背景图片，这些图
 ### 方案一：直接使用第三方 API（最简单）
 
 如果你追求最简单直接的方案，可以用上面提到的现成 API：
-[code] 
-    body {
-        background-image: url('https://bing.img.run/uhd.php');
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-    }
-    
-[/code]
+```css
+body {
+    background-image: url('https://bing.img.run/uhd.php');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+```
 
 每次用户访问网站时都会加载最新的 Bing 壁纸，无需任何后端代码。
 
 ### 方案二：通过 PHP 重定向获取官方图片
 
 如果你希望直接从 Bing 官方获取，可以使用一段极简的 PHP 代码：
-[code] 
-    <?php
-    $api_url = 'https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1';
-    $json = file_get_contents($api_url);
-    $data = json_decode($json, true);
-    $image_url = 'https://cn.bing.com' . $data['images'][0]['url'];
-    header("Location: $image_url");
-    ?>
-    
-[/code]
+```php
+<?php
+$api_url = 'https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1';
+$json = file_get_contents($api_url);
+$data = json_decode($json, true);
+$image_url = 'https://cn.bing.com' . $data['images'][0]['url'];
+header("Location: $image_url");
+?>
+```
 
 将这段代码保存为 `bing.php`，然后在网站背景中直接引用 `/bing.php` 即可。
 
 ### 方案三：使用官方 API 获取元数据
 
 对于有更多定制需求的用户，可以直接调用 Bing 官方的图片归档接口：
-[code] 
-    https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
-    
-[/code]
+```text
+https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN
+```
 
 返回的 JSON 数据中包含了壁纸的 URL、版权信息、标题故事等内容：
-[code] 
+```json
+{
+  "images": [
     {
-      "images": [
-        {
-          "startdate": "20260501",
-          "fullstartdate": "202605011600",
-          "enddate": "20260502",
-          "url": "/th?id=OHR.GreenJasper_ZH-CN3030401138_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
-          "urlbase": "/th?id=OHR.GreenJasper_ZH-CN3030401138",
-          "copyright": "阿尔伯塔省贾斯珀国家公园中的小型湖泊与湿地，加拿大 (© Don White/Getty Images)",
-          "copyrightlink": "https://www.bing.com/search?q=%E9%98%BF%E5%B0%94%E4%BC%AF%E5%A1%94%E7%9C%81%E8%B4%BE%E6%96%AF%E7%8F%80%E5%9B%BD%E5%AE%B6%E5%85%AC%E5%9B%AD&form=hpcapt&mkt=zh-cn",
-          "title": "贾斯珀的自然魅力",
-          "quiz": "/search?q=Bing+homepage+quiz&filters=WQOskey:%22HPQuiz_20260501_GreenJasper%22&FORM=HPQUIZ",
-          "wp": true,
-          "hsh": "5f4e193dc4f1e0ca4ebb8e153d0f05cf",
-          "drk": 1,
-          "top": 1,
-          "bot": 1,
-          "hs": []
-        }
-      ],
-      "tooltips": {
-        "loading": "正在加载...",
-        "previous": "上一个图像",
-        "next": "下一个图像",
-        "walle": "此图片不能下载用作壁纸。",
-        "walls": "下载今日美图。仅限用作桌面壁纸。"
-      }
+      "startdate": "20260501",
+      "fullstartdate": "202605011600",
+      "enddate": "20260502",
+      "url": "/th?id=OHR.GreenJasper_ZH-CN3030401138_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+      "urlbase": "/th?id=OHR.GreenJasper_ZH-CN3030401138",
+      "copyright": "阿尔伯塔省贾斯珀国家公园中的小型湖泊与湿地，加拿大 (© Don White/Getty Images)",
+      "copyrightlink": "https://www.bing.com/search?q=%E9%98%BF%E5%B0%94%E4%BC%AF%E5%A1%94%E7%9C%81%E8%B4%BE%E6%96%AF%E7%8F%80%E5%9B%BD%E5%AE%B6%E5%85%AC%E5%9B%AD&form=hpcapt&mkt=zh-cn",
+      "title": "贾斯珀的自然魅力",
+      "quiz": "/search?q=Bing+homepage+quiz&filters=WQOskey:%22HPQuiz_20260501_GreenJasper%22&FORM=HPQUIZ",
+      "wp": true,
+      "hsh": "5f4e193dc4f1e0ca4ebb8e153d0f05cf",
+      "drk": 1,
+      "top": 1,
+      "bot": 1,
+      "hs": []
     }
-    
-[/code]
+  ],
+  "tooltips": {
+    "loading": "正在加载...",
+    "previous": "上一个图像",
+    "next": "下一个图像",
+    "walle": "此图片不能下载用作壁纸。",
+    "walls": "下载今日美图。仅限用作桌面壁纸。"
+  }
+}
+```
 
 关键参数说明： \- **`idx`** ：图片索引。`idx=0` 为当天，`idx=1` 为前一天，以此类推，最多可以追溯到 16 天前的图片。 \- **`n`** ：返回图片数量，1-8 张。 \- **`mkt`** ：市场区域，`zh-CN` 为中国区。
 
@@ -167,21 +160,20 @@ Bing 搜索引擎每天都会更新一张精美的首页背景图片，这些图
 ### 本站的实现方法
 
 预置多张 Bing 4K 壁纸 URL，每次访问随机选取一张，既保证视觉新鲜感，又避免了第三方 API 的不可控因素。
-[code] 
-    // 预置的高清 Bing 壁纸列表（均为 4K UHD 直链）
-    const BACKGROUND_IMAGE_URLS = [
-        'https://cn.bing.com/th?id=OHR.MayLaborDayY26_ZH-CN7554485395_UHD.jpg&pid=hp',
-        'https://cn.bing.com/th?id=OHR.OloupenaFalls_ZH-CN2980118660_UHD.jpg&pid=hp',
-        'https://cn.bing.com/th?id=OHR.LoganCreek_ZH-CN5372283365_UHD.jpg&pid=hp',
-        'https://cn.bing.com/th?id=OHR.PeggysLighthouse_ZH-CN5730463973_UHD.jpg&pid=hp',
-        'https://cn.bing.com/th?id=OHR.MendenhallCave_ZH-CN1850649760_UHD.jpg&pid=hp',
-        'https://cn.bing.com/th?id=OHR.FanetteIsland_ZH-CN6466809551_UHD.jpg&pid=hp'
-    ];
-    
-    function applyRandomBackgroundImage() {
-        const randomIndex = Math.floor(Math.random() * BACKGROUND_IMAGE_URLS.length);
-        const imageUrl = BACKGROUND_IMAGE_URLS[randomIndex];
-        document.body.style.backgroundImage = `url('${imageUrl}')`;
-    }
-    
-[/code]
+```js
+// 预置的高清 Bing 壁纸列表（均为 4K UHD 直链）
+const BACKGROUND_IMAGE_URLS = [
+    'https://cn.bing.com/th?id=OHR.MayLaborDayY26_ZH-CN7554485395_UHD.jpg&pid=hp',
+    'https://cn.bing.com/th?id=OHR.OloupenaFalls_ZH-CN2980118660_UHD.jpg&pid=hp',
+    'https://cn.bing.com/th?id=OHR.LoganCreek_ZH-CN5372283365_UHD.jpg&pid=hp',
+    'https://cn.bing.com/th?id=OHR.PeggysLighthouse_ZH-CN5730463973_UHD.jpg&pid=hp',
+    'https://cn.bing.com/th?id=OHR.MendenhallCave_ZH-CN1850649760_UHD.jpg&pid=hp',
+    'https://cn.bing.com/th?id=OHR.FanetteIsland_ZH-CN6466809551_UHD.jpg&pid=hp'
+];
+
+function applyRandomBackgroundImage() {
+    const randomIndex = Math.floor(Math.random() * BACKGROUND_IMAGE_URLS.length);
+    const imageUrl = BACKGROUND_IMAGE_URLS[randomIndex];
+    document.body.style.backgroundImage = `url('${imageUrl}')`;
+}
+```
