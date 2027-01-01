@@ -84,6 +84,10 @@ export class ArticlePageManager extends PageBase {
     // body 的 overflow: hidden 会一直留在新页面上。
     document.body.style.overflow = '';
 
+    // 恢复全局浮动按钮的显示：initMobileSidebar 在桌面文章页把它整个
+    // display:none，不恢复的话离开文章页后返回顶部/设置按钮会永久消失
+    document.querySelector<HTMLElement>('.floating-buttons')?.style.removeProperty('display');
+
     // 销毁 Twikoo
     if (this.twikooContainer) {
       destroyTwikoo(this.twikooContainer);

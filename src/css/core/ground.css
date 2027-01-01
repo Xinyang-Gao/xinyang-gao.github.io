@@ -59,6 +59,19 @@
   stroke-linecap: round;
 }
 
+/* 风过草低：整条草带绕根部极小幅度的摆动。
+   幅度压在察觉阈值边缘——不盯着看发现不了，盯久了会觉得草地是活的 */
+@media (prefers-reduced-motion: no-preference) {
+  .ground-flora {
+    transform-origin: 50% 100%;
+    animation: ground-flora-sway 9s ease-in-out infinite;
+  }
+}
+@keyframes ground-flora-sway {
+  0%, 100% { transform: skewX(0deg); }
+  50%      { transform: skewX(-0.8deg); }
+}
+
 /* ---------- 地面上放的东西（首页快捷导航） ---------- */
 .ground-slot {
   position: absolute;
@@ -115,6 +128,11 @@
 #footer-placeholder {
   position: relative;
   background: var(--ground-deep);
+  /* 页脚元素配色向土层靠拢：分隔线不再是纸面的浅灰，
+     而是从土色里调出来的暖灰（暗色主题下反之），文字用 --soil-muted */
+  --footer-rule: color-mix(in srgb, var(--ground-deep) 62%, var(--text-color));
+  --footer-hairline: color-mix(in srgb, var(--ground-deep) 78%, var(--text-color));
+  --footer-muted: var(--soil-muted);
 }
 /* 页脚自带的不透明底色会盖住土层，这里让出背景给"地下" */
 #footer-placeholder .global-footer {
@@ -132,6 +150,22 @@
   opacity: 0.9;
   pointer-events: none;
 }
+/* 土层细节：越往深处越沉的光 + 极淡的沉积层理。
+   两层都是装饰，z-index 压在页脚内容（.global-footer, z-index:2）之下 */
+#footer-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(130% 100% at 50% 0%,
+      transparent 55%,
+      var(--soil-shade) 100%),
+    repeating-linear-gradient(to bottom,
+      transparent 0 44px,
+      var(--soil-strata) 44px 46px);
+  pointer-events: none;
+}
 
 /* ---------- 降低动效偏好 ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -139,4 +173,5 @@
   .ground-nav a:focus-visible {
     transform: none;
   }
+  .ground-flora { animation: none; }
 }

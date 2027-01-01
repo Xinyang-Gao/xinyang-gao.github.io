@@ -52,7 +52,7 @@
 .comment-card {
   background: var(--surface-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 /* ============================================================
@@ -349,6 +349,7 @@
    6. 区块标题
    ============================================================ */
 .section-title {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: 0.7rem;
@@ -360,6 +361,17 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-color);
+}
+/* 左端主题色短刻度：与全站 h2 的强调下划线同一套语言 */
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 2.5rem;
+  height: 2px;
+  background: var(--accent-color);
+  border-radius: var(--radius-full);
 }
 .section-title i {
   font-size: var(--font-size-small);
@@ -381,7 +393,8 @@
 /* ============================================================
    7. 里程碑 · 蜿蜒时间线
    ============================================================ */
-.milestones-section { margin-top: 1.75rem; }
+/* 区块间距统一交给 .section-title 的 margin（1.75rem 0 1rem），
+   各 section 不再自定 margin-top，保证垂直节奏一致 */
 
 .milestone-scroll {
   overflow-x: auto;
@@ -632,8 +645,11 @@
   padding: 1.5rem 0.9rem 1.15rem;
   background: var(--surface-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  transition: transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1),
+  border-radius: var(--radius-lg);
+  /* 这里覆写了 [data-reveal] 的 transition：必须把 opacity 补回来，
+     否则滚动显现时淡入会瞬间跳变（transform 仍走 hover 的 0.28s 弹性） */
+  transition: opacity 0.6s ease,
+              transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1),
               border-color 0.28s ease,
               box-shadow 0.28s ease;
 }
@@ -675,6 +691,11 @@
 .skill-node.revealed .skill-ring-fill {
   stroke-dashoffset: calc(226.2px - 226.2px * var(--p) / 100);
 }
+/* 涟漪式起针：进度环从左到右依次充能，比齐刷刷一起动更有生命感 */
+.skill-node:nth-child(2) .skill-ring-fill { transition-delay: 0.1s; }
+.skill-node:nth-child(3) .skill-ring-fill { transition-delay: 0.2s; }
+.skill-node:nth-child(4) .skill-ring-fill { transition-delay: 0.3s; }
+.skill-node:nth-child(5) .skill-ring-fill { transition-delay: 0.4s; }
 
 .skill-ring-icon {
   position: absolute;
@@ -761,7 +782,6 @@
 /* ============================================================
    9. GitHub 贡献
    ============================================================ */
-.github-contrib-section { margin-top: 1.5rem; }
 .github-contrib-section #gh {
   min-height: 120px;
   padding: 1rem;
@@ -776,8 +796,6 @@
 /* ============================================================
    10. 关于我 · 卡片
    ============================================================ */
-.about-section { margin-top: 1.75rem; }
-
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -786,10 +804,6 @@
 /* ---------- 技术栈 / 联系方式（原侧边栏个人信息卡的内容） ----------
    这些东西讲的是「我是谁」，属于关于页而不是网站信息卡。
    .stack-tags / .social-link 的本体在 core/layout.css，这里只管排版与间距。 */
-.stack-section,
-.contact-section {
-  margin-bottom: 28px;
-}
 
 .stack-note {
   margin: 0 0 12px;

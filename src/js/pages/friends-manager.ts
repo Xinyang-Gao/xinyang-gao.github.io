@@ -171,16 +171,24 @@ export class FriendsPageManager extends PageBase {
             copyInfoBtn.style.color = '';
           }, 1500);
         } catch {
+          // 剪贴板 API 不可用时的降级：select/execCommand 可能抛异常，
+          // textarea 必须用 try/finally 保证移除，否则残留在 body 里
           const textarea = document.createElement('textarea');
           textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
           document.body.appendChild(textarea);
-          textarea.select();
-          document.execCommand('copy');
-          document.body.removeChild(textarea);
-          copyInfoBtn.textContent = '已复制';
-          setTimeout(() => {
-            copyInfoBtn.textContent = '复制信息';
-          }, 1200);
+          try {
+            textarea.select();
+            document.execCommand('copy');
+            copyInfoBtn.textContent = '已复制';
+            setTimeout(() => {
+              copyInfoBtn.textContent = '复制信息';
+            }, 1200);
+          } finally {
+            textarea.remove();
+          }
         }
       });
     }

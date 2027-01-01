@@ -292,11 +292,25 @@ export class HomePageManager extends PageBase {
     }));
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+    // 视口高度缓存：滚动回调里读 innerHeight 虽便宜，但每帧读没必要
+    let vh = window.innerHeight || 1;
+    const onResize = (): void => {
+      vh = window.innerHeight || 1;
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    this.stack.add(() => window.removeEventListener('resize', onResize));
+
+    let lastProgress = -1;
     const render = (y: number): void => {
-      const vh = window.innerHeight || 1;
       const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
-      sky.style.setProperty('--stage-progress', progress.toFixed(3));
-      if (reduce) return;
+      // 进度不变就不写变量：滚动停在两帧之间时省掉一次样式重算
+      if (progress !== lastProgress) {
+        sky.style.setProperty('--stage-progress', progress.toFixed(3));
+        lastProgress = progress;
+      }
+      // 滚过首屏（进度到 1）后四层文字都已在视口外几百像素，
+      // transform/opacity 全部不可见 —— 直接停写，省掉整段每帧样式写入
+      if (reduce || progress >= 1) return;
 
       for (const layer of layers) {
         const ty = Math.round(-y * layer.depth * 10) / 10;

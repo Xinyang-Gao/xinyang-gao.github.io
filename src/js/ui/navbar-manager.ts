@@ -298,12 +298,46 @@ export class NavbarManager {
     });
   };
 
+  /* ---------- 滚动期 DOM 缓存 ----------
+     滚动回调以 rAF 频率触发，querySelector 每帧扫树是纯浪费；
+     以下缓存在 SPA 导航后（ajax:navigation）失效重建 */
+  private cachedLogo: HTMLElement | null = null;
+  private logoCacheStale = true;
+  private cachedSearchPanel: HTMLElement | null = null;
+  private searchPanelCacheStale = true;
+
+  /** 首页标题 [LOGO]（缓存，导航后失效） */
+  private getHeadlineLogo(): HTMLElement | null {
+    if (this.logoCacheStale) {
+      this.cachedLogo = document.querySelector<HTMLElement>('#router-view .headline-logo');
+      this.logoCacheStale = false;
+    }
+    return this.cachedLogo;
+  }
+
+  /** 导航栏内联搜索面板（缓存，导航后失效） */
+  private getSearchPanel(): HTMLElement | null {
+    if (this.searchPanelCacheStale) {
+      this.cachedSearchPanel =
+        this.elements.navbar?.querySelector<HTMLElement>('.site-search-panel') ?? null;
+      this.searchPanelCacheStale = false;
+    }
+    return this.cachedSearchPanel;
+  }
+
+  private invalidateScrollCaches(): void {
+    this.logoCacheStale = true;
+    this.searchPanelCacheStale = true;
+    this.cachedLogo = null;
+    this.cachedSearchPanel = null;
+  }
+
   /**
    * 首页标题 [LOGO] 即将滚出屏幕 → 交接给导航栏；回到顶部 → 交还。
    * 用标题 LOGO 的视口位置判定，不依赖导航栏当前是否被收起。
    */
   private checkLogoHandoff(y: number): void {
-    const logo = document.querySelector<HTMLElement>('#router-view .headline-logo');
+    const logo = this.getHeadlineLogo();
     if (!logo || this.logoTransferring) return;
     const top = logo.getBoundingClientRect().top;
     if (!this.logoTransferred && top <= 110 && y > 120) {
@@ -329,9 +363,10 @@ export class NavbarManager {
       this.lastCollapseY = y;
       return;
     }
+    const searchPanel = this.getSearchPanel();
     const busy =
       navbar?.classList.contains('active') ||
-      !!navbar?.querySelector('.site-search-panel:not([hidden])') ||
+      (searchPanel ? !searchPanel.hidden : false) ||
       (navbar?.contains(document.activeElement) ?? false);
 
     if (y <= HIDE_AFTER || busy || performance.now() < this.revealHoldUntil) {
@@ -380,6 +415,8 @@ export class NavbarManager {
 
     this.stack.addEventListener(window, 'scroll', this.onScroll, { passive: true });
     this.stack.addEventListener(window, 'resize', this.onResize, { passive: true });
+    // SPA 换页后 router-view 里的 [LOGO] 是新元素，滚动缓存的查询结果全部失效
+    this.stack.addEventListener(window, 'ajax:navigation', () => this.invalidateScrollCaches());
     // 字体、CSS、LOGO 交接或标题长度变化都会改变 navItems 的尺寸，
     // 观察容器尺寸比逐个猜时机更可靠。
     if (this.elements.navItems) {

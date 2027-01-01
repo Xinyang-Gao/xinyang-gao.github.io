@@ -85,6 +85,46 @@ body.has-sky .profile-card {
   pointer-events: none;
 }
 
+/* 薄雾的"呼吸"：极慢的浓度起伏，远处像有一层活的空气。
+   动画只调 opacity，基准仍是天气写入的 --sky-haze-opacity */
+@media (prefers-reduced-motion: no-preference) {
+  .sky-haze {
+    animation: sky-haze-breathe 18s ease-in-out infinite;
+  }
+}
+@keyframes sky-haze-breathe {
+  0%, 100% { opacity: calc(var(--sky-haze-opacity, 0.32) * 0.82); }
+  50%      { opacity: var(--sky-haze-opacity, 0.32); }
+}
+
+/* ---------- 山谷雾带 ----------
+   贴着地平线上下慢速漂移的几条雾（DOM 由 buildMist 生成）：
+   颜色跟随云色（同时段同调），浓度跟随 --sky-haze-opacity —— 天气越差雾越浓，
+   山脉与天色的交界被彻底糊开，远景因此有了"含在雾里"的层次 */
+.sky-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky-mist-band {
+  position: absolute;
+  left: -18%;
+  width: 136%;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%,
+              color-mix(in srgb, var(--sky-cloud-color) 68%, transparent) 0%,
+              transparent 72%);
+  filter: blur(14px);
+  opacity: calc(var(--sky-haze-opacity, 0.32) * 0.5);
+  animation: sky-mist-drift var(--mist-duration, 70s) ease-in-out infinite alternate;
+  animation-delay: var(--mist-delay, 0s);
+  will-change: transform;
+}
+@keyframes sky-mist-drift {
+  from { transform: translateX(calc(var(--mist-amplitude, 3%) * -1)); }
+  to   { transform: translateX(var(--mist-amplitude, 3%)); }
+}
+
 /* ---------- 星空 ---------- */
 .sky-stars-wrap {
   position: absolute;
@@ -320,7 +360,8 @@ body.has-sky .profile-card {
 
 /* 后台标签页：暂停云朵漂移与阵风动画（由 JS 加 .is-paused） */
 .sky-backdrop.is-paused .sky-cloud,
-.sky-backdrop.is-paused .sky-gust {
+.sky-backdrop.is-paused .sky-gust,
+.sky-backdrop.is-paused .sky-mist-band {
   animation-play-state: paused;
 }
 
@@ -410,6 +451,9 @@ body.has-sky .profile-card {
 @media (prefers-reduced-motion: reduce) {
   .sky-cloud { animation: none; }
   .sky-gust { animation: none; }
+  /* 雾带静止但保留（静态雾仍提供远景朦胧感）；呼吸动画一并停掉 */
+  .sky-mist-band { animation: none; }
+  .sky-haze { animation: none; }
   /* 阵风是纯装饰的横向气流，减弱动效时干脆不显示 */
   .sky-gusts { display: none; }
   .sky-cloud-layer,

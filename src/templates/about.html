@@ -20,15 +20,23 @@
     <meta name="twitter:image" content="{{SITE_URL}}/assets/avatar.webp">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="alternate" type="application/rss+xml" title="高新炀的小站 RSS" href="{{SITE_URL}}/rss.xml">
-    <noscript><style>#loading-overlay{display:none!important}</style></noscript>
+    <noscript><style>#loading-overlay{display:none!important}[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
     <link rel="preconnect" href="https://kit.fontawesome.com" crossorigin>
     <link rel="preconnect" href="https://ka-f.fontawesome.com" crossorigin>
     <link rel="stylesheet" href="/css/core.css">
     <link rel="stylesheet" href="/css/components/loading-overlay.css">
     <link rel="stylesheet" href="/css/components/tooltip.css">
     <link rel="stylesheet" href="/css/pages/about.css">
-    <link rel="stylesheet" href="/css/components/comments.css">
-    <link rel="stylesheet" href="/css/components/github-contrib-graph.css">
+    <!-- 评论区与贡献图都在首屏之下：异步加载这两份 CSS，
+         先用 media="print" 让浏览器并行下载但不阻塞首屏渲染，载入后切回 all。
+         noscript 下直接正常加载；SPA 导航时路由会按 href 重新注入干净的 <link> -->
+    <link rel="stylesheet" href="/css/components/comments.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/css/components/github-contrib-graph.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="/css/components/comments.css">
+        <link rel="stylesheet" href="/css/components/github-contrib-graph.css">
+    </noscript>
+    <link rel="preconnect" href="https://githubgraph.jigyansurout.com" crossorigin>
     <script src="https://kit.fontawesome.com/a3c3c05703.js" crossorigin="anonymous" defer></script>
 </head>
 
@@ -199,7 +207,7 @@
 
                         <div class="skill-tree">
 
-                            <article class="skill-node" data-reveal style="--p: 60;">
+                            <article class="skill-node" data-reveal style="--p: 50;">
                                 <div class="skill-ring">
                                     <svg viewBox="0 0 84 84" aria-hidden="true">
                                         <circle class="skill-ring-track" cx="42" cy="42" r="36"></circle>
@@ -466,7 +474,7 @@
     <div id="footer-placeholder"></div>
 
     <script src="/js/vendor/vercount.min.js" defer></script>
-    <script src="/js/vendor/browser.global.min.js"></script>
+    <script src="/js/vendor/browser.global.min.js" defer></script>
     <script src="/js/entry/main.js" type="module"></script>
     <script type="module" src="/js/pages/about.js"></script>
 </body>

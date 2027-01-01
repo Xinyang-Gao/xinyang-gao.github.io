@@ -39,7 +39,7 @@
   animation: footer-rise 0.55s ease both;
 }
 
-/* 落款短标：接缝线左端的一枚主题色记号 */
+/* 落款短标：接缝线左端的一枚主题色记号，入场时从左画出 */
 .footer-container::before {
   content: "";
   position: absolute;
@@ -48,6 +48,12 @@
   width: 44px;
   height: 2px;
   background: var(--accent-color);
+  transform-origin: left center;
+  animation: footer-tick-in 0.7s 0.2s var(--transition-bounce) backwards;
+}
+@keyframes footer-tick-in {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
 @keyframes footer-rise {

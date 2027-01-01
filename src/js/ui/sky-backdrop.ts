@@ -1233,6 +1233,8 @@ class SkyBackdrop {
     // 山脉插在中景与近景之间，于是中景/远景的云在山后、近景的云在山前。
     this.buildCloudLayers(root, ['far', 'mid']);
     this.buildMountains(root);
+    // 山谷雾带：夹在山脉与近景云之间，雾贴着山脚漂，近景云从雾上过
+    this.buildMist(root);
     this.buildCloudLayers(root, ['near']);
 
     // 降水在近景云之后：雨雪从云底落下来，应该盖住云而不是被云盖住
@@ -1302,6 +1304,26 @@ class SkyBackdrop {
       // 尺寸变了，缓存的位移也要重算
       this.mountainLayers[i].lastTy = Number.NaN;
     }
+  }
+
+  /** 山谷雾带：几条贴着地平线的慢速漂移雾，让山与天的交界不再是一条硬线 */
+  private buildMist(root: HTMLElement): void {
+    const wrap = document.createElement('div');
+    wrap.className = 'sky-mist';
+    const rand = mulberry32(20260301);
+    for (let i = 0; i < 3; i += 1) {
+      const band = document.createElement('span');
+      band.className = 'sky-mist-band';
+      band.style.top = `${lerp(44, 72, rand()).toFixed(1)}%`;
+      band.style.height = `${lerp(10, 22, rand()).toFixed(1)}%`;
+      const duration = lerp(52, 96, rand());
+      band.style.setProperty('--mist-duration', `${duration.toFixed(1)}s`);
+      // 负延迟：出场即处于漂移中的随机相位，与云朵同一手法
+      band.style.setProperty('--mist-delay', `-${(rand() * duration).toFixed(1)}s`);
+      band.style.setProperty('--mist-amplitude', `${lerp(2.5, 5, rand()).toFixed(1)}%`);
+      wrap.appendChild(band);
+    }
+    root.appendChild(wrap);
   }
 
   /** 阵风：几条横向掠过的气流线，只在大风时出现（可见度由 JS 控制） */

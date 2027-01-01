@@ -3,7 +3,7 @@
 
 import { Utils } from '/js/core/core.js';
 import { showDetailDialog } from '/js/ui/detail-dialog.js';
-import { fetchAndReplaceContent } from '/js/router/router.js';
+import { fetchAndReplaceContent, setArticleExpandSource } from '/js/router/router.js';
 
 export function handleListItemClick(e: Event): void {
   const target = e.target as HTMLElement | null;
@@ -53,6 +53,9 @@ export function handleListItemClick(e: Event): void {
     try {
       const full = new URL(itemUrl, window.location.href).href;
       if (full.indexOf(window.location.origin) === 0) {
+        // 登记来源卡片，router 据此做「卡片 → 文章纸面」的形变转场；
+        // 目标不是文章页或浏览器不支持时，router 会自行清理登记
+        setArticleExpandSource(item);
         // 直接调用 router 导出的模块函数，不再依赖 window 全局
         void fetchAndReplaceContent(full, true);
       } else {

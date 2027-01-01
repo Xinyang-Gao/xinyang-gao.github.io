@@ -61,16 +61,50 @@ export function initBackToTop(): void {
    */
   const getThreshold = (): number => Math.min(300, Math.max(150, window.innerHeight * 0.2));
 
+  /**
+   * 文档可滚动区间缓存：滚动回调每帧都读 scrollHeight 会强制布局计算，
+   * 这里只在 resize / 导航 / 图片加载后失效重建（见下方三处失效点）。
+   */
+  let docScrollRange = 0;
+  const refreshDocRange = (): void => {
+    docScrollRange = document.documentElement.scrollHeight - window.innerHeight;
+  };
+  refreshDocRange();
+  window.addEventListener('resize', refreshDocRange, { passive: true });
+  // SPA 换页与懒加载图片都会改变文档高度：load 事件在捕获阶段对每张图片都触发，
+  // 处理器只做一次整数减法，代价可忽略
+  window.addEventListener('ajax:navigation', refreshDocRange);
+  window.addEventListener('load', refreshDocRange, true);
+
+  /** 上一次写入的文本：滚动时绝大多数帧内容不变，跳过无谓的 DOM 写 */
+  let lastLabel = '';
+
   const updateVisibility = (scrollY: number): void => {
     const show = scrollY > getThreshold();
-    btn.classList.toggle('hidden', !show);
+    // hidden 态直接短路：此前每帧都在读 scrollHeight + 写 textContent，
+    // 按钮看不见时这些全是白做的布局读写
+    if (!show) {
+      if (lastLabel !== '') {
+        btn.textContent = '';
+        lastLabel = '';
+      }
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
 
     if (isHovered) {
-      btn.textContent = '↑';
+      if (lastLabel !== '↑') {
+        btn.textContent = '↑';
+        lastLabel = '↑';
+      }
     } else {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const percent = docHeight > 0 ? Math.round((scrollY / docHeight) * 100) : 0;
-      btn.textContent = String(percent);
+      const percent = docScrollRange > 0 ? Math.round((scrollY / docScrollRange) * 100) : 0;
+      const label = String(percent);
+      if (label !== lastLabel) {
+        btn.textContent = label;
+        lastLabel = label;
+      }
     }
   };
   updateVisibilityFn = updateVisibility;
@@ -103,6 +137,9 @@ export function initBackToTop(): void {
   btn._cleanup = (): void => {
     unsubscribe();
     window.removeEventListener('resize', onResize);
+    window.removeEventListener('resize', refreshDocRange);
+    window.removeEventListener('ajax:navigation', refreshDocRange);
+    window.removeEventListener('load', refreshDocRange, true);
     updateVisibilityFn = null;
     backToTopBtn = null;
   };
@@ -132,7 +169,8 @@ function updateTocButton(): void {
       btn.className = 'floating-btn';
       btn.id = 'tocFloatingBtn';
       btn.setAttribute('aria-label', '切换目录');
-      btn.textContent = '📑';
+      // 全站图标统一走 Font Awesome，不用 emoji（与友链页同一约定）
+      btn.innerHTML = '<i class="fas fa-bars-staggered" aria-hidden="true"></i>';
       c.appendChild(btn);
       tocBtn = btn;
       btn.addEventListener('click', () => {

@@ -97,6 +97,19 @@ body::before {
   animation-timing-function: ease;
 }
 
+/* ---------- 文章卡片展开形变 ----------
+   点击文章列表卡片时，来源卡片与文章页 .article-card 挂同名
+   view-transition-name（article-expand），浏览器据名称做「卡片 → 文章纸面」
+   的形变；曲线沿用站点的 spring，让展开带一点回弹的惊喜 */
+::view-transition-group(article-expand) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+::view-transition-old(article-expand),
+::view-transition-new(article-expand) {
+  animation-duration: 0.5s;
+}
+
 /* ---------- 排版 ---------- */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);

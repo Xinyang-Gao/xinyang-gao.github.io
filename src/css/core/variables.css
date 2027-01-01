@@ -83,6 +83,10 @@
   --ground-surface: #ddd6c8;
   --ground-deep: #c6beaf;
   --ground-grass: #8b9e6a;
+  /* 地面之下的土壤细节（页脚）：层理纹理 / 向内的暗角 / 土壤上的次级文字色 */
+  --soil-strata: rgba(35, 35, 31, 0.05);
+  --soil-shade: rgba(35, 35, 31, 0.1);
+  --soil-muted: #57534a;
   /* 天空背景上悬浮文字的可读性描边 */
   --sky-text-shadow: 0 1px 12px rgba(255, 255, 255, 0.55);
 
@@ -226,6 +230,9 @@
   --ground-surface: #2b2733;
   --ground-deep: #17141d;
   --ground-grass: #6d7f4f;
+  --soil-strata: rgba(255, 255, 255, 0.03);
+  --soil-shade: rgba(0, 0, 0, 0.32);
+  --soil-muted: var(--text-secondary);
   --sky-text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
 }
 

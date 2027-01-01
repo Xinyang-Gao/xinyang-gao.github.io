@@ -3,6 +3,7 @@
 
 import { Utils } from '/js/core/core.js';
 import type { PageManager } from '/js/core/page-manager.js';
+import { closeCurrentModal } from '/js/core/modal-base.js';
 import { initNavbar, refreshNavbarTitle, initNavigation } from '/js/ui/navbar-manager.js';
 import type { NavbarManager } from '/js/ui/navbar-manager.js';
 
@@ -534,6 +535,11 @@ async function processContent(
   state.activeStyleIds = [];
   state.activeScriptIds = [];
 
+  // 1.5 导航即关闭打开中的模态框（设置面板 / 外链确认 / 详情弹窗等）：
+  //     否则遮罩 + 容器 + document 级 keydown 监听会跨页残留，
+  //     新页面在遮罩之下被替换，点不动也关不掉（只能 Esc）
+  closeCurrentModal();
+
   // 2. 销毁旧页面逻辑
   await destroyCurrentManager();
   if (isStale()) return false;
@@ -559,9 +565,40 @@ async function processContent(
    * 它是平滑滚动，本就不该被快照捕获）。
    */
   const savedPos = isPopState ? (scrollData ?? (history.state as HistoryState)?.scroll) : null;
+
+  // 文章卡片展开：目标不是文章页（点了别的链接/返回列表）时，
+  // 立即摘除来源卡片的登记，不让形变命名泄到无关转场里
+  if (articleExpandSource && !/^\/articles\/.+\.html$/.test(new URL(url, location.href).pathname)) {
+    articleExpandSource = null;
+  }
+  // 快照捕获前挂名：旧快照里卡片带名称，形变才会从卡片开始；
+  // 来源卡片已脱离 DOM（被之前的导航换掉）则放弃本次形变，只做普通转场
+  if (articleExpandSource && !articleExpandSource.isConnected) {
+    articleExpandSource = null;
+  }
+  if (articleExpandSource) {
+    articleExpandSource.style.viewTransitionName = ARTICLE_EXPAND_NAME;
+  }
+
   await replaceContentWithTransition(content.mainHtml, () => {
     scrollManager.restoreSync(savedPos);
+    // DOM 已替换、新快照尚未捕获：给文章纸面挂上同名，本次转场即「卡片 → 文章」
+    if (articleExpandSource) {
+      document
+        .querySelector<HTMLElement>('.article-card')
+        ?.style.setProperty('view-transition-name', ARTICLE_EXPAND_NAME);
+    }
   });
+
+  // 转场结束（或降级直换、或被判定过期）后一律摘除命名：
+  // 留着会让后续转场把卡片/文章纸面拆成独立快照层，交叉淡化会露馅
+  if (articleExpandSource) {
+    articleExpandSource.style.viewTransitionName = '';
+    articleExpandSource = null;
+    document
+      .querySelector<HTMLElement>('.article-card')
+      ?.style.removeProperty('view-transition-name');
+  }
   if (isStale()) return false;
 
   // 5. 更新元数据
@@ -768,6 +805,18 @@ export async function fetchAndReplaceContent(
     if (currentAbortController === ac) currentAbortController = null;
     if (navId === state.navigationId) state.isProcessing = false;
   }
+}
+
+// ==================== 文章卡片展开转场 ====================
+// 点击文章列表卡片时，来源卡片会登记到下方（list-events 调 setArticleExpandSource）；
+// 若目标是文章页，DOM 替换时给 .article-card 挂上同名 view-transition-name，
+// 浏览器据同一名称做「卡片 → 文章纸面」的形变动画（曲线见 base.css 的 VT 段）。
+const ARTICLE_EXPAND_NAME = 'article-expand';
+let articleExpandSource: HTMLElement | null = null;
+
+/** 由 list-events 在点击文章卡片时登记来源卡片 */
+export function setArticleExpandSource(el: HTMLElement): void {
+  articleExpandSource = el;
 }
 
 function cleanupCache(): void {
