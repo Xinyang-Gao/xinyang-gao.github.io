@@ -1,0 +1,1 @@
+import{t as s}from"./disposable-stack.js";var t=class{constructor(){this.stack=new s}async init(){this.stack=new s,await this.mount()}destroy(){try{this.unmount?.()}catch(t){console.warn("[PageBase] unmount error:",t)}this.stack.dispose(),this.stack=new s}};export{t};

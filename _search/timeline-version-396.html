@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.71.0</title></head><body><main data-pagefind-body><h1>版本 v8.71.0</h1><p>新增 **全宽瀑布流图库页 `/gallery/`**（暂不接入导航栏、页脚与 sitemap）
+  - `src/templates/gallery.html` 只引 `core.css` + `pages/gallery.css`，
+    **不加载 `main.js`**，因此没有导航栏、页脚、侧边栏、音乐播放器与加载遮罩，
+    也不被 SPA 路由接管；容器占满视口宽度，不套 `.container` / 两栏布局
+  - `src/js/pages/gallery.ts` 用「最高图优先投进最矮列」（LPT）分配卡片：
+    卡片高度 = 列宽 ÷ 宽高比；随后把较矮列等比放大一点（上限 1.22 倍，
+    cover 只轻微裁切）补齐列底，避免大片空洞。列数按容器宽度分
+    2 / 3 / 4 / 5 / 6 档且不超过 `ceil(图片数 / 2)`，
+    列数不变时只更新高度、复用图片 DOM 不重排
+  - 宽高比优先取 JSON 的 `width` / `height`（零额外请求），缺失时才发一次
+    带 4 秒超时的图片探测；图片用 `aspect-ratio` 提前占位、`loading=&quot;lazy&quot;`，
+    加载失败显示占位文案，不会让列高塌陷
+  - hover / 键盘 focus 在图片下半部分渐显标题、简介、日期与标签；
+    触屏（无 hover）时信息常显但精简为标题 + 日期（实测浮层仅占卡片 40% 高）；
+    支持 `prefers-reduced-motion`
+  - 数据来自 `src/assets/gallery.json` → `/json/gallery.json`，字段见 README 7.6；
+    附带 8 张不同比例的示例图 `src/assets/gallery/sample-*.webp`（合计约 53 KB）
+  - 主题通过读同一个 `localStorage` 键 + `prefers-color-scheme` 跟随主站，
+    不 import 任何站点模块，打包体积与主包隔离
+  - `vite.config.mts` 新增独立入口 `js/pages/gallery`；
+    `static_assets.py` 的 `PAGE_TEMPLATES` 新增 `gallery.html` → `gallery/`</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-396"></span><span data-pagefind-meta="date:2026-11-08"></span></main></body></html>

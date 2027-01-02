@@ -1,0 +1,545 @@
+{
+  "index": 9,
+  "count": 40,
+  "start_id": 321,
+  "end_id": 360,
+  "versions": [
+    {
+      "id": 321,
+      "version": "v8.30.2",
+      "date": "2026-09-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "在页脚新增由 custom-icon-badges.demolab.com 提供的 Badge 图片"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 322,
+      "version": "v8.30.3",
+      "date": "2026-09-11",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "timeline：时间线改为按日期卡片分组展示\n - 将原“一条内容一张卡片”改为按 年/月/日 分组，同一天内容合并为一张日期卡片\n - 文章与作品在日期卡片内以子卡片形式展示\n - 版本改为在日期卡片底部以胶囊形式排列，按版本号倒序（新版本在前）\n - 点击版本胶囊可在日期卡片底部展开详情，同一卡片同时只显示一个版本详情\n - 同步调整 timeline.css 样式以适配新的卡片结构"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 323,
+      "version": "v8.31.0",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "统一工具函数、修复缺陷、移除冗余\n - 统一 escapeHtml 至 Utils.escapeHtml，删除 detail-dialog、image-viewer、jump-dialog、404、home-manager、search-render 等文件中的重复实现\n - 修复 initNavbar 返回类型，使 app-initializer 能正确调用 playEntranceAnimation，恢复导航栏入场动画\n - 在 CONFIG 中新增 BREAKPOINTS，统一移动端断点判断（navbar-manager、article、button-manager 等）\n - 修复 DataService.warmup 中 this 指向错误（误用 getInstance）\n - 简化 StorageController，移除 Cookie 同意相关逻辑；同步简化 clarity.ts 和 app-initializer.ts 中的同意处理\n - 删除未使用的私有方法（article.ts 的 escapeHtml）和冗余导入"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 324,
+      "version": "v8.32.0",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "抽取 theme-controller 与 modal-base，引入 DisposableStack 和 ScrollDispatcher\n - 新增 /js/core/theme-controller.ts：集中管理主题模式（auto/light/dark），迁移旧存储键，统一派发 themeChanged 事件，替换 app-initializer、theme.ts、settings.ts、404.ts 中的重复逻辑\n - 新增 /js/core/modal-base.ts：提供模态框通用生命周期（遮罩、Esc、点击遮罩关闭、入场/退场动画），detail-dialog 和 jump-dialog 基于它重构，消除重复的关闭与动画代码\n - 新增 /js/core/disposable-stack.ts：集中管理事件监听、定时器、Observer 的释放，避免手动维护 cleanupFns 数组\n - 新增 /js/core/scroll-dispatcher.ts：全局单例滚动事件分发，rAF 节流，多订阅者共享，替代 article.ts、button-manager.ts 中多处独立 scroll 监听\n - 改造 article.ts、button-manager.ts：使用 DisposableStack 清理资源，使用 ScrollDispatcher 监听滚动，删除冗余 handler 字段与手动清理逻辑\n - 改造 detail-dialog.ts、jump-dialog.ts：基于 modal-base 重构，保留原有交互细节（锚点动画、倒计时、点击跳转）\n - 改造 app-initializer.ts、theme.ts、settings.ts、404.ts：移除重复主题初始化，统一调用 themeController"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 325,
+      "version": "v8.33.0",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "stats：图表逻辑迁移至注册表\n - 新增 js/pages/stats/chart-registry.ts（类型 + 注册接口）\n - 新增 js/pages/stats/charts.ts（8 个图表注册与渲染纯函数）\n - 重写 js/pages/stats-manager.ts，移除 8 个 renderXxxChart 方法\n - 单图表渲染异常隔离，避免整页失败"
+        },
+        {
+          "type": "变更",
+          "description": "data：SW 与 DataService 缓存职责分离，移除 localStorage 层\n - BREAKING CHANGE:\n  - DataService 不再写入 localStorage，\n  - FetchOptions.useStorage 字段已移除。\n - sw.js：删除 stripCacheBusting，新增 forceRefresh 分支，缓存版本升至 v6\n - data-service.ts：仅保留内存缓存 + 并发去重，移除 ?t= 时间戳\n - search-render.ts：DataManager.useCache 语义对齐 forceRefresh\n - settings.ts：clearSWCacheAndReload 同步清空内存缓存"
+        },
+        {
+          "type": "变更",
+          "description": "search：移除 searchWorker，改为同步过滤排序\n - 删除 js/data/searchWorker.ts\n - search-render.ts：内联 filterAndSort / sortByField / parseDateString\n - 移除 Worker 通信开销与 5s 超时兜底\n - 保留 renderToken 竞态保护与分批渲染\n - 这显著增加了文章和作品列表的加载，也顺带修复了加载这些列表是的闪烁问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 326,
+      "version": "v8.33.1",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.20 -> 1.7.22）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 327,
+      "version": "v8.34.0",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "初始化/清理/设置/主题/单例 五项统一重构\n - refactor(core): 拆分 AppInitializer.start() 为四阶段，抽出 scheduleIdle\n - refactor(pages): PageBase 统一 DisposableStack，迁移 6 个页面管理器\n - refactor(settings): 收敛 STORAGE_KEYS 与 isEnabled，删除重复实现\n - refactor(theme): 统一走 themeController.onChange，事件保留为兼容层\n - refactor(data): 移除 DataService.getInstance()，收敛到 dataService 单例\n - fix(router): 修复文章详情分支对 initArticlePage() Promise 的误用"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 328,
+      "version": "v8.35.0",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "core：统一工具函数与导航事件，消除重复实现\n - 在 Utils 中收敛 getTags、parseArticleDate、parseArticleTimestamp、isSameOrigin、renderTags 等公共方法\n - 新增顶层导出 escapeHtml、getTags、parseArticleDate、renderTags、isSameOrigin，方便按需引入\n - 删除 search-render、timeline、charts、loading-overlay-manager 等模块中的本地重复实现\n - 统一 isDev 判定，复用 core 导出的 IS_DEV\n - 新增 onNavigation / dispatchNavigation 集中管理 ajax:navigation 事件订阅，替代散落的独立监听\n - personal-card 移除模块内自动初始化，改由编排器或 onNavigation 统一调度\n - initUIEffects 复用 core.scheduleIdle，移除本地 idle 降级逻辑"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 329,
+      "version": "v8.35.1",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "消除全局依赖与循环依赖，统一类型与接口\n - 移除 `as any` / `declare const window: any`，为 Chart.js 与 `__currentPageManager` 补全类型化全局声明\n - `list-events` 与 `home-manager` 直接 `import { fetchAndReplaceContent }`，不再依赖 `window.fetchAndReplaceContent`\n - `PageManagerRegistry` 支持 `RegExp` 匹配页面路径，移除 `/articles/<slug>` 硬编码分支\n - 将 `initNavigation` / `initMobileMenuToggle` 迁入 `navbar-manager`，解除其与 `router` 的循环依赖\n - 统一主题存储键到 `CONFIG.STORAGE_KEYS.THEME_MODE`，消除散落硬编码\n - `TimelineManager` 暴露 `setRefreshCallback` setter，替代外部 `manager['refreshCallback']` bracket 访问"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 330,
+      "version": "v8.35.2",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "builder：现代化构建引擎并修复并行与增量缺陷\n - engine: 引入 Kahn 拓扑排序分层执行，同批并行、跨批串行\n - engine: state 写入加锁，消除并行竞态；失败不再 break 让批内任务跑完\n - engine: 异常输出完整 traceback，新增 dry-run 预览执行计划\n - base: 新增 dependencies / timeout 属性，update_state 改为 build_state_entry\n - run: 修复 --no-parallel 导致 parallel 恒为 False 的 bug，暴露 --dry-run\n - aggregated: 声明依赖 friend_colors，保证复制时序\n - aggregated: npm 缺失或 Vite 失败时不再回退复制 .ts、不中断构建，仅报错\n - friend_colors: 移除重复的模块 docstring，简化颜色选择逻辑"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 331,
+      "version": "v8.36.0",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "收拢初始化流程并统一工具函数与数据服务\n - 所有模块初始化统一由 AppInitializer 编排，移除各文件末尾的 DOMContentLoaded / ajax:navigation 自动初始化副作用\n - 导航后刷新集中到 AppInitializer.initNavigationHandlers()，各模块改用 onNavigation 订阅，不再裸用 addEventListener\n - 删除 page-utils.ts，工具函数收敛至 core.Utils，运行时行为迁至新建 page-runtime.ts\n - data-service 泛型化 + 类型化，新增 types/data.ts 领域类型\n - about 页改为 PageBase 子类；friends 页移除单例与工厂\n - settings / personal-card / button-manager / site-state / timeline 移除自动初始化与导航订阅"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 332,
+      "version": "v8.36.1",
+      "date": "2026-09-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "提升依赖版本\n - typescript 6.0.3 -> 7.0.2\n - vite 8.1.1 -> 8.3.0\n - vite.config.ts -> vite.config.mts"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 333,
+      "version": "v8.36.2",
+      "date": "2026-09-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.22 -> 1.7.24）"
+        },
+        {
+          "type": "修复",
+          "description": "修复 theme-controller.ts 未导入 Utils 导致生产环境无法进入网站的 BUG"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 334,
+      "version": "v8.37.0",
+      "date": "2026-09-19",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构加载覆盖层，优化动画和布局"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 335,
+      "version": "v8.37.1",
+      "date": "2026-09-19",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "将网站页脚的流量计数显示从 [Vercount](https://www.vercount.one) 改为 [FakeICP](https://fakeicp.top)"
+        },
+        {
+          "type": "变更",
+          "description": "美化页脚布局"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 336,
+      "version": "v8.37.2",
+      "date": "2026-09-19",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "计算最后更新时间未把代码更新计入"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 337,
+      "version": "v8.37.3",
+      "date": "2026-09-24",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.24 -> 2.0.9）并适配相应的类名变化\n - JS 大小减少约 20Kb\n - CSS 大小减少约 8Kb"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 338,
+      "version": "v8.37.4",
+      "date": "2026-09-24",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "mouse-effects：重构自定义光标以对齐 cursor-fx 3.0.0 并优化性能"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 339,
+      "version": "v8.38.0",
+      "date": "2026-09-25",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "image-viewer：新增 FLIP 打开/关闭动画并优化查看器性能"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 340,
+      "version": "v8.38.1",
+      "date": "2026-09-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "简洁化隐私政策和404页"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 341,
+      "version": "v8.38.2",
+      "date": "2026-09-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "移除页脚没什么作用的探索板块并替换为版权信息"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 342,
+      "version": "v8.39.0",
+      "date": "2026-09-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重写关于页"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 343,
+      "version": "v8.39.1",
+      "date": "2026-09-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化 tooltip 切换动画"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 344,
+      "version": "v8.39.2",
+      "date": "2026-09-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重写 github-contrib-graph 样式和 tooltip 使其适配网站"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 345,
+      "version": "v8.39.3",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "在页脚添加开源致谢"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 346,
+      "version": "v8.40.0",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加了一个 SVG 绘制动画组件"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 347,
+      "version": "v8.41.0",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "builder：现代化构建系统并修复增量与跨平台缺陷\n - common: 移除 import 期创建目录的副作用，哈希升级为 BLAKE2b，产物统一 LF 换行，日志支持 NO_COLOR / CI\n - config: 新增 BuildConfig 统一承载 force / clean / skip_frontend / offline / strict / parallel 等开关\n - engine: 新增 BuildReport 汇总结果，--clean 清空 dist；修复聚合生成器 frontend_hash 未落盘导致每次都触发 Vite 的问题\n - aggregated: Vite 调用跨平台（npm.cmd + 引号转义）且失败默认中止构建，CSS 并行压缩且内容未变不重写\n - friend_colors: 头像抓取改为带重试的连接池 + 并发，失败降级为默认色，支持 --offline 离线模式\n - frontend: vite.config.mts 基于自身位置解析路径，补全 dev / preview 构建参数；package.json 增加 engines\n - ci: 工作流拆分为 build / deploy 两个作业，版本改用 .python-version / .nvmrc，去掉 --force 改用 --ci 严格模式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 348,
+      "version": "v8.41.1",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "在导航栏和页脚添加 GaoXinYang.svg 及动画"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 349,
+      "version": "v8.42.0",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "builder：非构建资源改为声明式统一管理\n - 新增 static_assets.py：所有“原样复制”的资源由 AssetRule 声明（目录 / glob / 单文件），构建流程不再散落 shutil.copytree 与手工单文件复制\n - src/copy 更名为 src/public：站点根文件（favicon、robots、域名验证）放进即发布，无需改代码\n - src/assets/*.json 自动发布到 dist/json/，新增友链数据 / 主题色不再需要手写复制逻辑\n - 同步改为内容寻址增量复制（size + mtime / 哈希比对），未变化文件不重复写盘；默认排除 .git 等元数据\n - 前端哈希由静态资源规则自动派生，新增规则无需再维护哈希清单\n - friend_colors: 头像抓取失败时保留已有颜色，不再把已缓存的主题色“降级”为灰色\n - ci: 构建前校验 src/assets/friend_colors.json 缓存（缺失即失败），并用 actions/cache 复用头像字节，减少重复网络请求"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 350,
+      "version": "v8.43.0",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "frontend：消除滚动与导航期的重复计算与重复下载\n - article: 标题集合、TOC 条目、文档可滚动区间改为缓存，滚动回调不再每帧 querySelectorAll + getBoundingClientRect 全量扫描\n - article: 高亮项与进度百分比未变化时跳过 DOM 写入，滚动时绝大多数帧不再触碰样式\n - page-runtime: 拆出 showBackgroundImage()，已下载过壁纸时只恢复显示 —— 原来每次 SPA 导航都走 force 分支重新下载一张 Bing UHD 壁纸\n - mouse-effects: 守护用的 MutationObserver 收敛为只观察 body 直接子节点，不再监听整个 documentElement 子树\n - friends-manager: 页面不可见时跳过随机排序，避免后台标签页反复 replaceChildren 重排与头像重解码\n - page-runtime: 站点年龄计时器在 document.hidden 时暂停，回到前台立即补算"
+        },
+        {
+          "type": "变更",
+          "description": "frontend：收敛重复实现并补齐类型与异常兜底\n - core: 新增 safeSession / safeLocal 封装，全站 sessionStorage / localStorage 读写统一走它，无痕模式与配额超限不再抛异常中断流程\n - types/data: 补齐 search-render 引用的 Item 类型（此前该类型并不存在，实际退化为隐式 any），并移除相关的 (a as any) 断言\n - twikoo-manager / clarity: 两个 .ts 文件此前是纯 JS，补全参数类型与 window 全局声明\n - settings: 新增 getNumberSetting() 替换 getSetting(...) as number 的假类型（实际拿到的是字符串 \"110\"）；清理存储相关的函数补齐 try/catch\n - core: CONFIG.EXTERNAL_WHITELIST 与 ui-effects 的私有副本合并为唯一来源，合并时补回 travellings.cn 等此前遗漏的域名\n - image-manager: IS_DEV 改为复用 core 的实现，不再自己判断 hostname\n - router: stale 导航已插入的样式 / 脚本依旧登记到 activeStyleIds，否则下次 unload() 找不到它们，会永久泄漏在 head 中\n - router: 目标页已有在途请求时不再 abort 上一个控制器，否则会取消掉自己正要复用的 Promise\n - core: validateData 的 undefined > 0 改为显式判空；PerformanceMonitor 指标数组改为只保留最近 50 条\n - button-manager: 返回顶部阈值改为每次计算，窗口高度变化后不再沿用初始化时的旧值"
+        },
+        {
+          "type": "修复",
+          "description": "frontend：修复多处影响正常使用与资源回收的缺陷\n - site-state: registerServiceWorker() 改为按 document.readyState 判定，原来无条件挂在 window load 上，而调用时 load 早已触发，生产环境 Service Worker 从未注册成功\n - article: 目录点击写入完整 HistoryState，原来的 pushState(null) 会让 router 的 popstate 走到 location.reload()，点目录后按返回键变成整页刷新\n - article: unmount() 恢复 body 的 overflow，侧边栏开启状态下做 SPA 导航会让新页面滚动永久锁死\n - image-manager: 图片被 a[href] 包裹时不再劫持点击，capture 阶段的 preventDefault + stopPropagation 会整条吞掉事件，导致外链确认弹窗与 SPA 导航失效\n - search-render: 新增 pickItems() 安全取列表，避免字段缺失时 [...data.works] 抛 TypeError；四处 handleSearch() 统一改走带 catch 的 runSearch()\n - stats-manager: Chart.js 加载失败不再 reject 中断 init()，改为布尔降级 + 10s 超时兜底，统计页不再静默空白\n - about: ResizeObserver 降级分支的 window resize 监听改由 DisposableStack 托管，页面销毁后不再持续触发里程碑重排\n - loading-overlay: 更新态的 3s 淡出定时器保存句柄，用户提前点击关闭时清理；点击监听改为幂等绑定\n - tooltip: hide() 的 4 段接力 setTimeout 登记到 hideAnimTimers，destroy() 与 hideImmediate() 现在能真正清掉它们\n - home-manager: 名言请求的 6s 超时定时器在 race 结束后清理；initHomePage() 改为 await init()，不再留下未处理的 Promise 拒绝"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 351,
+      "version": "v8.44.0",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "更新日志分片以减少每次加载的更新日志json大小"
+        },
+        {
+          "type": "变更",
+          "description": "FA Kit 移入 `<head>` 并添加 defer"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 352,
+      "version": "v8.44.1",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化一些CSS"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 353,
+      "version": "v8.45.0",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "articles：文章 frontmatter 新增可选字段 `cover`，填写后作为列表项背景图显示"
+        },
+        {
+          "type": "新增",
+          "description": "works：作品 `metadata.json` 新增可选字段 `cover`（卡片背景）与 `archived`（卡片右上角标记“已归档 · 不再维护”）"
+        },
+        {
+          "type": "变更",
+          "description": "list：文章列表项的发布日期 / 更新日期并入元信息行（作者 · 字数 · 阅读时长 · 发布于 · 更新于），圆点分隔、窄屏自动换行，移除 `.article-dates-top-right`\n - common: 新增 `UNKNOWN_DATE_TEXT` 与 `is_known_date()`，缺失日期整块省略，作品卡片同理不再渲染“未指定日期”"
+        },
+        {
+          "type": "变更",
+          "description": "README 数据格式规范补充 `cover` / `archived` 字段说明"
+        },
+        {
+          "type": "修复",
+          "description": "articles：修复文章列表所有条目都显示“发布于 未指定日期”\n - common: `format_date()` 的 strftime 漏了“月”字（`%Y年%m%d日`），`format_date_iso()` 无法反向解析，日期被统一降级成占位值，并随哈希缓存长期固化在 articles.json 里\n - input_loader: 日期改为先归一化成 ISO 再转展示格式，不再做「格式化 → 反解析」往返；缓存复用时若旧记录日期为占位值则重新解析，无需 `--force` 即可自愈"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 354,
+      "version": "v8.45.1",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "footer：数据卡片右下角的装饰图标改为半透明（0.45，悬停 0.68），并抽出 `--footer-stat-icon-opacity` / `--footer-stat-icon-opacity-hover` 两个变量便于调整"
+        },
+        {
+          "type": "修复",
+          "description": "footer：修复页脚“今日访问 / 累计访问”始终显示 0、趋势图一直转圈\n - router: 页脚由 fetch + innerHTML 注入，浏览器不会执行 innerHTML 写入的 `<script>`，fakeicp widget.js 从未运行；新增 reviveInjectedScripts() 按原属性重建脚本节点后替换占位节点，挂件得以正常拉取数据\n - router: 重建时保留 `data-site` / `data-target`，widget.js 仍可通过 document.currentScript 找到 `#footer-stats-widget` 容器"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 355,
+      "version": "v8.45.2",
+      "date": "2026-09-26",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "修复无刷新导航不支持浏览器前进和后退"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 356,
+      "version": "v8.45.3",
+      "date": "2026-09-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "works：非归档作品统一目录结构与资源命名"
+        },
+        {
+          "type": "变更",
+          "description": "README 补充作品目录约定（文件命名、外链方式、编码要求）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 357,
+      "version": "v8.45.4",
+      "date": "2026-09-27",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "frontend：修复外链拦截与跳转弹窗的一系列缺陷\n - jump-dialog: `querySelector('.avatar-img, .avatar-placeholder')` 只返回文档顺序的第一个元素，友链卡片里占位 div 排在 img 前面，头像照片被整段丢弃，弹窗永远只显示首字母；改为按选择器声明顺序逐个尝试，并跳过已隐藏 / 加载失败的候选\n - jump-dialog: 照片加载失败时才切换到首字母占位（占位默认行内隐藏），不再做「照片压在占位之上」的叠层——叠层缺样式时会变成上下各半、两边都看不全\n - jump-dialog: 原来先 `preventDefault()` 再校验字段，缺少 name 时直接 return，点击被吞掉、链接再也打不开；改为校验通过后才拦截，且 name 缺失时回退到主机名\n - ui-effects: 外链弹窗此前完全不传照片，链接内的头像 / 封面无法显示；现在会带上链接里可用的图片，并从锚点位置放大展开\n - ui-effects: 中键与 Ctrl / Cmd / Shift / Alt 组合点击不再被拦截（本意是新标签页打开），下载链接（`download`）同样放行\n - ui-effects: 弹窗标题不再直接取 `anchor.textContent`（图片链接拿不到名字、卡片链接会把整段描述塞进标题），改为 `data-jump-name` > `title` / `aria-label` > 卡片标题 > 图片 alt > 截断文本 > 主机名\n - ui-effects: 已被 `bindJumpTriggers` 接管的触发器会打上 `data-jump-bound`，替代原先从不生效的 `[data-friend-link=\"true\"]` 判断，避免同一张卡片弹两次"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 358,
+      "version": "v8.45.5",
+      "date": "2026-09-27",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "首页 UAPI 的随机一言未工作"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 359,
+      "version": "v8.45.6",
+      "date": "2026-09-27",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "支持点击页脚数据区打开统计页"
+        },
+        {
+          "type": "修复",
+          "description": "页脚数据区卡片中的图标显示完全不透明"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 360,
+      "version": "v8.45.7",
+      "date": "2026-09-30",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（2.0.9 -> 2.0.12）"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "d9c21984a7a83b78fa67d80a59731cbb"
+}

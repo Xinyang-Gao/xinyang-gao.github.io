@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.33.0</title></head><body><main data-pagefind-body><h1>版本 v8.33.0</h1><p>变更 stats：图表逻辑迁移至注册表
+ - 新增 js/pages/stats/chart-registry.ts（类型 + 注册接口）
+ - 新增 js/pages/stats/charts.ts（8 个图表注册与渲染纯函数）
+ - 重写 js/pages/stats-manager.ts，移除 8 个 renderXxxChart 方法
+ - 单图表渲染异常隔离，避免整页失败 变更 data：SW 与 DataService 缓存职责分离，移除 localStorage 层
+ - BREAKING CHANGE:
+  - DataService 不再写入 localStorage，
+  - FetchOptions.useStorage 字段已移除。
+ - sw.js：删除 stripCacheBusting，新增 forceRefresh 分支，缓存版本升至 v6
+ - data-service.ts：仅保留内存缓存 + 并发去重，移除 ?t= 时间戳
+ - search-render.ts：DataManager.useCache 语义对齐 forceRefresh
+ - settings.ts：clearSWCacheAndReload 同步清空内存缓存 变更 search：移除 searchWorker，改为同步过滤排序
+ - 删除 js/data/searchWorker.ts
+ - search-render.ts：内联 filterAndSort / sortByField / parseDateString
+ - 移除 Worker 通信开销与 5s 超时兜底
+ - 保留 renderToken 竞态保护与分批渲染
+ - 这显著增加了文章和作品列表的加载，也顺带修复了加载这些列表是的闪烁问题</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-325"></span><span data-pagefind-meta="date:2026-09-12"></span></main></body></html>

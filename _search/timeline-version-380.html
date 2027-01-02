@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.58.1</title></head><body><main data-pagefind-body><h1>版本 v8.58.1</h1><p>修复 RSS `pubDate` / `lastBuildDate` 不符合标准 RFC 822
+  - 原写法 `dt.strftime(&quot;%a, %d %b %Y %H:%M:%S GMT&quot;)` 有两个问题：
+    1. **`%a` / `%b` 依赖进程 locale** —— 中文 locale 下会输出「周四」「十月」，那就完全不是 RFC 822 了
+    2. **时间被标成 GMT 但实际写的是本地时间** —— 订阅器会把它当 UTC 解析，时间错 8 小时
+  - 现新增 `rfc822()`：星期/月份改用固定的英文缩写表（与 locale 无关），时区统一输出站点所在的东八区 `+0800`
+  - 实测：35 条 pubDate 全部匹配 `^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} [+-]\d{4}$`，且全部可被 `email.utils.parsedate_to_datetime` 解析（订阅器的标准做法） 修复 RSS 条目排序错误：原来是按**格式化后的字符串**排序，而字符串以星期名开头，等于按星期名的字母序排
+  - 现改为按时间戳排序。实测 35 条已严格按时间倒序（首条 2026-10-01，末条 2024-11-30） 变更 归档目录改用英文命名：`弃用文件夹/自定义鼠标/` → `deprecated/custom-cursor/`</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-380"></span><span data-pagefind-meta="date:2026-10-25"></span></main></body></html>

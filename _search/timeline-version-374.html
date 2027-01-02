@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.54.0</title></head><body><main data-pagefind-body><h1>版本 v8.54.0</h1><p>变更 隐私政策不再有独立页面：`src/templates/privacy.html` 已删除，内容改为 TS 模块 `src/js/data/privacy-content.ts`
+  - 弹窗里按需 `import()` —— 用户不点开就不下载、不解析（实测点击前 `privacy-content.js` 请求为 0，点击后才有）
+  - 内容内置，不存在&quot;取不到&quot;的情况，因此移除了原先退回整页跳转的分支
+  - 顺带更新了两处已过时的文案：本地存储项「背景图开关」→「天空时段 / 天气」；第三方服务移除 Bing 每日壁纸，UAPI 补上天气，并加注&quot;天气按 IP 定位、本地缓存半小时&quot; 变更 页脚入口从 `&lt;a href=&quot;/privacy/&quot;&gt;` 改为 `&lt;button type=&quot;button&quot; data-privacy-dialog&gt;`
+  - 独立页面已不存在，留一个会 404 的链接反而是错的；新增 `.legal-link-button` 抹平按钮默认外观，与旁边的 legal-link 视觉一致并补了 `:focus-visible` 焦点环 变更 构建：`builder/static_assets.py` 移除 `privacy.html` 映射，`builder/generators/aggregated.py` 的 sitemap 移除 `/privacy/` 条目</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-374"></span><span data-pagefind-meta="date:2026-10-18"></span></main></body></html>

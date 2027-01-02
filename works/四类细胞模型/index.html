@@ -1,0 +1,2395 @@
+﻿<!doctype html> <html lang="zh-CN"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>细胞模型</title> <link rel="icon" href="data:,"> <style>*{box-sizing:border-box}body,html{height:100%;margin:0}:root{--bg:#ffffff;--panel:#ffffff;--line:#000000;--text:#000000;--dim:#555555;--soft:#f4f5f7;--head:#eeeeee;--accent:#111111;--on-text:#ffffff;--stage:#ffffff;--overlay:rgba(255,255,255,.93);--shadow:0 4px 18px rgba(0,0,0,.08);--ease:cubic-bezier(.22,1,.36,1)}html[data-theme=dark]{--bg:#070b14;--panel:#0d1421;--line:#2b394d;--text:#e6eaf1;--dim:#8d9bb0;--soft:#131d2c;--head:#182436;--accent:#e6eaf1;--on-text:#0b1220;--stage:#070b14;--overlay:rgba(13,20,33,.93);--shadow:0 4px 22px rgba(0,0,0,.5)}body{background:var(--bg);color:var(--text);font-family:sans-serif;font-size:13px;transition:background-color .28s var(--ease),color .28s var(--ease)}#app{display:flex;flex-direction:column;height:100vh}header{border-bottom:1px solid var(--line);padding:5px 10px;font-weight:700;font-size:14px;display:flex;align-items:baseline;gap:10px;background:var(--panel);transition:background-color .28s var(--ease),border-color .28s var(--ease)}header .sub{font-size:10px;font-weight:400;color:var(--dim);letter-spacing:.04em}#toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line);background:var(--panel);transition:background-color .28s var(--ease),border-color .28s var(--ease)}.grp{border:1px solid var(--line);border-radius:3px;padding:3px 6px;display:flex;gap:4px;align-items:center}.grp b{font-weight:400;margin-right:2px;color:var(--dim)}.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:3px 8px;font:inherit;cursor:pointer;transition:background-color .12s var(--ease),color .12s var(--ease),border-color .12s var(--ease),transform .12s var(--ease)}.btn.on{background:var(--accent);color:var(--on-text);border-color:var(--accent)}.btn:hover{border-color:var(--text);transform:translateY(-1px)}.btn:active{transform:translateY(0)}main{display:flex;flex:1;min-height:0}aside{width:208px;min-width:208px;border-right:1px solid var(--line);overflow-y:auto;padding:6px;font-size:11px;line-height:1.4;background:var(--panel);transition:background-color .28s var(--ease),border-color .28s var(--ease)}#sizes{margin:0 0 6px}#sizes summary{cursor:pointer;color:var(--dim)}#sizes table{margin-top:5px}#legendTitle{font-size:10px;color:var(--dim);margin:5px 0 3px}table{border-collapse:collapse;width:100%;font-size:11px}td,th{border:1px solid var(--line);padding:2px 3px;text-align:left}th{background:var(--head)}.lg-item{display:flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:3px;padding:2px 3px;cursor:pointer;animation:legendIn .28s var(--ease);transition:background-color .12s var(--ease),color .12s var(--ease),border-color .12s var(--ease),transform .12s var(--ease)}@keyframes legendIn{from{translate:-8px 0}to{translate:0 0}}.lg-item:hover{border-color:var(--line);transform:translateX(2px)}.lg-item.on{background:var(--accent);color:var(--on-text);border-color:var(--accent);animation:legendIn .28s var(--ease),selPulse 1.8s var(--ease) .3s infinite alternate}@keyframes selPulse{from{box-shadow:inset 0 0 0 0 rgba(128,128,128,0)}to{box-shadow:inset 0 0 0 1px rgba(128,128,128,.32)}}.sw{width:12px;height:12px;border:1px solid var(--line);display:inline-block;flex:none;border-radius:2px}.lg-item.on .sw{border-color:var(--panel)}.lg-name{font-weight:700;white-space:nowrap}#detail{border:1px solid var(--line);border-radius:3px;padding:5px;min-height:38px;font-size:11px;transition:border-color .28s var(--ease);animation:detailIn .28s var(--ease)}@keyframes detailIn{from{translate:0 6px}to{translate:0 0}}#detail .dt{font-weight:700;font-size:12px;margin-bottom:3px}#detail p{margin:2px 0;line-height:1.5}#detail .meta{color:var(--dim)}.note{font-size:11px;color:var(--dim)}#stage{flex:1;position:relative;min-width:0;background:var(--stage);transition:background-color .28s var(--ease)}#stage canvas{display:block;width:100%;height:100%;border:0}#err,#hint,#scalebar{position:absolute;background:var(--overlay);border:1px solid var(--line);border-radius:3px;padding:4px 6px;font-size:11px;color:var(--text);box-shadow:var(--shadow);transition:background-color .28s var(--ease),border-color .28s var(--ease),color .28s var(--ease)}#scalebar{left:12px;bottom:12px}#sb-line{height:8px;border:1px solid var(--line);border-top:none;margin-bottom:2px;transition:width .18s var(--ease),border-color .28s var(--ease)}#hint{right:12px;bottom:12px;line-height:1.5}#err{top:45%;left:50%;transform:translate(-50%,-50%);padding:12px;display:none;font-size:13px}footer{border-top:1px solid var(--line);padding:3px 8px;font-size:10px;display:flex;gap:12px;flex-wrap:wrap;background:var(--panel);color:var(--dim);transition:background-color .28s var(--ease),border-color .28s var(--ease)}footer span{white-space:nowrap}#err,#hint,#scalebar,#stage,#toolbar,aside,body,footer,header{transition:none}#themeFade{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;z-index:99;transition:opacity .22s var(--ease)}#themeFade.on{opacity:.82}#npcInset{position:absolute;right:12px;top:12px;width:296px;z-index:6;background:var(--overlay);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);padding:8px;animation:insetIn .32s var(--ease)}#npcInset[hidden]{display:none}@keyframes insetIn{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}.npc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;margin-bottom:6px;line-height:1.4}.npc-head .sub{font-weight:400;color:var(--dim);font-size:10px}.npc-close{background:0 0;border:1px solid var(--line);border-radius:3px;color:var(--text);cursor:pointer;font:inherit;line-height:1;padding:2px 7px;flex:none;transition:background-color .12s var(--ease)}.npc-close:hover{background:var(--soft)}#npcCanvas{width:100%;height:214px;background:var(--stage);border:1px solid var(--line);border-radius:3px;overflow:hidden}#npcCanvas canvas{display:block;width:100%;height:100%}.npc-cap{font-size:10px;color:var(--dim);line-height:1.55;margin-top:6px}.npc-cap b{color:var(--text);font-weight:700}.npc-key{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;font-size:10px;color:var(--dim)}.npc-key i{display:inline-block;width:8px;height:8px;border-radius:2px;border:1px solid var(--line);margin-right:3px;vertical-align:-1px}@media (prefers-reduced-motion:reduce){*,::after,::before{animation-duration:NaNs!important;animation-iteration-count:1!important;transition-duration:NaNs!important}}</style> <script>try{var p=JSON.parse(localStorage.getItem("cell-model-ui")||"{}"),t=p.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}</script> </head> <body> <div id="themeFade"></div> <div id="app"> <header>四类细胞模型<span class="sub">真实细胞生物学口径 · 分子级细节见独立局部视图</span></header> <div id="toolbar"> <div class="grp"><b>模式</b> <button class="btn on" id="mOverview" title="等比总览">总览</button> <button class="btn" id="mDetail" title="单细胞精看">精看</button> </div> <div class="grp"><b>细胞</b> <button class="btn on" data-cell="animal" title="动物细胞">动物</button> <button class="btn" data-cell="plant" title="植物细胞">植物</button> <button class="btn" data-cell="bacterium" title="细菌">细菌</button> <button class="btn" data-cell="mycoplasma" title="支原体">支原体</button> </div> <button class="btn" id="focusBtn" title="聚焦内膜系统（高亮为开）">内膜系统</button> <button class="btn" id="annoBtn" title="结构标注（高亮为开）">标注</button> <button class="btn" id="resetBtn" title="重置视角">重置</button> <button class="btn" id="roamBtn" title="漫游：按住左键或 W 前进 · Shift / S 后退 · A / D 横移（高亮为开）">漫游</button> <button class="btn" id="themeBtn" title="切换深色 / 浅色，选择会被记住">◐ 深色</button> <button class="btn on" id="motionBtn" title="生物动效强度：关 / 轻 / 常">动效 · 常</button> </div> <main data-pagefind-body data-pagefind-meta="type:作品"> <aside> <details id="sizes"> <summary>尺寸与口径</summary> <table> <tr><th>细胞</th><th>代表值</th><th>相对</th></tr> <tr><td>动物细胞</td><td>约 20 µm</td><td>1×</td></tr> <tr><td>植物细胞</td><td>约 40×30 µm</td><td>2×</td></tr> <tr><td>细菌</td><td>约 2×0.5–0.8 µm</td><td>1/10</td></tr> <tr><td>支原体</td><td>约 0.1–0.3 µm</td><td>1/100</td></tr> </table> <p class="note">1 单位 = 1 µm；最长径 0.2–40 µm，相差约 200 倍。★ 为亚分辨结构的可见性放大。核孔复合体、中心粒与骨架按真实细胞生物学构造绘制；核孔等分子级细节在独立局部视图中单独放大，不与细胞本体共用倍率。点名称可聚焦小细胞。</p> </details> <div id="legendTitle"></div> <div id="legend"></div> <div id="detail">点图例聚焦 · 点结构看详情</div> </aside> <div id="stage"> <div id="scalebar"><div id="sb-line"></div><div id="sb-text">—</div></div> <div id="hint">新乡市第一中学<br>高一二十一班<br>高新炀</div> <div id="err"></div> <div id="npcInset" hidden> <div class="npc-head"><span>核孔复合体<span class="sub"> · 局部结构视图</span></span> <button class="npc-close" id="npcClose" title="关闭">×</button></div> <div id="npcCanvas"></div> <div class="npc-cap"><b>单个 NPC · 独立放大 · 可拖拽旋转</b><br> 左侧核膜上的<b>密排小孔</b>表示分布；这里单独放大<b>其中一个</b>的构造， 两处不共用倍率。局部 +Z 朝胞质侧、−Z 朝核质侧。</div> <div class="npc-key"> <span><i style="background:#f59e0b"></i>C8 支架</span> <span><i style="background:#fbbf24"></i>腔环</span> <span><i style="background:#fb7185"></i>核篮</span> <span><i style="background:#fde047"></i>胞质丝</span> <span><i style="background:#fef3c7"></i>FG 屏障</span> <span><i style="background:#34d399"></i>核质穿梭</span> </div> </div> </div> </main> <footer> <span id="stMode">总览</span> <span id="stUnit">1u=1µm</span> <span>真实结构口径</span> </footer> </div> <script type="importmap"> {"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}} </script> <script type="module"> let THREE, OrbitControls;
+try {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+} catch (e) {
+  const el = document.getElementById('err');
+  el.style.display = 'block';
+  el.innerHTML = '无法加载 Three.js。<br>请联网后刷新。CDN 被拦截时把 importmap 中 <b>cdn.jsdelivr.net</b> 换成 <b>unpkg.com</b>。';
+  throw e;
+}
+
+/* ---------- 固定种子随机：保证每次打开布局一致 ---------- */
+let seed = 20261115;
+function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function rr(a,b){ return a + (b-a)*rnd(); }
+
+/* ---------- 四类细胞代表值（单位 µm；1 场景单位 = 1 µm） ---------- */
+const CELLS = {
+  animal:     { name:'动物细胞', size:'直径约 20 µm',     half:10,  factor:1,   center:[-45,0,0], tip:'约 20 µm' },
+  plant:      { name:'植物细胞', size:'约 40×30 µm',       half:20,  factor:0.5, center:[-5,0,0],  tip:'约 40×30 µm' },
+  bacterium:  { name:'细菌',     size:'约 2×0.5–0.8 µm',  half:1,   factor:10,  center:[25,0,0],  tip:'约 2×0.5–0.8 µm' },
+  mycoplasma: { name:'支原体',   size:'直径约 0.1–0.3 µm', half:0.1, factor:100, center:[50,0,0], tip:'约 0.1–0.3 µm' }
+};
+
+/* ---------- 图例数据 ---------- */
+function L(name,color,real,level,disp,note){ return {name,color,real,level,disp,note,meshes:[]}; }
+/* 口径：真实细胞生物学（冷冻电镜 / 结构生物学共识）。
+   ★ = 亚分辨结构的可见性放大；「确定共识 / 仍有争议 / 教学示意」在详情中标注。 */
+const LEGEND = {
+  animal: [
+    L('细胞膜','#BFD7EA','约 7–10 nm','确定共识','★','磷脂双分子层，细胞的边界。'),
+    L('细胞质','#F6C9AE','膜内基质','底色','底色','核外胶状基质，大分子拥挤度高，细胞器悬浮其中。'),
+    L('细胞核','#D99BD4','直径约 10 µm','确定共识','等比','有双层核膜包被，遗传信息库；核膜在核孔处连续弯折融合。'),
+    L('核仁','#CA8A04','直径约 1–3 µm','确定共识','无膜 · FC/DFC/GC','无界膜，由液-液相分离形成的多相凝聚体：FC 含 rDNA，DFC 致密包裹 FC，GC 为 15–20 nm 前核糖体颗粒密堆。图中深黄颗粒即 GC，整体不描边、不透明。核仁周有异染色质壳贴附。'),
+    L('核孔','#F59E0B','外径约 110 nm · 高约 70 nm','确定共识','C8 复合体 · 密排小孔','核孔复合体 NPC：胞质丝 → 胞质环 → 内环/腔环 → 核质环 → 核篮，沿核膜法向呈 C8 八重对称，人源约 110 MDa。孔缘为内外核膜融合的 Ω 形高曲率环面；中央是 FG 无序蛋白构成的选择性屏障（20/40 nm 两态），没有实心「塞子」；核侧 8 丝收成端环、胞质侧 8 丝开放不闭合。真实体细胞每核约 2000–4000 个。本模型核膜上只画密排小孔表示分布，不放大任何单个孔；点本项会在右上角打开独立局部结构视图，单独放大「其中一个」的 C8 支架、Ω 膜缘、核篮与胞质丝——两处不共用倍率。粉橙细丝是核质侧闭合核篮，亮黄细丝是胞质侧开放丝。'),
+    L('染色质','#6366F1','核小体 ⌀11 nm · 2 m DNA','确定共识','致密团块 + 串珠','间期核内并非散乱细丝：核小体串珠折叠成环与 TAD，占据互不混合的染色体疆域；异染色质贴核周与核仁周形成致密壳。图中团元为染色体疆域级示意，细链为 11 nm 核小体纤维局部放大；核孔正下方留异染色质禁区。30 nm 规则纤维在体内是否普遍存在【仍有争议】，故不画规则螺线管。'),
+    L('线粒体','#F2A65A','⌀0.5–1 × 长 1.5–3 µm','确定共识','约 60 个 ★','有氧呼吸主要场所；双层膜，内膜向内折叠成嵴，嵴外缘与内膜相接。'),
+    L('核膜','#C6A8D8','双层膜 + 核纤层','确定共识','★','内外核膜在核孔缘连续融合；外膜与内质网相连，内核膜下有核纤层网（孔缘处断开）。'),
+    L('粗面内质网','#3E9E8F','扁平囊状','确定共识','核周平行扁囊','与核膜相连，表面附着核糖体，参与蛋白质的合成与加工。'),
+    L('光面内质网','#7FC8B4','分支小管','确定共识','三向连接管网','表面无核糖体，与粗面内质网相连，参与脂质合成。'),
+    L('高尔基体','#E0A24A','扁平囊堆叠','确定共识','弓形扁囊堆 · 有囊泡','对来自内质网的蛋白质进行加工、分类和包装。'),
+    L('运输囊泡','#C98A5E','约 0.1 µm 级','确定共识','★','内质网 → 高尔基体 → 细胞膜。动效中囊泡沿微管定向运输：kinesin 朝 (+) 端外运、dynein 朝 (−) 端回运且更慢更曲折。'),
+    L('核糖体','#2B6A5C','约 25–30 nm','确定共识','★','无膜细胞器，蛋白质合成场所；有游离和附着两种。'),
+    L('溶酶体','#9C89B8','约 0.1–0.5 µm','确定共识','等比','含多种水解酶，能分解衰老损伤的细胞器。'),
+    L('中心体','#C026D3','中心粒 ⌀约 200 nm × 长 400–500 nm','确定共识','9×3 三联微管 · PCM','一对近垂直（非严格 90°）中心粒 + 中心粒周围物质 PCM。中心粒为 9 组三联微管桶（近端三联、远端二联），近端有 SAS-6 车轮体；母中心粒具远端/亚远端附属物，子中心粒没有。微管并非从筒壁长出，而是由 PCM 中的 γ-TuRC 成核并稳定负端——图中所有微管起点都落在 PCM 云内。'),
+    L('细胞骨架','#C026D3','微管 25 nm / 微丝 7 nm / 中间纤维 10 nm','确定共识','三色分档 · 分区结网','紫＝微管（13 条 α/β 微管蛋白原丝围成中空管，由核旁中心体 PCM 成核呈放射状，约半数随后脱离 MTOC 自由交错）；橙＝微丝（肌动蛋白双股螺旋，紧贴质膜下自成皮层网并与应力纤维相连）；青＝中间纤维（无极性、最稳定，自核周笼向质膜结网）。三者互不共点，管径为放大示意。')
+  ],
+  plant: [
+    L('细胞壁','#9FBF6B','纤维素 + 果胶','确定共识','★','对植物细胞起支持和保护作用；模型壁层为可见性示意。'),
+    L('细胞膜','#BFD7EA','约 7–10 nm','确定共识','★','紧贴壁内侧。'),
+    L('细胞质','#CFE6A8','薄层','底色','底色','被中央大液泡挤到边缘。'),
+    L('中央大液泡','#BFE3F2','成熟细胞可达约 90%','确定共识','示意','含细胞液，充盈使细胞坚挺。'),
+    L('细胞核','#D99BD4','约 1–4 µm','确定共识','等比','被液泡挤到贴壁薄层；内有核仁与核孔。'),
+    L('核仁','#CA8A04','直径约 1–3 µm','确定共识','无膜 · FC/DFC/GC','无界膜的三相凝聚体，GC 颗粒密堆；不描边、不画膜。'),
+    L('核孔','#F59E0B','外径约 110 nm','确定共识','C8 复合体 · 抽稀密排','与动物细胞同一套 NPC 构造；核小，按面积抽稀并略缩小示意。点本项打开独立局部结构视图查看单个孔的放大构造。'),
+    L('染色质','#6366F1','核小体 ⌀11 nm','确定共识','致密团块 + 串珠','被中央大液泡挤到边缘的细胞核内，染色质同样呈核周富集的致密疆域与 11 nm 串珠纤维，核仁周有异染色质壳；30 nm 规则纤维体内普遍性【仍有争议】，不绘制。'),
+    L('叶绿体','#3E9B5F','长 3–6 × 厚 2–3 µm','确定共识','约 36 个 ★','光合作用场所，仅绿色部位细胞具有；内部有基粒。'),
+    L('类囊体/基粒','#6BCB77','扁平膜囊堆叠','确定共识','★ 位于叶绿体内','基粒由类囊体堆叠而成，类囊体薄膜上有光合色素。'),
+    L('线粒体','#F2A65A','⌀0.5–1 × 长 1.5–3 µm','确定共识','约 30 个 ★','有氧呼吸主要场所；双层膜，内膜向内折叠成嵴，嵴外缘与内膜相接。'),
+    L('核膜','#C6A8D8','双层膜，有核孔','确定共识','★','外膜与内质网相连。'),
+    L('粗面内质网','#3E9E8F','扁平囊状','确定共识','薄层内平行扁囊','与核膜相连，表面附着核糖体。'),
+    L('光面内质网','#7FC8B4','分支小管','确定共识','三向连接管网','表面无核糖体，与粗面内质网相连。'),
+    L('高尔基体','#E0A24A','扁平囊堆叠','确定共识','多个分散的扁囊堆','与植物细胞壁的形成有关。'),
+    L('运输囊泡','#C98A5E','约 0.1 µm 级','确定共识','★','内质网 → 高尔基体 → 细胞膜 / 细胞壁。'),
+    L('核糖体','#2B6A5C','约 25–30 nm','确定共识','★','无膜细胞器，蛋白质合成场所。'),
+    L('胞间连丝','#8FBF8F','细胞壁上的通道','确定共识','★','相邻植物细胞通过它进行信息交流；穿过细胞壁，为胞外连通结构。'),
+    L('细胞骨架','#C026D3','皮层微管阵列 + 微丝束','确定共识','分散成核 · 无中心体','高等植物细胞没有中心体与中心粒：微管由核被膜、质膜皮层上的分散 γ-TuRC 位点（Augmin 支路成核）生成，间期呈贴膜平行排列的皮层微管阵列并指导纤维素合酶走向；微丝束沿液泡周边驱动胞质环流。')
+  ],
+  bacterium: [
+    L('荚膜','#E3E3E3','部分菌种有','确定共识','晕圈','位于细胞壁外侧；为胞外结构。'),
+    L('细胞壁','#CFB56B','肽聚糖','确定共识','★','主要成分肽聚糖，起支持与保护作用。'),
+    L('细胞膜','#BFD7EA','约 7–10 nm','确定共识','★','紧贴壁内侧。'),
+    L('细胞质','#E9D79A','膜内基质','底色','底色','无膜性细胞器。'),
+    L('拟核','#C79CDB','环状 DNA 超螺旋域','确定共识','花团','无核膜包被、无核小体；环状 DNA 组织成多个超螺旋结构域，图中以互相套连的环示意。'),
+    L('核糖体','#4DAA9B','约 20 nm','确定共识','★','原核细胞唯一的细胞器（70S）。'),
+    L('鞭毛','#9AA0A6','刚性螺旋丝 + 钩子 + 马达','确定共识','★ · 旋转','质子流驱动马达使螺旋丝体绕自身长轴旋转，投影上才呈现「波形向后传播」；逆时针成束前推、顺时针解束翻滚。不是蛇形左右甩动。')
+  ],
+  mycoplasma: [
+    L('细胞膜','#BFD7EA','约 7–10 nm','确定共识','★','无细胞壁，形态多样，膜面缓慢形变示意滑行运动。'),
+    L('细胞质','#D9A5B3','膜内基质','底色','底色','无膜性细胞器。'),
+    L('拟核','#C79CDB','约 0.58 Mb 环状 DNA','确定共识','花团','无核膜包被；基因组约为大肠杆菌的 1/8，超螺旋域数量相应减少。'),
+    L('核糖体','#4DAA9B','约 20 nm','确定共识','★','原核细胞唯一的细胞器，模型绘 1000 个示意。'),
+    L('无细胞壁','#FFFFFF','—','说明','不绘制','直径约 0.1–0.3 µm，最小的细胞；无细胞壁、无鞭毛。')
+  ]
+};
+/* ---------- 场景基础 ---------- */
+const stage = document.getElementById('stage');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.001, 6000);
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias:true });
+} catch (e) {
+  const werr = document.getElementById('err');
+  werr.style.display = 'block';
+  werr.innerHTML = '无法创建 WebGL 画布。<br>请更换浏览器或开启硬件加速后刷新。';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+stage.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = false;
+controls.minDistance = 0.02;
+controls.maxDistance = 3000;
+
+const pickables = [];
+const groups = {};
+const labels = {};
+const annos = [];
+
+
+/* ---------- 主题：手动优先 + localStorage 记忆，无手动时跟随系统 ---------- */
+const THEME_KEY='cell-model-ui';
+const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+const mqReduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+function readPref(){ try{ return JSON.parse(localStorage.getItem(THEME_KEY)||'{}'); }catch(e){ return {}; } }
+function writePref(p){ try{ localStorage.setItem(THEME_KEY,JSON.stringify(p)); }catch(e){} }
+let pref=readPref();
+let theme=pref.theme || (mqDark.matches?'dark':'light');
+const MOTION_LABEL=['动效 · 关','动效 · 轻','动效 · 常'];
+let motionLevel=(pref.motion===undefined)?2:pref.motion;
+function isDark(){ return theme==='dark'; }
+function themeColor(hex){
+  const c=new THREE.Color(hex);
+  if(!isDark()) return c;
+  const h={}; c.getHSL(h);
+  /* 结构语义色相不变，只压缩明度区间，避免暗底发灰/亮底过曝 */
+  return c.setHSL(h.h,Math.min(1,h.s*1.12),0.30+h.l*0.45);
+}
+function cssColor(hex){ return '#'+themeColor(hex).getHexString(); }
+/* 描边比填充更暗一档：半透明膜壳在深色背景下不会被亮线切成网格球 */
+function edgeThemeColor(hex){
+  const c=themeColor(hex);
+  if(isDark()) c.multiplyScalar(0.45);
+  return c;
+}
+const spriteThemes=[];
+const transportPaths=[];
+const ANIM={t:0,nucleoli:[],chromatin:[],flagella:[],vesicles:[],cargo:[],cyclosis:[],membranes:[],pcm:[]};
+function bioSpeed(){
+  if(mqReduce.matches) return 0.15;
+  return motionLevel===0?0:motionLevel===1?0.6:1.0;
+}
+function applySceneTheme(){
+  document.documentElement.setAttribute('data-theme',theme);
+  scene.background=new THREE.Color(isDark()?0x070b14:0xffffff);
+  scene.fog=isDark()?new THREE.Fog(0x070b14,120,760):new THREE.Fog(0xffffff,220,980);
+  scene.traverse(o=>{
+    if(o.isLineSegments && o.material && o.userData){
+      if(o.userData.autoEdge) o.material.color.setHex(isDark()?0x52627a:0x000000);
+      else if(o.userData.rawEdge!==undefined) o.material.color.copy(edgeThemeColor(o.userData.rawEdge));
+    }
+    if((o.isMesh||o.isInstancedMesh) && o.material && o.userData.rawColor!==undefined){
+      const c=themeColor(o.userData.rawColor);
+      /* Fresnel 壳没有 .color，走 uniform；不能给它写 baseColor，
+         否则透视/高亮逻辑会尝试 material.color.set() 而报错 */
+      if(o.userData.rim && o.material.uniforms && o.material.uniforms.uColor){
+        o.material.uniforms.uColor.value.copy(c);
+      } else {
+        o.userData.baseColor='#'+c.getHexString();
+        const sel=S.sel && S.sel.meshes.indexOf(o)>=0;
+        if(!sel && o.material.color) o.material.color.copy(c);
+      }
+    }
+  });
+  spriteThemes.forEach(f=>f());
+  applyNpcTheme();
+  const tb=document.getElementById('themeBtn');
+  if(tb){ tb.textContent=isDark()?'☀ 浅色':'◐ 深色'; tb.classList.toggle('on',isDark()); }
+  const mb=document.getElementById('motionBtn');
+  if(mb){ mb.textContent=MOTION_LABEL[motionLevel]; mb.classList.toggle('on',motionLevel>0); }
+  if(typeof renderLegend==='function'){
+    renderLegend();
+    if(S.sel && S.sel.info.el) S.sel.info.el.classList.add('on');
+  }
+}
+function setTheme(t,animate){
+  const veil=document.getElementById('themeFade');
+  const swap=()=>{ theme=t; pref.theme=t; writePref(pref); applySceneTheme(); };
+  if(animate && !mqReduce.matches){
+    veil.classList.add('on');
+    setTimeout(()=>{ swap(); setTimeout(()=>veil.classList.remove('on'),40); },220);
+  } else swap();
+}
+if(typeof mqDark.addEventListener==='function'){
+  mqDark.addEventListener('change',e=>{ if(!pref.theme) setTheme(e.matches?'dark':'light',true); });
+}
+
+/* ---------- 几何辅助 ---------- */
+function mkMesh(geo, color, o){
+  o = o || {};
+  const op = (o.opacity === undefined) ? 1 : o.opacity;
+  const mat = new THREE.MeshBasicMaterial({
+    color: themeColor(color),
+    transparent: op < 1,
+    opacity: op,
+    side: o.side === undefined ? THREE.DoubleSide : o.side,
+    depthWrite: op >= 1
+  });
+  const m = new THREE.Mesh(geo, mat);
+  if (o.pos) m.position.set(o.pos[0], o.pos[1], o.pos[2]);
+  if (o.rot) m.rotation.set(o.rot[0], o.rot[1], o.rot[2]);
+  if (o.quat) m.quaternion.copy(o.quat);
+  if (o.scale) m.scale.set(o.scale[0], o.scale[1], o.scale[2]);
+  m.renderOrder = (o.renderOrder === undefined) ? 0 : o.renderOrder;
+  if (o.edge !== false){
+    const edgeRaw = (o.edgeColor === undefined) ? null : o.edgeColor;
+    const edgeCol = edgeRaw===null ? (isDark()?0x52627a:0x000000) : edgeThemeColor(edgeRaw);
+    const ln = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo, o.angle === undefined ? 1 : o.angle),
+      new THREE.LineBasicMaterial({ color: edgeCol })
+    );
+    ln.userData = { rawEdge:edgeRaw, autoEdge:edgeRaw===null };
+    ln.renderOrder = m.renderOrder + 0.1;
+    m.add(ln);
+  }
+  m.userData = { rawColor:color, baseColor:'#'+themeColor(color).getHexString() };
+  if (o.info){
+    m.userData.info=o.info; m.userData.level=o.info.level; m.userData.cell=o.cell;
+    /* 半透明外壳/细胞质底色不参与拾取，避免挡住内部细胞器；仍可从图例点选 */
+    const shellLike = op < 0.5 && (m.renderOrder >= 1 || m.renderOrder <= -2);
+    if (o.pick !== false && !shellLike) pickables.push(m);
+    o.info.meshes.push(m);
+    o.info.mesh = o.info.meshes[0];
+  }
+  m.userData.sys = o.sys || 'other';
+  m.userData.keepEdge = !!o.keepEdge;
+  /* 透视模式标记：shell=可半透明的外壳，inner=内部结构，owner=同组归属 */
+  m.userData.shell = !!o.shell;
+  m.userData.inner = !!o.inner;
+  m.userData.owner = o.owner || (o.info ? o.info.name : '');
+  m.userData.xrayOpacity = o.xrayOpacity;
+  m.userData.anim = !!o.anim;
+  m.userData.keepNucleus = !!o.keepNucleus;
+  if (o.parent) o.parent.add(m);
+  return m;
+}
+function sphere(r, color, o){ return mkMesh(new THREE.SphereGeometry(r, (o&&o.seg)||12, (o&&o.seg2)||8), color, o); }
+function ellipsoid(a,b,c,color,o){ const g = new THREE.SphereGeometry(1,(o&&o.seg)||14,(o&&o.seg2)||10); g.scale(a,b,c); return mkMesh(g,color,o); }
+function capsule(r,len,color,o){ return mkMesh(new THREE.CapsuleGeometry(r,len,3,8),color,o); }
+function disc(r,h,color,o){ return mkMesh(new THREE.CylinderGeometry(r,r,h,12),color,o); }
+function torus(R,r,color,o){ return mkMesh(new THREE.TorusGeometry(R,r,6,16),color,o); }
+/* 合并若干几何体，减少 draw call（管网 / 囊泡云） */
+function mergeGeos(list){
+  const gs = list.map(g => g.index ? g.toNonIndexed() : g);
+  let n = 0; gs.forEach(g => n += g.attributes.position.count);
+  const pos = new Float32Array(n*3), nor = new Float32Array(n*3);
+  let o = 0;
+  gs.forEach(g => {
+    pos.set(g.attributes.position.array.subarray(0, g.attributes.position.count*3), o*3);
+    if (g.attributes.normal) nor.set(g.attributes.normal.array.subarray(0, g.attributes.normal.count*3), o*3);
+    o += g.attributes.position.count;
+  });
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor,3));
+  return out;
+}
+/* ---------- 同类结构批量合并：一次 draw call，整组可高亮 ---------- */
+function tubeGeo(pts,r,seg){
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0],p[1],p[2])));
+  return new THREE.TubeGeometry(curve, seg || Math.max(12, pts.length*3), r, 5, false);
+}
+function batchItem(geo,pos,rot,quat){
+  const d = new THREE.Object3D();
+  if (pos) d.position.set(pos[0],pos[1],pos[2]);
+  if (rot) d.rotation.set(rot[0],rot[1],rot[2]);
+  if (quat) d.quaternion.copy(quat);
+  d.updateMatrix();
+  return { geo, matrix:d.matrix };
+}
+function mergeTransformed(list){
+  const gs = list.map(it => {
+    /* 非索引几何（如 ExtrudeGeometry 生成的嵴片）必须 clone：
+       批量项常共用同一个 geo，直接 applyMatrix4 会把变换累加到原对象上，
+       所有片层最终塌缩成一点。索引几何走 toNonIndexed() 本就返回新对象。 */
+    const g = it.geo.index ? it.geo.toNonIndexed() : it.geo.clone();
+    if (it.matrix) g.applyMatrix4(it.matrix);
+    return g;
+  });
+  return mergeGeos(gs);
+}
+function flushBatch(parent,key,name,list,o){
+  if (!list.length) return null;
+  const opt=Object.assign({ parent, cell:key, info:lg(key,name) }, o || {});
+  const col=opt.color || lg(key,name).color;   /* 内部结构可用同色系深色 */
+  return mkMesh(mergeTransformed(list), col, opt);
+}
+
+/* 嵴：由线粒体内膜向内腔折叠形成的环状扇形膜褶。
+   外缘半径 Rout 与内膜壳半径相等 → 嵴与内膜相接；内缘 Rin 是褶皱伸入内腔的末端。
+   片平面转到 XZ（法线沿胶囊长轴 Y），叠放若干片即成一组嵴。 */
+function cristaFan(Rout,Rin,thick){
+  const a1=Math.PI*1.55;                       /* 留约 80° 缺口，呈现 C 形褶皱 */
+  const sh=new THREE.Shape();
+  sh.absarc(0,0,Rout,0,a1,false);
+  sh.absarc(0,0,Rin,a1,0,true);
+  sh.closePath();
+  const g=new THREE.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:false,curveSegments:16});
+  g.translate(0,0,-thick/2);
+  g.rotateX(Math.PI/2);
+  return g;
+}
+
+/* 参数曲面 → 有厚度的膜片；keep(u,w)=false 处裁掉，用于内质网 / 高尔基体扁囊轮廓。
+   保留区边界生成侧壁，因此轮廓边缘是封口的膜缘，不是空洞的破面。 */
+function sheetGeo(fn, nu, nw, thick, keep){
+  const NU=nu+1, NW=nw+1, P=[], N=[];
+  for(let i=0;i<NU;i++){ P.push([]); for(let j=0;j<NW;j++) P[i].push(fn(i/nu,j/nw)); }
+  for(let i=0;i<NU;i++){ N.push([]); for(let j=0;j<NW;j++){
+    const du=new THREE.Vector3().subVectors(P[Math.min(i+1,nu)][j],P[Math.max(i-1,0)][j]);
+    const dw=new THREE.Vector3().subVectors(P[i][Math.min(j+1,nw)],P[i][Math.max(j-1,0)]);
+    const nn=new THREE.Vector3().crossVectors(dw,du);
+    N[i].push(nn.lengthSq()>1e-14?nn.normalize():new THREE.Vector3(0,1,0));
+  }}
+  const h=thick/2, pos=[], idx=[], vid=(i,j,sd)=>(i*NW+j)*2+sd;
+  for(let i=0;i<NU;i++) for(let j=0;j<NW;j++){
+    const p=P[i][j], n=N[i][j];
+    pos.push(p.x+n.x*h,p.y+n.y*h,p.z+n.z*h, p.x-n.x*h,p.y-n.y*h,p.z-n.z*h);
+  }
+  const kept=(i,j)=>(i<0||j<0||i>=nu||j>=nw)?false:(keep?keep((i+0.5)/nu,(j+0.5)/nw):true);
+  for(let i=0;i<nu;i++) for(let j=0;j<nw;j++){
+    if(!kept(i,j)) continue;
+    idx.push(vid(i,j,0),vid(i+1,j,0),vid(i+1,j+1,0), vid(i,j,0),vid(i+1,j+1,0),vid(i,j+1,0));
+    idx.push(vid(i,j,1),vid(i+1,j+1,1),vid(i+1,j,1), vid(i,j,1),vid(i,j+1,1),vid(i+1,j+1,1));
+    if(!kept(i-1,j)){ idx.push(vid(i,j,0),vid(i,j+1,0),vid(i,j+1,1), vid(i,j,0),vid(i,j+1,1),vid(i,j,1)); }
+    if(!kept(i+1,j)){ idx.push(vid(i+1,j,0),vid(i+1,j+1,1),vid(i+1,j+1,0), vid(i+1,j,0),vid(i+1,j,1),vid(i+1,j+1,1)); }
+    if(!kept(i,j-1)){ idx.push(vid(i,j,0),vid(i+1,j,1),vid(i+1,j,0), vid(i,j,0),vid(i,j,1),vid(i+1,j,1)); }
+    if(!kept(i,j+1)){ idx.push(vid(i,j+1,0),vid(i+1,j+1,0),vid(i+1,j+1,1), vid(i,j+1,0),vid(i+1,j+1,1),vid(i,j+1,1)); }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function mkInstances(parent, count, geo, color, sampler, info, cell, sys){
+  const mat = new THREE.MeshBasicMaterial({ color:themeColor(color), side:THREE.DoubleSide });
+  const im = new THREE.InstancedMesh(geo, mat, count);
+  const d = new THREE.Object3D();
+  for (let i=0;i<count;i++){
+    const p = sampler();
+    d.position.set(p[0],p[1],p[2]);
+    d.rotation.set(rnd()*6.28, rnd()*6.28, rnd()*6.28);
+    const s = p[3] || 1;
+    d.scale.set(s,s,s);
+    d.updateMatrix();
+    im.setMatrixAt(i, d.matrix);
+  }
+  im.instanceMatrix.needsUpdate = true;
+  im.userData = { info, level:info.level, cell, rawColor:color,
+                  baseColor:'#'+themeColor(color).getHexString(), sys: sys || 'other' };
+  parent.add(im);
+  pickables.push(im);
+  info.meshes.push(im);
+  info.mesh = info.meshes[0];
+  return im;
+}
+/* 椭球内拒绝采样，可排除一个球形区域 */
+function inEllipsoid(a,b,c,ex){
+  for (let k=0;k<80;k++){
+    const x=rr(-1,1), y=rr(-1,1), z=rr(-1,1);
+    if (x*x+y*y+z*z > 1) continue;
+    const p=[x*a,y*b,z*c];
+    if (ex){
+      const dx=p[0]-ex.c[0], dy=p[1]-ex.c[1], dz=p[2]-ex.c[2];
+      if (dx*dx+dy*dy+dz*dz < ex.r*ex.r) continue;
+    }
+    return p;
+  }
+  return [0,0,0];
+}
+/* 薄壳层采样（液泡外、细胞壁内的细胞质层） */
+function inShell(a,b,c,ia,ib,ic){
+  for (let k=0;k<120;k++){
+    const x=rr(-1,1), y=rr(-1,1), z=rr(-1,1);
+    if (x*x+y*y+z*z > 1) continue;
+    const p=[x*a,y*b,z*c];
+    if ((p[0]*p[0])/(ia*ia)+(p[1]*p[1])/(ib*ib)+(p[2]*p[2])/(ic*ic) < 1) continue;
+    return p;
+  }
+  return [a,0,0];
+}
+function lg(key, name){ return LEGEND[key].find(x => x.name === name); }
+
+/* ---------- 占位采样：给细胞器加最小间距，避免相互穿插 ----------
+   region(p, rRegion)：半径 rRegion 的包围球能否放进允许区域
+   rSpace            ：用于彼此间距判断的占位半径（拉长结构可比包围球小）
+   放不下就返回 null，宁缺勿叠。 */
+function makeScatter(region, obstacles){
+  const GRID=2.4, buckets=new Map(), items=[], obs=(obstacles||[]).slice();
+  const bk=(x,y,z)=>Math.floor(x/GRID)+','+Math.floor(y/GRID)+','+Math.floor(z/GRID);
+  let maxR=0;
+  function ok(p,rSpace,rRegion,gap){
+    if (!region(p,rRegion)) return false;
+    for (const o of obs){
+      const lim=rSpace+o.r+gap, dx=p[0]-o.p[0], dy=p[1]-o.p[1], dz=p[2]-o.p[2];
+      if (dx*dx+dy*dy+dz*dz<lim*lim) return false;
+    }
+    const reach=Math.max(1,Math.ceil((rSpace+maxR+gap)/GRID));
+    const cx=Math.floor(p[0]/GRID), cy=Math.floor(p[1]/GRID), cz=Math.floor(p[2]/GRID);
+    for(let i=-reach;i<=reach;i++) for(let j=-reach;j<=reach;j++) for(let k=-reach;k<=reach;k++){
+      const arr=buckets.get((cx+i)+','+(cy+j)+','+(cz+k));
+      if (!arr) continue;
+      for (const q of arr){
+        const lim=rSpace+q.r+gap, dx=p[0]-q.p[0], dy=p[1]-q.p[1], dz=p[2]-q.p[2];
+        if (dx*dx+dy*dy+dz*dz<lim*lim) return false;
+      }
+    }
+    return true;
+  }
+  return {
+    items,
+    add(sample,rSpace,gap,tries,rRegion){
+      for (let t=0;t<(tries||300);t++){
+        const p=sample();
+        if (!p || !ok(p,rSpace,rRegion===undefined?rSpace:rRegion,gap)) continue;
+        const it={p:p.slice(),r:rSpace};
+        items.push(it); maxR=Math.max(maxR,rSpace);
+        const key=bk(p[0],p[1],p[2]);
+        if (!buckets.has(key)) buckets.set(key,[]);
+        buckets.get(key).push(it);
+        return p;
+      }
+      return null;
+    },
+    obstacle(p,r){ obs.push({p:p.slice(),r}); }
+  };
+}
+/* 球面方向随机（单位向量） */
+function randDir(){
+  let x,y,z;
+  do { x=rr(-1,1); y=rr(-1,1); z=rr(-1,1); } while (x*x+y*y+z*z>1);
+  return new THREE.Vector3(x,y,z).normalize();
+}
+
+/* ================= 内膜系统：内质网 / 高尔基体（真实结构口径） =================
+   · 核膜与粗面内质网相连；粗面内质网为平行扁囊、表面附着核糖体
+   · 片层边缘延续为光面内质网分支小管，向细胞质外周铺展
+   · 内质网形成囊泡运往高尔基体；高尔基体加工分类后再形成囊泡运往细胞膜
+   ========================================================================== */
+const VC = (a,b,c) => new THREE.Vector3(a,b,c);
+function rvec(){ return VC(rr(-1,1),rr(-1,1),rr(-1,1)).normalize(); }
+
+/* 粗面内质网：核周平行扁囊 + 与核膜相连的膜颈 + 附着核糖体（真实结构口径） */
+function buildRER(g,key,center,dirs,opt){
+  const o=Object.assign({baseR:5,levels:4,pitch:0.40,gap0:0.30,W:3.0,H:2.2,thick:0.10,ribo:true},opt||{});
+  const C0=VC(center[0],center[1],center[2]);
+  const col=lg(key,'粗面内质网').color;
+  const rims=[], riboPts=[];
+  for(let s=0;s<dirs.length;s++){
+    const c=dirs[s].clone().normalize();
+    let e1=VC(0,1,0).cross(c); if(e1.lengthSq()<0.08) e1=VC(1,0,0).cross(c); e1.normalize();
+    const e2=c.clone().cross(e1).normalize();
+    /* 膜颈：核膜延续为第一层扁囊 */
+    const neckFn=(u,w)=>C0.clone().addScaledVector(c,o.baseR+0.02+u*o.gap0)
+                        .addScaledVector(e1,(w-0.5)*0.62)
+                        .addScaledVector(e2,Math.sin(u*Math.PI)*0.04);
+    mkMesh(sheetGeo(neckFn,8,6,0.09,null), col,
+      {parent:g,edge:true,angle:55,keepEdge:true,opacity:0.95,renderOrder:6,info:lg(key,'核膜'),cell:key,sys:'endo'});
+
+    for(let L=0;L<o.levels;L++){
+      const rad=o.baseR+o.gap0+L*o.pitch;
+      const keep=(u,w)=>{
+        const dx=(u-0.5)*2, dy=(w-0.5)*2;
+        return Math.pow(Math.abs(dx),4)+Math.pow(Math.abs(dy),4)<=1.0;   /* 圆角矩形板层轮廓 */
+      };
+      const fn=(u,w)=>{
+        const x=(u-0.5)*o.W, y=(w-0.5)*o.H;
+        const curl=0.18*Math.pow(Math.max(0,(Math.abs(x)/(o.W/2)+Math.abs(y)/(o.H/2))*0.7-0.55)/0.45,2);
+        return C0.clone().addScaledVector(c,rad+curl)
+                 .addScaledVector(e1,x).addScaledVector(e2,y)
+                 .addScaledVector(c,-(x*x+y*y)*0.018);   /* 局部弯曲板层，不是球壳 */
+      };
+      mkMesh(sheetGeo(fn,22,18,o.thick,keep), col,
+        {parent:g,edge:true,angle:55,keepEdge:true,opacity:0.95,renderOrder:6,info:lg(key,'粗面内质网'),cell:key,sys:'endo'});
+      /* 胞质面多聚核糖体：成串排列 */
+      if(o.ribo){
+        for(let t=0;t<9;t++){
+          const u0=0.16+0.68*(t%3)/2+rr(-0.03,0.03), w0=0.18+0.64*Math.floor(t/3)/2+rr(-0.03,0.03);
+          for(let k=0;k<7;k++){
+            const u=u0+0.052*k+rr(-0.012,0.012), w=w0+0.035*Math.sin(k*1.3+t)+rr(-0.012,0.012);
+            if(!keep(u,w)) continue;
+            const p=fn(u,w).addScaledVector(c,o.thick/2+0.055);
+            riboPts.push([p.x,p.y,p.z,rr(0.85,1.15)]);
+          }
+        }
+      }
+      [[0.5,0.08],[0.5,0.92],[0.08,0.5],[0.92,0.5]].forEach(([u,w])=>{
+        rims.push({p:fn(u,w).addScaledVector(c,o.thick/2),level:L,stack:s});
+      });
+    }
+  }
+  if(riboPts.length){
+    let i=0;
+    const inst=mkInstances(g,riboPts.length,new THREE.IcosahedronGeometry(0.055,0),lg(key,'核糖体').color,
+      ()=>riboPts[i++],lg(key,'核糖体'),key,'endo');
+    inst.renderOrder=7; inst.material.transparent=true; inst.material.opacity=0.98; inst.material.depthWrite=false;
+    inst.userData.keepNucleus=true;   /* 附着在扁囊上，不能被后处理搬离内质网 */
+  }
+  return rims;
+}
+
+/* 光面内质网：片层边缘发出的三向连接管网 + 皮层网络（真实结构口径） */
+function buildSER(g,key,center,baseR,cellR,rims,limit,opt){
+  const o=Object.assign({branches:22,ringCount:5},opt||{});
+  const C0=VC(center[0],center[1],center[2]);
+  const col=lg(key,'光面内质网').color, geos=[];
+  const clamp=(p)=>{
+    if(limit) return limit(p);
+    const d=p.clone().sub(C0), L=d.length();
+    if(L>cellR-0.90) p.copy(C0).addScaledVector(d.normalize(),cellR-0.90);
+    if(L<baseR+0.6)  p.copy(C0).addScaledVector(d.normalize(),baseR+0.6);
+    return p;
+  };
+  for(let i=0;i<o.branches;i++){
+    const st=rims[(i*3)%rims.length].p.clone();
+    let p=st.clone(), d=st.clone().sub(C0).normalize().add(rvec().multiplyScalar(0.45)).normalize();
+    const pts=[p.clone()];
+    for(let s2=0;s2<5;s2++){
+      d.add(rvec().multiplyScalar(0.5)).normalize();
+      p=p.clone().addScaledVector(d,rr(0.85,1.5));
+      clamp(p); pts.push(p.clone());
+    }
+    geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,0.055,5,false));
+    const mid=pts[2].clone();
+    const side=new THREE.Vector3().crossVectors(d,rvec()).normalize();
+    const q=clamp(mid.clone().addScaledVector(side,rr(0.9,1.6)));
+    geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([mid,mid.clone().lerp(q,0.5),q]),12,0.05,5,false));
+  }
+  /* 皮层内质网：贴近质膜内表面，但留出余量不越界 */
+  for(let k=0;k<o.ringCount;k++){
+    const lat=(k+0.5)/o.ringCount*Math.PI-Math.PI/2, R=cellR-1.10, pts=[];
+    for(let t=0;t<=1.001;t+=0.04){
+      const a=t*Math.PI*2+k*0.9;
+      const L2=R+0.18*Math.sin(a*3+k*1.7)+0.08*Math.cos(a*5-k);
+      const la=lat+0.06*Math.sin(a*2+k);
+      pts.push(C0.clone().add(VC(Math.cos(la)*Math.cos(a),Math.sin(la),Math.cos(la)*Math.sin(a)).multiplyScalar(L2)));
+    }
+    geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,0.05,5,false));
+  }
+  mkMesh(mergeGeos(geos),col,{parent:g,edge:false,info:lg(key,'光面内质网'),cell:key,sys:'endo'});
+}
+
+/* 高尔基体：一叠弓形扁囊 + 两侧运输囊泡（真实结构口径） */
+function buildGolgi(g,key,center,dir,opt){
+  const o=Object.assign({layers:6,diam:2.4,pitch:0.28,thick:0.10,curv:2.2,
+                         cisVes:12,transVes:10,scale:1,longVes:true},opt||{});
+  const gg=new THREE.Group();
+  gg.position.set(center[0],center[1],center[2]);
+  gg.quaternion.setFromUnitVectors(VC(0,0,1),dir.clone().normalize());
+  if(o.scale!==1) gg.scale.setScalar(o.scale);
+  g.add(gg);
+  const R2=o.diam/2;
+  for(let i=0;i<o.layers;i++){
+    const keep=(u,w)=>{
+      const x=(u-0.5)*o.diam, y=(w-0.5)*o.diam;
+      return x*x+y*y<=R2*R2*0.95;                     /* 圆盘轮廓 */
+    };
+    const fn=(u,w)=>{
+      const x=(u-0.5)*o.diam, y=(w-0.5)*o.diam;
+      const r=Math.min(Math.hypot(x,y),o.curv*0.95);
+      const sag=o.curv-Math.sqrt(o.curv*o.curv-r*r);
+      return VC(x,y,i*o.pitch-sag);
+    };
+    mkMesh(sheetGeo(fn,20,20,o.thick,keep),lg(key,'高尔基体').color,
+      {parent:gg,edge:true,angle:55,keepEdge:true,opacity:0.95,renderOrder:6,info:lg(key,'高尔基体'),cell:key,sys:'endo'});
+  }
+  const top=(o.layers-1)*o.pitch;
+  const sagE=o.curv-Math.sqrt(Math.max(0.01,o.curv*o.curv-R2*R2*0.9));
+  /* 所有囊泡统一归「运输囊泡」，且向内收，避免伸出细胞 */
+  const vgeos=[];
+  for(let i=0;i<o.cisVes;i++){
+    const th=rr(0,6.28), rad=rr(0,0.8)*R2;
+    const s=new THREE.SphereGeometry(rr(0.075,0.115),7,5);
+    s.translate(Math.cos(th)*rad,Math.sin(th)*rad,-rr(0.30,0.95)-sagE*0.4);
+    vgeos.push(s);
+  }
+  if(o.longVes) for(let i=0;i<5;i++){
+    const s=new THREE.SphereGeometry(rr(0.07,0.105),6,5);
+    s.translate(rr(-0.35,0.35),rr(-0.35,0.35),-1.45+i*0.20);
+    vgeos.push(s);
+  }
+  for(let i=0;i<o.transVes;i++){
+    const th=rr(0,6.28), rad=rr(0,0.8)*R2;
+    const s=new THREE.SphereGeometry(rr(0.15,0.22),8,6);
+    s.translate(Math.cos(th)*rad,Math.sin(th)*rad,top+rr(0.20,0.65)-sagE*0.35);
+    vgeos.push(s);
+  }
+  if(o.longVes) for(let i=0;i<4;i++){
+    const s=new THREE.SphereGeometry(rr(0.17,0.22),8,6);
+    s.translate(rr(-0.4,0.4),rr(-0.4,0.4),top+0.25+i*0.18);
+    vgeos.push(s);
+  }
+  mkMesh(mergeGeos(vgeos),lg(key,'运输囊泡').color,
+    {parent:gg,edge:false,info:lg(key,'运输囊泡'),cell:key,sys:'endo'});
+  return gg;
+}
+
+
+/* ================= 真实细胞生物学建模 =================
+   依据冷冻电镜 / 结构生物学共识：
+   · NPC    C8 八重对称、胞质环/核质环/内环/腔环、核篮与胞质丝、FG 屏障、Ω 融合膜缘
+   · 中心粒  9×3 三联微管、cartwheel、母子差异、PCM 中的 γ-TuRC 成核（微管不长在筒壁上）
+   · 骨架    微管 25 nm / 微丝 7 nm / 中间纤维 10 nm，皮层与胞质分区，植物无中心体
+   · 染色质  核周与核仁周致密异染色质壳 + 疆域团元 + 11 nm 串珠链，核孔下禁区
+   · 核仁    无膜，FC ⊂ DFC ⊂ GC，表面 15–20 nm 颗粒密堆，禁止任何描边
+   ===================================================================== */
+
+/* 定向 / 非均匀缩放的实例网格：NPC 分布、染色质团元、核仁颗粒共用 */
+function mkOrientedInstances(parent, items, geo, color, info, cell, o){
+  o=o||{};
+  if(!items.length) return null;
+  const op=o.opacity===undefined?1:o.opacity;
+  const mat=new THREE.MeshBasicMaterial({
+    color:themeColor(color), side:THREE.DoubleSide,
+    transparent:op<1, opacity:op, depthWrite:op>=1
+  });
+  const im=new THREE.InstancedMesh(geo,mat,items.length);
+  const d=new THREE.Object3D();
+  items.forEach((it,i)=>{
+    d.position.set(it.p[0],it.p[1],it.p[2]);
+    if(it.q) d.quaternion.copy(it.q); else d.quaternion.identity();
+    if(it.sArr) d.scale.set(it.sArr[0],it.sArr[1],it.sArr[2]);
+    else d.scale.setScalar(it.s===undefined?1:it.s);
+    d.updateMatrix(); im.setMatrixAt(i,d.matrix);
+  });
+  im.instanceMatrix.needsUpdate=true;
+  const bc='#'+themeColor(color).getHexString();
+  im.userData={info,level:info.level,cell,rawColor:color,baseColor:bc,
+    sys:o.sys||'other',inner:!!o.inner,owner:o.owner||'',shell:!!o.shell,
+    keepNucleus:!!o.keepNucleus,anim:!!o.anim,xrayOpacity:o.xrayOpacity};
+  im.renderOrder=o.renderOrder||0;
+  parent.add(im);
+  if(o.pick!==false) pickables.push(im);
+  info.meshes.push(im); info.mesh=info.meshes[0];
+  return im;
+}
+function randQuat(){
+  return new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(0,6.283),rr(0,6.283),rr(0,6.283)));
+}
+/* 噪声球：靠顶点扰动做「凝聚体」不规则轮廓，不产生任何边界描边 */
+function noiseBall(r,detail,amp,freq){
+  const g=new THREE.IcosahedronGeometry(r,detail), p=g.attributes.position, v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i);
+    const n=Math.sin(v.x*freq)*Math.cos(v.y*freq*1.31)+0.6*Math.sin(v.z*freq*0.83);
+    v.multiplyScalar(1+amp*n/Math.max(1e-6,r));
+    p.setXYZ(i,v.x,v.y,v.z);
+  }
+  p.needsUpdate=true; g.computeVertexNormals(); return g;
+}
+
+/* ---------- 核孔复合体：低模（近真实密度）+ 高模（局部放大） ---------- */
+function npcLowGeo(){
+  /* 低模供 2400+ 个实例共用：约 330 三角面/孔，仍能读出 C8 支架、
+     核侧闭合篮与胞质侧开放丝的不对称；分子级细节交给放大体。 */
+  const parts=[];
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const cr=new THREE.OctahedronGeometry(0.020,0);
+    cr.translate(Math.cos(a)*0.055,Math.sin(a)*0.055,0.022); parts.push(cr);
+    const nr=new THREE.OctahedronGeometry(0.018,0);
+    nr.translate(Math.cos(a+Math.PI/8)*0.050,Math.sin(a+Math.PI/8)*0.050,-0.022); parts.push(nr);
+  }
+  parts.push(new THREE.TorusGeometry(0.060,0.008,2,8));
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const p0=VC(Math.cos(a)*0.050,Math.sin(a)*0.050,-0.028);
+    const p1=VC(Math.cos(a)*0.032,Math.sin(a)*0.032,-0.058);
+    const p2=VC(Math.cos(a)*0.028,Math.sin(a)*0.028,-0.078);
+    parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p0,p1,p2]),2,0.0035,2,false));
+    const f0=VC(Math.cos(a)*0.055,Math.sin(a)*0.055,0.028);
+    const f1=VC(Math.cos(a+0.28)*0.078,Math.sin(a+0.28)*0.078,0.066);
+    parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([f0,f1]),2,0.0035,2,false));
+  }
+  const tr=new THREE.TorusGeometry(0.028,0.0035,2,8); tr.translate(0,0,-0.080); parts.push(tr);
+  parts.push(new THREE.OctahedronGeometry(0.028,0));   /* FG 选择性屏障（雾） */
+  return mergeGeos(parts);
+}
+/* 球面 Fibonacci 分布 → 定向实例，轴 = 核膜法向，胞质侧朝 +Z */
+function buildNPCField(parent,key,center,R,count,scale,o){
+  const info=lg(key,'核孔'), items=[], up=VC(0,0,1);
+  for(let i=0;i<count;i++){
+    const y=1-(i+0.5)/count*2, ring=Math.sqrt(Math.max(0,1-y*y)), phi=i*2.3999632297;
+    const n=VC(Math.cos(phi)*ring,y,Math.sin(phi)*ring);
+    items.push({p:[center[0]+n.x*(R+0.03),center[1]+n.y*(R+0.03),center[2]+n.z*(R+0.03)],
+                q:new THREE.Quaternion().setFromUnitVectors(up,n),s:scale||1});
+  }
+  const im=mkOrientedInstances(parent,items,npcLowGeo(),info.color,info,key,
+    {inner:true,owner:'细胞核',keepNucleus:true,sys:'npc',renderOrder:2,pick:false,xrayOpacity:0.32});
+  if(o&&o.reps) { info.reps=o.reps; info.focusR=o.focusR; }
+  return im;
+}
+/* ---------- 独立局部结构视图：单个核孔复合体 ----------
+   与主场景彻底解耦：第二个 renderer / scene / camera，不写 LEGEND.meshes、
+   不进 pickables、不进 ANIM、不参与主场景的透视裁剪。
+   主场景核膜上只保留密排小孔（一套尺度）；这里单独放大「其中一个」的构造，
+   两者不共用倍率，因此不会再出现「核膜上长了一个大孔」。 */
+const NPC_INSET={open:false,renderer:null,scene:null,camera:null,controls:null,
+                 root:null,host:null,cargo:[],t:0,last:0};
+
+function buildNpcModel(parent){
+  const G=new THREE.Group(); parent.add(G);
+  /* 不带 info：所有网格都不挂图例/拾取/透视系统 */
+  const base={parent:G,edge:false};
+
+  /* 局部语境：两片开孔的薄环代表孔所在的那一小片双层核膜。
+     RingGeometry 在 XY 平面，法线 +Z，与孔轴一致；外缘伸到画面外，
+     读起来就是「一片膜上开了个孔」，而不是又一个悬浮零件。 */
+  for(const z of [0.024,-0.024]){
+    mkMesh(new THREE.RingGeometry(0.078,0.15,40,1),'#C6A8D8',
+      Object.assign({},base,{pos:[0,0,z],opacity:0.28,renderOrder:0,pick:false}));
+    mkMesh(new THREE.RingGeometry(0.146,0.154,40,1),'#A98BC0',
+      Object.assign({},base,{pos:[0,0,z],opacity:0.42,renderOrder:0,pick:false}));
+  }
+
+  /* 内外核膜在孔缘连续弯折融合：Lathe 旋转 Ω 形截面，Y 轴 → Z 轴 */
+  const prof=[[0.078,0.022],[0.070,0.022],[0.064,0.020],[0.058,0.010],
+              [0.058,-0.010],[0.064,-0.020],[0.070,-0.022],[0.078,-0.022]]
+              .map(p=>new THREE.Vector2(p[0],p[1]));
+  const lathe=new THREE.LatheGeometry(prof,28); lathe.rotateX(Math.PI/2);
+  mkMesh(lathe,'#C6A8D8',Object.assign({},base,{opacity:0.32,renderOrder:1,pick:false}));
+
+  /* C8 支架：CR / NR 各 8 个 Y 复合物块；IR 8×2 体现内环的 C2 双亚基 */
+  const blocks=[];
+  const put=(geo,r,a,z)=>{ const g=geo.clone(); g.rotateZ(a); g.translate(Math.cos(a)*r,Math.sin(a)*r,z); return g; };
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    blocks.push(put(new THREE.BoxGeometry(0.034,0.020,0.016),0.055,a, 0.026));
+    blocks.push(put(new THREE.BoxGeometry(0.030,0.018,0.014),0.050,a,-0.026));
+    blocks.push(put(new THREE.BoxGeometry(0.026,0.026,0.020),0.042,a, 0));
+    blocks.push(put(new THREE.BoxGeometry(0.020,0.020,0.016),0.042,a+Math.PI/8,0));
+  }
+  mkMesh(mergeGeos(blocks),'#F59E0B',
+    Object.assign({},base,{edge:true,angle:40,edgeColor:0x7C4A03,keepEdge:true,renderOrder:2}));
+  /* 腔环 LR：嵌在 Ω 环面的腔隙里 */
+  mkMesh(new THREE.TorusGeometry(0.066,0.007,5,24),'#FBBF24',
+    Object.assign({},base,{opacity:0.65,renderOrder:2}));
+
+  /* 两侧不对称分色：粉橙＝核质侧核篮（8 丝收敛 + 端环闭合）；
+     亮黄＝胞质侧 8 丝（开放、不闭合）。这是识别 NPC 朝向的第一视觉特征。 */
+  const basket=[], cyto=[];
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    basket.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      VC(Math.cos(a)*0.050,Math.sin(a)*0.050,-0.030),
+      VC(Math.cos(a)*0.036,Math.sin(a)*0.036,-0.062),
+      VC(Math.cos(a)*0.028,Math.sin(a)*0.028,-0.080)]),6,0.0038,3,false));
+    cyto.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      VC(Math.cos(a)*0.055,Math.sin(a)*0.055,0.030),
+      VC(Math.cos(a+0.30)*0.080,Math.sin(a+0.30)*0.080,0.070),
+      VC(Math.cos(a+0.55)*0.092,Math.sin(a+0.55)*0.092,0.086)]),6,0.0038,3,false));
+  }
+  const term=new THREE.TorusGeometry(0.028,0.0038,4,16); term.translate(0,0,-0.082); basket.push(term);
+  mkMesh(mergeGeos(basket),'#FB7185',Object.assign({},base,{renderOrder:2}));
+  mkMesh(mergeGeos(cyto),'#FDE047',Object.assign({},base,{renderOrder:2}));
+
+  /* FG 无序蛋白屏障：半透明雾，绝不用实心「中央栓」 */
+  mkMesh(noiseBall(0.024,2,0.006,26),'#FEF3C7',
+    Object.assign({},base,{opacity:0.14,renderOrder:3,pick:false}));
+  /* 核质穿梭粒子：由独立循环驱动，不占用主场景动画列表 */
+  for(let i=0;i<3;i++){
+    const m=mkMesh(new THREE.SphereGeometry(0.010,8,6),'#34D399',
+      Object.assign({},base,{pick:false,renderOrder:4}));
+    NPC_INSET.cargo.push({mesh:m,phase:i/3});
+  }
+  return G;
+}
+function ensureNpcInset(){
+  const I=NPC_INSET;
+  if(I.renderer) return true;
+  const host=document.getElementById('npcCanvas');
+  let r;
+  try{ r=new THREE.WebGLRenderer({antialias:true}); }
+  catch(e){ return false; }
+  r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  host.appendChild(r.domElement);
+  const sc=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(34,1,0.001,100);
+  cam.position.set(0.18,0.12,0.29); cam.lookAt(0,0,0);
+  const ctl=new OrbitControls(cam,r.domElement);
+  ctl.enableDamping=false; ctl.enablePan=false;
+  ctl.minDistance=0.14; ctl.maxDistance=1.2;
+  ctl.target.set(0,0,0);
+  /* 默认斜侧视：核篮（核质侧）与胞质丝分居左右，C8 环仍呈可辨的椭圆；
+     自动旋转会继续带出正面视角。 */
+  const root=new THREE.Group(); root.rotation.set(-0.15,0.85,0); sc.add(root);
+  buildNpcModel(root);
+  I.renderer=r; I.scene=sc; I.camera=cam; I.controls=ctl;
+  I.root=root; I.host=host;
+  applyNpcTheme();
+  return true;
+}
+function applyNpcTheme(){
+  const I=NPC_INSET; if(!I.renderer) return;
+  I.scene.background=new THREE.Color(isDark()?0x070b14:0xffffff);
+  I.scene.traverse(o=>{
+    if(o.isLineSegments && o.material && o.userData){
+      if(o.userData.autoEdge) o.material.color.setHex(isDark()?0x52627a:0x000000);
+      else if(o.userData.rawEdge!==undefined) o.material.color.copy(edgeThemeColor(o.userData.rawEdge));
+    }
+    if((o.isMesh||o.isInstancedMesh) && o.material && o.material.color &&
+       o.userData.rawColor!==undefined) o.material.color.copy(themeColor(o.userData.rawColor));
+  });
+}
+function npcResize(){
+  const I=NPC_INSET; if(!I.renderer) return;
+  const w=I.host.clientWidth, h=I.host.clientHeight;
+  if(w<1||h<1) return;
+  I.renderer.setSize(w,h,false);
+  I.camera.aspect=w/h; I.camera.updateProjectionMatrix();
+}
+function npcFrame(){
+  const I=NPC_INSET; if(!I.open||!I.renderer) return;
+  const now=performance.now();
+  const dt=I.last?Math.min(0.05,(now-I.last)/1000):0; I.last=now;
+  const sp=bioSpeed();
+  I.t+=dt*sp;
+  I.controls.autoRotate=(sp>0 && motionLevel>0);
+  I.controls.autoRotateSpeed=1.1*sp;
+  I.controls.update();
+  I.cargo.forEach((c,i)=>{
+    const u=(I.t/1.2+c.phase)%1;
+    c.mesh.position.z=-0.075+0.15*u;
+    c.mesh.position.x=Math.sin(u*6.28+i)*0.010;
+    c.mesh.visible=sp>0;
+  });
+  I.renderer.render(I.scene,I.camera);
+}
+function openNpcInset(){
+  if(!ensureNpcInset()) return;
+  const el=document.getElementById('npcInset'); el.hidden=false;
+  NPC_INSET.open=true; NPC_INSET.last=0;
+  npcResize();
+  NPC_INSET.renderer.setAnimationLoop(npcFrame);
+}
+function closeNpcInset(){
+  NPC_INSET.open=false;
+  const el=document.getElementById('npcInset'); if(el) el.hidden=true;
+  if(NPC_INSET.renderer) NPC_INSET.renderer.setAnimationLoop(null);
+}
+
+/* ---------- 核膜边缘光：Fresnel 薄壳 ----------
+   细胞核原来的问题是「要么实心紫球糊住核仁与染色质，要么淡到看不出边界」。
+   这里用一层只在掠射角发亮的薄壳：正面几乎全透、边缘亮一圈，
+   于是核是清晰的一个球，内部仍然看得见。不进图例/拾取系统，纯装饰。 */
+function rimShell(parent,geo,color,strength,pos){
+  const mat=new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, side:THREE.DoubleSide,
+    uniforms:{ uColor:{value:new THREE.Color(color)}, uStrength:{value:strength} },
+    vertexShader:`varying vec3 vN; varying vec3 vV;
+      void main(){
+        vec4 mv=modelViewMatrix*vec4(position,1.0);
+        vN=normalize(normalMatrix*normal);
+        vV=normalize(-mv.xyz);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`uniform vec3 uColor; uniform float uStrength;
+      varying vec3 vN; varying vec3 vV;
+      void main(){
+        float f=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);
+        gl_FragColor=vec4(uColor,(0.02+f*0.45)*uStrength);
+      }`
+  });
+  const m=new THREE.Mesh(geo,mat);
+  if(pos) m.position.set(pos[0],pos[1],pos[2]);
+  m.renderOrder=2;
+  /* keepNucleus 让避核后处理跳过它；无 info 保证高亮/拾取不会去写 material.color */
+  m.userData={rawColor:color,rim:true,anim:false,keepNucleus:true,sys:'endo'};
+  parent.add(m);
+  return m;
+}
+function nuclearRim(parent,key,center,R){
+  return rimShell(parent,new THREE.SphereGeometry(R+0.22,48,32),'#C6A8D8',1,center);
+}
+
+/* ---------- 核仁：无膜三相凝聚体 ---------- */
+function buildNucleolus(parent,key,center,R,fcCount){
+  const info=lg(key,'核仁'), C=VC(center[0],center[1],center[2]);
+  const base={parent,info,cell:key,inner:true,owner:'细胞核',keepNucleus:true,
+              sys:'nucleolus',edge:false,renderOrder:2};
+  /* GC：不透明、无描边、密度靠表面颗粒表达 */
+  const gc=mkMesh(noiseBall(R,3,R*0.05,7),'#CA8A04',Object.assign({},base,{pos:center}));
+  gc.userData.shell=true; gc.userData.inner=false; gc.userData.owner='细胞核';
+  gc.userData.xrayOpacity=0.30; gc.userData.nucleolusGC=true;
+  /* DFC：更不规则的半月形中壳，包住 FC */
+  const dfc=mkMesh(noiseBall(R*0.72,3,R*0.085,9),'#65A30D',Object.assign({},base,
+    {pos:[center[0]+R*0.10,center[1]-R*0.05,center[2]+R*0.06]}));
+  dfc.userData.shell=true; dfc.userData.inner=false; dfc.userData.xrayOpacity=0.45;
+  /* FC：3–5 个低电子密度浅染区；外用 BackSide 球做亮晕，避免「膜」的联想 */
+  for(let i=0;i<(fcCount||4);i++){
+    const a=i*2.399963, r=R*0.34;
+    const p=[center[0]+Math.cos(a)*r,center[1]+Math.sin(a)*r*0.7,center[2]+(i%2?R*0.20:-R*0.20)];
+    mkMesh(new THREE.SphereGeometry(R*0.16,12,10),'#F5F5F4',
+      Object.assign({},base,{pos:p,opacity:0.92,renderOrder:3}));
+    mkMesh(new THREE.SphereGeometry(R*0.20,12,10),'#A3E635',
+      Object.assign({},base,{pos:p,opacity:0.22,side:THREE.BackSide,renderOrder:2,pick:false}));
+  }
+  /* GC 颗粒：15–20 nm 前核糖体颗粒的放大可读表达 */
+  const items=[];
+  for(let i=0;i<820;i++){
+    const y=1-(i+0.5)/820*2, rg=Math.sqrt(Math.max(0,1-y*y)), ph=i*2.399963;
+    const u=VC(Math.cos(ph)*rg,y,Math.sin(ph)*rg);
+    const rr2=R*rr(0.94,1.06);
+    items.push({p:[center[0]+u.x*rr2,center[1]+u.y*rr2,center[2]+u.z*rr2],
+                s:R*0.020*rr(0.7,1.35)});
+  }
+  const grains=mkOrientedInstances(parent,items,new THREE.SphereGeometry(1,5,4),'#EAB308',info,key,
+    {inner:true,owner:'细胞核',keepNucleus:true,sys:'nucleolus',renderOrder:3});
+  if(grains){ grains.userData.shell=true; grains.userData.inner=false;
+    grains.userData.xrayOpacity=0.55; grains.userData.nucleolusGrain=true; }
+  info.reps=[center.slice()]; info.focusR=R*1.7;
+  ANIM.nucleoli.push({dfc,grains,base:1,phase:rnd()*6.28});
+  return C;
+}
+
+/* ---------- 染色质：致密疆域 + 异染色质壳 + 11 nm 串珠链 ---------- */
+function buildChromatin(parent,key,center,R,nucC,nucR,o){
+  const info=lg(key,'染色质'), opt=o||{}, C=VC(center[0],center[1],center[2]);
+  const count=opt.count||1800, base=R*0.048;
+  const euch=[],heter=[];
+  const smooth=(x,a,b)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  for(let i=0;i<count;i++){
+    let p=null,dN=0,r=0;
+    for(let k=0;k<48;k++){
+      const u=randDir(); r=R*Math.cbrt(rnd());
+      if(rnd()>0.14+0.86*smooth(r/R,0.44,0.98)) continue;   /* 核周富集：勾出核的球形边界 */
+      p=[center[0]+u.x*r,center[1]+u.y*r,center[2]+u.z*r];
+      dN=Math.hypot(p[0]-nucC[0],p[1]-nucC[1],p[2]-nucC[2]);
+      if(dN<nucR*1.16) { p=null; continue; }                 /* 核仁内无染色质 */
+      break;
+    }
+    if(!p) continue;
+    const tight=(dN<nucR*1.38)||(r>R*0.82);                  /* 核仁周 / 核周异染色质 */
+    const it={p,q:randQuat(),
+      sArr:[base*rr(0.9,1.8),base*rr(0.65,1.25),base*rr(0.8,1.6)]};
+    (tight?heter:euch).push(it);
+  }
+  const common={inner:true,owner:'细胞核',keepNucleus:true,sys:'chromatin'};
+  const e=mkOrientedInstances(parent,euch,new THREE.IcosahedronGeometry(1,1),'#6C7BC7',info,key,
+    Object.assign({},common,{renderOrder:1}));
+  mkOrientedInstances(parent,heter,new THREE.IcosahedronGeometry(1,1),'#2E2C74',info,key,
+    Object.assign({},common,{renderOrder:1}));
+  if(e) ANIM.chromatin.push(e);
+
+  /* L1：被点选放大后可读的 11 nm 核小体串珠链，zigzag 折返而非平滑曲线 */
+  const beads=[], beadCount=opt.beads||150, step=R*0.036;
+  let cur=VC(center[0]-R*0.34,center[1]+R*0.28,center[2]+R*0.20), dir=rvec();
+  const N=VC(nucC[0],nucC[1],nucC[2]);
+  for(let i=0;i<beadCount;i++){
+    beads.push({p:[cur.x,cur.y,cur.z],s:R*0.018*rr(0.85,1.15)});
+    if(i%6===5) dir.applyAxisAngle(VC(0,1,0),rr(1.05,1.92)).normalize();  /* 60°–110° */
+    cur.addScaledVector(dir,step);
+    const d=cur.clone().sub(C);
+    if(d.length()>R*0.76){ cur.copy(C).add(d.normalize().multiplyScalar(R*0.76)); dir=rvec(); }
+    if(cur.distanceTo(N)<nucR*1.35) dir=rvec();
+  }
+  mkOrientedInstances(parent,beads,new THREE.SphereGeometry(1,7,6),'#A5B4FC',info,key,
+    Object.assign({},common,{renderOrder:2}));
+  mkMesh(tubeGeo(beads.map(b=>b.p),R*0.006),'#4338CA',
+    {parent,edge:false,info,cell:key,inner:true,owner:'细胞核',keepNucleus:true,sys:'chromatin'});
+  info.reps=[beads[0].p.slice()]; info.focusR=R*0.34;
+}
+
+/* ---------- 中心体：9×3 三联微管桶 + cartwheel + PCM/γ-TuRC 成核 ---------- */
+function buildCentrosome(parent,key,center){
+  const info=lg(key,'中心体'), C=VC(center[0],center[1],center[2]);
+  const common={info,cell:key,sys:'cytoskeleton',edge:false};
+  const mtOrigins=[];
+  function centriole(pos,rot,mother){
+    const G=new THREE.Group(); G.position.copy(pos); G.quaternion.copy(rot); parent.add(G);
+    /* A 管（完整 13 原丝）与 B/C 不完整管分色，端面 13 段环直接暗示原丝数 */
+    const tubesA=[], tubesBC=[];
+    for(let i=0;i<9;i++){
+      const a=i*Math.PI*2/9;
+      const rad=VC(Math.cos(a),0,Math.sin(a)), tang=VC(-Math.sin(a),0,Math.cos(a));
+      for(let k=0;k<3;k++){
+        const off=rad.clone().multiplyScalar(0.100).addScaledVector(tang,(k-1)*0.026);
+        const tube=new THREE.CylinderGeometry(0.012,0.012,0.45,8,1,true);
+        if(k===2){ tube.scale(1,0.62,1); tube.translate(0,-0.45*0.19,0); } /* 远端过渡为二联 */
+        tube.rotateX(0.12*k);                                               /* 切向倾斜 */
+        tube.translate(off.x,off.y,off.z);
+        (k===0?tubesA:tubesBC).push(tube);
+        if(k===0){
+          for(const y of [-0.225,0.225]){
+            const ring=new THREE.RingGeometry(0.006,0.012,13);
+            ring.rotateX(Math.PI/2); ring.rotateZ(a); ring.translate(off.x,y,off.z);
+            tubesA.push(ring);
+          }
+        }
+      }
+    }
+    mkMesh(mergeGeos(tubesBC),'#9D174D',Object.assign({},common,{parent:G,keepNucleus:true}));
+    mkMesh(mergeGeos(tubesA),'#F0ABFC',Object.assign({},common,{parent:G,keepNucleus:true}));
+    /* 子中心粒近端画清晰 cartwheel（SAS-6 九重环 + 辐条），母中心粒仅留残迹 */
+    const cw=[new THREE.CylinderGeometry(0.006,0.006,0.022,9)];
+    for(let i=0;i<9;i++){
+      const sp=new THREE.BoxGeometry(0.034,0.004,0.004);
+      sp.rotateY(i*Math.PI*2/9); sp.translate(0,-0.19,0); cw.push(sp);
+    }
+    mkMesh(mergeGeos(cw),'#FBBF24',Object.assign({},common,{parent:G,keepNucleus:true,
+      opacity:mother?0.35:1,angle:40}));
+    if(mother){
+      const ap=[];
+      for(let i=0;i<9;i++){
+        const a=i*Math.PI*2/9, cone=new THREE.ConeGeometry(0.010,0.026,5);
+        cone.rotateZ(-0.42); cone.translate(Math.cos(a)*0.105,0.235,Math.sin(a)*0.105); ap.push(cone);
+        const sub=new THREE.SphereGeometry(0.008,6,5);
+        sub.translate(Math.cos(a)*0.112,0.150,Math.sin(a)*0.112); ap.push(sub);
+      }
+      mkMesh(mergeGeos(ap),'#F472B6',Object.assign({},common,{parent:G,keepNucleus:true}));
+    }
+    return G;
+  }
+  const mG=centriole(C.clone(),new THREE.Quaternion(),true);
+  const sPos=C.clone().add(VC(0.26,-0.10,0.10));
+  /* 子中心粒轴约 79° 偏向相机：端面朝向观察者，9 重对称与近端 cartwheel 才读得出来 */
+  const sRot=new THREE.Quaternion().setFromAxisAngle(VC(1,0,0),-Math.PI*0.44);
+  const sG=centriole(sPos,sRot,false);
+  /* 近端 linker（Rootletin/C-Nap1 纤维） */
+  mkMesh(tubeGeo([[C.x,C.y-0.20,C.z],[C.x+0.11,C.y-0.24,C.z+0.02],[sPos.x,sPos.y-0.10,sPos.z]],0.006),
+    '#F9A8D4',Object.assign({},common,{parent,keepNucleus:true}));
+  /* PCM：电子致密、无膜的蛋白凝聚相；微管负端在此由 γ-TuRC 成核 */
+  const pcm=mkMesh(noiseBall(0.30,2,0.028,11),'#86198F',
+    Object.assign({},common,{parent,pos:center,opacity:0.30,keepNucleus:true,pick:false,
+      shell:true,owner:'中心体',xrayOpacity:0.16}));
+  const hands=[];
+  for(let i=0;i<24;i++){
+    const u=randDir(), st=u.clone().multiplyScalar(0.20).add(C);
+    const en=u.clone().multiplyScalar(rr(0.34,0.52)).add(C);
+    hands.push({geo:tubeGeo([[st.x,st.y,st.z],[(st.x+en.x)/2+rr(-0.03,0.03),
+      (st.y+en.y)/2+rr(-0.03,0.03),(st.z+en.z)/2+rr(-0.03,0.03)],
+      [en.x,en.y,en.z]],0.0035)});
+  }
+  flushBatch(parent,key,'中心体',hands,
+    Object.assign({},common,{edge:false,opacity:0.55,xrayOpacity:0.50}));
+  /* γ-TuRC 环：13–14 重拟对称，全部位于 PCM 体积内 */
+  const gtrc=[];
+  for(let i=0;i<18;i++){
+    const u=randDir(), p=u.clone().multiplyScalar(rr(0.12,0.27)).add(C);
+    const t=new THREE.TorusGeometry(0.012,0.004,5,13); t.rotateX(rr(0,3)); t.rotateY(rr(0,3));
+    t.translate(p.x,p.y,p.z); gtrc.push(t);
+    mtOrigins.push(p.clone());       /* 微管起点必须落在 PCM 云内，而非中心粒筒壁 */
+  }
+  mkMesh(mergeGeos(gtrc),'#F0ABFC',Object.assign({},common,{parent,keepNucleus:true}));
+  info.reps=[center.slice()]; info.focusR=0.85;
+  ANIM.pcm.push({group:pcm,phase:rnd()*6.28});
+  return {mtOrigins,mother:mG,son:sG};
+}
+
+/* ---------- 细胞骨架：三档直径、皮层/胞质分区、植物无中心体 ---------- */
+function buildCytoskeleton(parent,key,opt){
+  const info=lg(key,'细胞骨架');
+  const C=VC(opt.center[0],opt.center[1],opt.center[2]);
+  const N=VC(opt.nucleus[0],opt.nucleus[1],opt.nucleus[2]);
+  const R=opt.cellR, NR=opt.NR, plant=!!opt.plant;
+  const mt=[],mf=[],ifm=[], batch={edge:false,opacity:0.62,renderOrder:-1,sys:'cytoskeleton'};
+  const avoid=(v)=>{
+    const d=v.clone().sub(N), L=d.length();
+    if(L<NR+0.55) v.copy(N).addScaledVector(d.normalize(),NR+0.55);
+    const dc=v.clone().sub(C), Lc=dc.length();
+    if(Lc>R*0.965) v.copy(C).addScaledVector(dc.normalize(),R*0.965);
+    return v;
+  };
+  if(!plant){
+    /* 微管：由 PCM 内 γ-TuRC 起点向外，约 45% 中途脱离 MTOC 自由交错 */
+    const origins=opt.mtOrigins||[];
+    for(let i=0;i<24;i++){
+      const st=origins.length?origins[i%origins.length].clone():C.clone();
+      /* 从核旁 MTOC 向各方向辐射；朝核的那部分由 avoid() 贴着核面绕行，
+         不会被反射成单向扇形 —— 真实间期微管本就遍布整个胞质 */
+      let dir=rvec();
+      const pts=[st.clone()]; let p=st.clone();
+      for(let k=1;k<=7;k++){
+        p=avoid(p.clone().addScaledVector(dir,R*0.135*rr(0.85,1.15)));
+        pts.push(p.clone());
+        if(k===3 && rnd()<0.45) dir.add(rvec().multiplyScalar(0.9)).normalize();  /* 脱离 */
+      }
+      const arr=pts.map(v=>[v.x,v.y,v.z]);
+      mt.push({geo:tubeGeo(arr,0.014)});
+      if(i<5) transportPaths.push(new THREE.CatmullRomCurve3(pts));
+    }
+  } else {
+    /* 高等植物：无中心体，皮层微管沿质膜内侧近似平行阵列 */
+    const A=opt.axes||[R,R,R];
+    for(let i=0;i<40;i++){
+      const lat=-1.15+i*0.058, ph=i*0.87, pts=[];
+      for(let t=0;t<=1.001;t+=0.2){
+        const a=ph+t*0.9, la=lat+0.10*Math.sin(a*2+i);
+        pts.push([Math.cos(la)*Math.cos(a)*A[0]*0.965,
+                  Math.sin(la)*A[1]*0.965,
+                  Math.cos(la)*Math.sin(a)*A[2]*0.965]);
+      }
+      mt.push({geo:tubeGeo(pts,0.010)});
+    }
+    /* 核被膜与皮层上的分散 γ-TuRC 成核位点 */
+    const sites=[];
+    for(let i=0;i<22;i++){
+      const u=randDir(), g=new THREE.OctahedronGeometry(0.045,0);
+      g.translate(opt.nucleus[0]+u.x*(NR+0.08),opt.nucleus[1]+u.y*(NR+0.08),opt.nucleus[2]+u.z*(NR+0.08));
+      sites.push(g);
+    }
+    mkMesh(mergeGeos(sites),'#F0ABFC',
+      {parent,edge:false,info,cell:key,sys:'cytoskeleton',keepNucleus:true});
+    /* 液泡周边的微丝束 → 胞质环流轨道（A9） */
+    const track=[];
+    for(let t=0;t<=1.001;t+=0.04){
+      const a=t*Math.PI*2;
+      track.push(new THREE.Vector3(Math.cos(a)*17.0,Math.sin(a)*11.9,Math.sin(a*2)*2.2));
+    }
+    ANIM.cyclosis.push(new THREE.CatmullRomCurve3(track,true));
+  }
+  /* 微丝：质膜下 0.02–0.06R 皮层壳，双股 36 nm 螺距正弦 */
+  for(let i=0;i<24;i++){
+    const ph=i*0.62, lat=-0.88+i*0.073;
+    for(let strand=0;strand<2;strand++){
+      const pts=[];
+      for(let t=0;t<=1.001;t+=0.055){
+        const a=ph+t*3.3, la=lat+0.055*Math.sin(t*4+ph)+(strand?0.010:-0.010);
+        const rad=R*0.958+0.012*Math.sin(t*Math.PI*18+strand*Math.PI);
+        pts.push([Math.cos(la)*Math.cos(a)*rad,Math.sin(la)*rad,Math.cos(la)*Math.sin(a)*rad]);
+      }
+      mf.push({geo:tubeGeo(pts,0.0035)});
+    }
+  }
+  /* 中间纤维：核周笼 → 质膜的折线放射，不参与动画 */
+  if(!plant){
+    for(let i=0;i<12;i++){
+      const u=randDir(), pts=[];
+      for(let k=0;k<=4;k++){
+        const r=NR+0.60+(R*0.90-NR-0.60)*k/4;
+        const j=rvec().multiplyScalar(0.10);
+        pts.push([N.x+u.x*r+j.x,N.y+u.y*r+j.y,N.z+u.z*r+j.z]);
+      }
+      ifm.push({geo:tubeGeo(pts,0.005)});
+    }
+  }
+  if(mt.length) flushBatch(parent,key,'细胞骨架',mt,Object.assign({},batch,{color:'#C026D3'}));
+  if(mf.length) flushBatch(parent,key,'细胞骨架',mf,Object.assign({},batch,{color:'#F97316'}));
+  if(ifm.length) flushBatch(parent,key,'细胞骨架',ifm,Object.assign({},batch,{color:'#14B8A6'}));
+}
+
+/* ---------- 拟核：环状 DNA 超螺旋域（原核，无核小体、无核膜） ---------- */
+function buildNucleoid(parent,key,center,R,count){
+  const info=lg(key,'拟核'), geos=[];
+  for(let i=0;i<count;i++){
+    const t=new THREE.TorusGeometry(R*rr(0.30,0.70),R*0.045,4,14);
+    t.rotateX(rr(0,3.14)); t.rotateY(rr(0,3.14)); t.rotateZ(rr(0,3.14));
+    t.translate(center[0]+rr(-R*0.55,R*0.55),center[1]+rr(-R*0.55,R*0.55),
+                center[2]+rr(-R*0.55,R*0.55));
+    geos.push(t);
+  }
+  mkMesh(mergeGeos(geos),info.color,
+    {parent,edge:false,opacity:0.58,renderOrder:1,info,cell:key});
+  info.reps=[center.slice()]; info.focusR=R*1.5;
+}
+
+/* ---------- 细菌鞭毛：刚性螺旋丝绕长轴旋转，不是甩动 ---------- */
+function buildFlagella(parent,key){
+  const info=lg(key,'鞭毛');
+  for(let i=0;i<3;i++){
+    const G=new THREE.Group(); parent.add(G);
+    const ph=i*2.1, pts=[];
+    for(let t=0;t<=1.001;t+=0.035){
+      const L=4.0*t;
+      pts.push([-1-L,Math.sin(t*Math.PI*6+ph)*0.13,Math.cos(t*Math.PI*6+ph)*0.13]);
+    }
+    const m=mkMesh(tubeGeo(pts,0.032),info.color,
+      {parent:G,edge:false,info,cell:key,sys:'other',pick:false,anim:true,keepNucleus:true});
+    m.userData.anim=true;
+    ANIM.flagella.push({group:G,phase:ph,dir:1,next:4+rnd()*3});
+  }
+  info.reps=[[-3.2,0,0]]; info.focusR=1.6;
+}
+
+/* ---------- 轻生物动效：统一时钟 ---------- */
+function buildVesicleTraffic(parent,key,cellR){
+  const paths=transportPaths.slice(-5);
+  if(!paths.length) return;
+  const grp=new THREE.Group(); parent.add(grp); grp.userData.anim=true;
+  const geo=new THREE.SphereGeometry(0.10,8,6);
+  for(let i=0;i<Math.min(5,paths.length);i++){
+    const mat=new THREE.MeshBasicMaterial({color:themeColor('#C98A5E'),transparent:true,opacity:0.9});
+    const m=new THREE.Mesh(geo,mat);
+    m.userData={anim:true,rawColor:'#C98A5E',baseColor:'#C98A5E',sys:'endo'};
+    grp.add(m);
+    ANIM.vesicles.push({mesh:m,curve:paths[i],phase:i*0.37,dir:(i%3===0?-1:1)});
+  }
+}
+function buildCyclosis(parent,key){
+  const curves=ANIM.cyclosis.slice();
+  if(!curves.length) return;
+  ANIM.cyclosis.length=0;
+  const geo=new THREE.SphereGeometry(0.22,8,6);
+  for(let i=0;i<4;i++){
+    const mat=new THREE.MeshBasicMaterial({color:themeColor('#3E9B5F'),transparent:true,opacity:0.75});
+    const m=new THREE.Mesh(geo,mat);
+    m.userData={anim:true,rawColor:'#3E9B5F',baseColor:'#3E9B5F',sys:'endo'};
+    parent.add(m);
+    const cv=curves[i%curves.length];
+    ANIM.cyclosis.push({phase:i/4,mesh:m,curve0:cv});
+  }
+}
+function stepAnimations(dt){
+  const sp=bioSpeed();
+  if(sp<=0 || dt<=0) return;
+  const t=(ANIM.t+=dt*sp);
+  /* A7 核仁：DFC ±1.5% 脉动 + GC 颗粒整体密度呼吸，绝不整体旋转 */
+  ANIM.nucleoli.forEach((n,i)=>{
+    const k=1+0.015*Math.sin(t*2*Math.PI/9+n.phase);
+    n.dfc.scale.setScalar(k);
+    if(n.grains) n.grains.scale.setScalar(1+0.004*Math.sin(t*2*Math.PI/5.5+i));
+  });
+  /* A8 染色质极低频呼吸 */
+  ANIM.chromatin.forEach((c,i)=>c.scale.setScalar(1+0.006*Math.sin(t*2*Math.PI/22+i)));
+  /* A2 鞭毛：绕自身长轴旋转；跑-停切换时反向并临时放大振幅 */
+  ANIM.flagella.forEach((f,i)=>{
+    if(t>f.next){ f.dir=-f.dir; f.next=t+4+rnd()*3; }
+    f.group.rotation.x+=f.dir*dt*sp*2*Math.PI/0.25;
+    f.group.scale.set(1,1+f.dir*0.10*Math.sin(t*0.8),1+f.dir*0.10*Math.cos(t*0.8));
+  });
+  /* A1 囊泡沿微管：外运 (+) / 回运 (−)，回运速度取 0.6 倍并带轻微摆动 */
+  const vspeed=S.focus?0.36:0.28;
+  ANIM.vesicles.forEach((v,i)=>{
+    let u=(t*vspeed*(v.dir<0?0.6:1)+v.phase)%1;
+    if(v.dir<0) u=1-u;
+    const p=v.curve.getPointAt(Math.max(0,Math.min(1,u)));
+    v.mesh.position.copy(p);
+    v.mesh.position.y+=0.025*Math.sin(t*3+i);
+    v.mesh.material.opacity=0.22+0.72*Math.min(1,Math.min(u,1-u)*8);
+  });
+  /* A3 核质穿梭：粒子穿过 FG 通道 */
+  ANIM.cargo.forEach((c,i)=>{
+    c.mesh.position.z=-0.10+0.20*((t*0.5+c.phase)%1);
+    c.mesh.material.opacity=0.35+0.55*Math.sin(Math.PI*((t*0.5+c.phase)%1));
+  });
+  /* A9 植物胞质环流 */
+  ANIM.cyclosis.forEach((c,i)=>{
+    if(!c.mesh||!c.curve0) return;
+    c.mesh.position.copy(c.curve0.getPointAt((t*0.09+c.phase)%1));
+  });
+  /* 支原体膜面缓慢形变（滑行运动的教学示意） */
+  ANIM.membranes.forEach((m,i)=>m.mesh.scale.set(
+    1+0.012*Math.sin(t*0.55+i),1+0.009*Math.cos(t*0.47+i*1.3),1+0.011*Math.sin(t*0.61+i*0.7)));
+  /* A10 PCM 触手轻摆：中心粒筒体不动 */
+  ANIM.pcm.forEach((p,i)=>{ p.group.rotation.y=0.02*Math.sin(t*2*Math.PI/14+p.phase); });
+}
+
+/* ---------- 动物细胞（半径 10 µm） ---------- */
+function buildAnimal(){
+  const g = new THREE.Group();
+  const key = 'animal';
+  const nucleus = [2,1,0];
+  const NR = 5;
+  const centrosome = [7.36,3.84,1.76];
+  const GOLGI_DIR = VC(-0.55,-0.75,0.36).normalize();
+  const erDirs=[GOLGI_DIR.clone(), VC(0.90,0.25,0.35).normalize(), VC(-0.25,0.72,-0.65).normalize()];
+  const GOLGI_POS=VC(nucleus[0],nucleus[1],nucleus[2]).addScaledVector(GOLGI_DIR,NR+2.2);
+
+  sphere(10, lg(key,'细胞膜').color, { parent:g, opacity:0.10, renderOrder:3, edge:false, info:lg(key,'细胞膜'), cell:key, seg:16, seg2:10, sys:'endo' });
+  rimShell(g,new THREE.SphereGeometry(9.98,48,32),'#BFD7EA',0.55,null);
+  sphere(9.9, lg(key,'细胞质').color, { parent:g, opacity:0.10, edge:false, renderOrder:-2, info:lg(key,'细胞质'), cell:key, seg:16, seg2:10 });
+  /* 核质只作极淡底色：原来 0.55 的紫球会把核仁、染色质、核孔全糊成一片。
+     核的边界改由两层薄核膜 + 核周致密异染色质壳自然勾出。 */
+  sphere(NR, lg(key,'细胞核').color, { parent:g, pos:nucleus, opacity:0.13, renderOrder:1, edge:false,
+    shell:true, xrayOpacity:0.035, info:lg(key,'细胞核'), cell:key, seg:16, seg2:12, sys:'endo' });
+  nuclearRim(g,key,nucleus,NR);
+  /* 真实结构口径：核仁无膜三相凝聚体；NPC 近真实密度 + 局部放大；染色质致密疆域 */
+  const nucC=[nucleus[0]+0.40,nucleus[1]+0.30,0.40], nucR=0.75;
+  buildNucleolus(g,key,nucC,nucR,4);
+  /* 核膜只留密排小孔，一整套尺度；单个 NPC 的放大构造在点「核孔」图例时
+     由右侧独立局部结构视图呈现，不再往核膜上贴一个放大实体。
+     图例的聚焦代表点取核中心，用于把相机退到整个细胞核视角。 */
+  /* reps 用核心而非核膜一点：点「核孔」时主场景退到整个细胞核视角，
+     只展示核膜上的分布，不做近距透视特写 */
+  buildNPCField(g,key,nucleus,NR,2400,1,{reps:[nucleus],focusR:NR*0.92});
+  buildChromatin(g,key,nucleus,NR,nucC,nucR,{count:3100,beads:130});
+
+  /* ===== 占位采样：细胞器先排布、互不穿插，且生成阶段就在核外 ===== */
+  const animalRegion=(p,r)=>{
+    const dn=Math.hypot(p[0]-nucleus[0],p[1]-nucleus[1],p[2]-nucleus[2]);
+    const dc=Math.hypot(p[0],p[1],p[2]);
+    return dn-r>=6.15 && dc+r<=9.70;          /* 同时避开核与细胞边界 */
+  };
+  const animalSample=()=>{
+    const u=randDir(), R=rr(6.3,9.6);
+    return [u.x*R,u.y*R,u.z*R];
+  };
+  const sc=makeScatter(animalRegion,[
+    {p:[GOLGI_POS.x,GOLGI_POS.y,GOLGI_POS.z],r:2.1},
+    {p:centrosome,r:0.95}
+  ]);
+  /* 线粒体：外膜壳 + 内膜壳 + 由内膜向内折叠的嵴；三者归入同一图例条目。
+     外膜半径 0.40、内膜半径 0.35，嵴片外缘取 0.35 正好贴在内膜上。 */
+  const mitoList=[], mitoMemList=[], mitoInnerList=[], mitoPos=[], mitoQ=[];
+  const MITO_R=0.35;
+  const crista=cristaFan(MITO_R+0.01,0.10,0.05);   /* 外缘略嵌入内膜，避免共面闪烁 */
+  const axis=new THREE.Vector3(0,1,0);
+  for (let i=0;i<60;i++){
+    const p=sc.add(animalSample,0.65,0.15,400);
+    if (!p) break;
+    const rot=[rr(0,3),rr(0,3),rr(0,3)];
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0],rot[1],rot[2]));
+    mitoPos.push(p.slice()); mitoQ.push(q.clone());
+    mitoList.push(batchItem(new THREE.CapsuleGeometry(0.40,0.4,3,8),p,rot));
+    mitoMemList.push(batchItem(new THREE.CapsuleGeometry(MITO_R,0.4,3,8),p,rot));
+    for (let k=0;k<4;k++){
+      const off=new THREE.Vector3(0,(k-1.5)*0.12,0).applyQuaternion(q);  /* 全在圆柱段内 */
+      const w=[p[0]+off.x,p[1]+off.y,p[2]+off.z];
+      /* 相邻嵴的 C 形缺口错开，更像内膜反复折叠 */
+      const tilt=q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis,k*0.8));
+      mitoInnerList.push(batchItem(crista,w,null,tilt));
+    }
+  }
+  flushBatch(g,key,'线粒体',mitoList,{shell:true,xrayOpacity:0.12});
+  flushBatch(g,key,'线粒体',mitoMemList,
+    {shell:true,color:'#E8903F',opacity:0.22,edge:false,pick:false,renderOrder:0,xrayOpacity:0.20});
+  /* 嵴片不勾边：ExtrudeGeometry 分段多，勾边会变成密集砖纹；
+       深橙实色 + 半透明双层膜已能分清 4 片折叠 */
+  flushBatch(g,key,'线粒体',mitoInnerList,
+    {inner:true,color:'#B85C1E',edge:false});
+  const mitoInfo=lg(key,'线粒体'); mitoInfo.reps=mitoPos; mitoInfo.repQuats=mitoQ; mitoInfo.focusR=1.15;
+  /* 溶酶体：30 个 */
+  const lysoList=[];
+  for (let i=0;i<30;i++){
+    const p=sc.add(animalSample,0.32,0.12,400);
+    if (!p) break;
+    lysoList.push(batchItem(new THREE.SphereGeometry(0.3,8,6),p));
+  }
+  flushBatch(g,key,'溶酶体',lysoList);
+  /* 游离核糖体：数量多但颗粒小，只与大细胞器保持间距 */
+  const riboPos=[];
+  for (let i=0;i<1200;i++){
+    const p=sc.add(animalSample,0.05,0.06,80);
+    if (p) riboPos.push(p);
+  }
+  let ri=0;
+  mkInstances(g, riboPos.length, new THREE.IcosahedronGeometry(0.045,0), lg(key,'核糖体').color,
+    () => riboPos[ri++], lg(key,'核糖体'), key);
+
+  /* ===== 内膜系统：核膜 → 内质网 → 囊泡 → 高尔基体 → 细胞膜 ===== */
+  sphere(NR+0.20, lg(key,'核膜').color, {parent:g,pos:nucleus,opacity:0.14,renderOrder:2,
+    edge:false,seg:18,seg2:12,shell:true,owner:'细胞核',xrayOpacity:0.028,info:lg(key,'核膜'),cell:key,sys:'endo'});
+  sphere(NR-0.16, lg(key,'核膜').color, {parent:g,pos:nucleus,opacity:0.07,renderOrder:1,
+    edge:false,seg:18,seg2:12,shell:true,owner:'细胞核',xrayOpacity:0.028,info:lg(key,'核膜'),cell:key,sys:'endo'});
+  const rims=buildRER(g,key,nucleus,erDirs,{baseR:NR,levels:4,pitch:0.46,gap0:0.30,W:3.6,H:2.6,thick:0.12});
+  buildSER(g,key,nucleus,NR,10,rims,null,{branches:22,ringCount:3});
+  buildGolgi(g,key,[GOLGI_POS.x,GOLGI_POS.y,GOLGI_POS.z],GOLGI_DIR,
+    {layers:6,diam:2.8,pitch:0.28,thick:0.10});
+  /* 结构标注：四个方向错开、都在核外，文字牌互不遮挡 */
+  const N0=VC(nucleus[0],nucleus[1],nucleus[2]);
+  const annoDirs=[VC(-0.35,0.85,0.39),VC(0.92,0.20,0.34),VC(0.42,-0.80,0.43),VC(-0.60,-0.72,0.35)];
+  const annoTexts=['核膜与内质网相连','粗面内质网 · 核周平行扁囊','光面内质网 · 分支小管','高尔基体 · 扁平囊堆叠与囊泡'];
+  annoDirs.forEach((d,i)=>{
+    const p=N0.clone().addScaledVector(d.normalize(),7.2);
+    addAnno(g,annoTexts[i],[p.x,p.y,p.z]);
+  });
+  /* 中心体：9×3 三联微管桶 + cartwheel + PCM；微管只从 PCM 内的 γ-TuRC 成核 */
+  const cen=buildCentrosome(g,key,centrosome);
+  /* 细胞骨架：微管 / 微丝 / 中间纤维三档直径，皮层与胞质分区结网 */
+  buildCytoskeleton(g,key,{center:[0,0,0],cellR:10,nucleus,NR,mtOrigins:cen.mtOrigins,plant:false});
+  buildVesicleTraffic(g,key,10);
+  return g;
+}
+
+/* ---------- 植物细胞（半轴 20/15/15 µm） ---------- */
+function buildPlant(){
+  const g = new THREE.Group();
+  const key = 'plant';
+  const pnucleus=[15.5,6.5,3];
+  const dgPos=[[-13,-7,6],[4,-10,5],[9,8,-4]];
+  const dgDir=[VC(0.6,0.7,0.3).normalize(),VC(-0.5,0.6,0.6).normalize(),VC(0.2,-0.8,0.5).normalize()];
+  /* 壁 / 膜 / 细胞质 / 大液泡 */
+  ellipsoid(20,15,15, lg(key,'细胞壁').color, { parent:g, opacity:0.20, renderOrder:3, edge:false, seg:18, seg2:12, info:lg(key,'细胞壁'), cell:key });
+  const pRimGeo=new THREE.SphereGeometry(1,48,32); pRimGeo.scale(20.1,15.1,15.1);
+  rimShell(g,pRimGeo,'#9FBF6B',0.55,null);
+  ellipsoid(19.8,14.8,14.8, lg(key,'细胞膜').color, { parent:g, opacity:0.12, renderOrder:3, edge:false, seg:18, seg2:12, info:lg(key,'细胞膜'), cell:key, sys:'endo' });
+  ellipsoid(19.7,14.7,14.7, lg(key,'细胞质').color, { parent:g, opacity:0.12, edge:false, renderOrder:-2, seg:18, seg2:12, info:lg(key,'细胞质'), cell:key });
+  ellipsoid(17.5,12.8,12.8, lg(key,'中央大液泡').color, { parent:g, opacity:0.42, renderOrder:1, edge:false, seg:18, seg2:12, info:lg(key,'中央大液泡'), cell:key });
+  /* 细胞核被挤到边缘 */
+  /* 植物核原本接近实心，内部核仁与染色质完全看不见 */
+  sphere(1.5, lg(key,'细胞核').color, { parent:g, pos:pnucleus, opacity:0.15, edge:false,
+    shell:true, xrayOpacity:0.045, info:lg(key,'细胞核'), cell:key, sys:'endo' });
+  nuclearRim(g,key,pnucleus,1.5);
+  /* 植物核同样按真实口径：无膜核仁、C8 核孔、致密染色质 */
+  const pnucC=[15.9,6.8,3.3], pnucR=0.38, pNR0=1.5;
+  buildNucleolus(g,key,pnucC,pnucR,2);
+  buildNPCField(g,key,pnucleus,pNR0,300,0.62,{reps:[pnucleus],focusR:pNR0*0.92});
+  buildChromatin(g,key,pnucleus,pNR0,pnucC,pnucR,
+    {count:560,beads:60});
+
+  /* ===== 细胞质薄层：液泡(17.5/12.8) 与 细胞壁(20/15) 之间的区域 ===== */
+  const OUT=[19.6,14.6,14.6], VAC=[17.5,12.8,12.8];
+  const shellRegion=(p,r)=>{
+    const o=(p[0]/(OUT[0]-r))**2+(p[1]/(OUT[1]-r))**2+(p[2]/(OUT[2]-r))**2;
+    const i=(p[0]/(VAC[0]+r))**2+(p[1]/(VAC[1]+r))**2+(p[2]/(VAC[2]+r))**2;
+    return o<=1 && i>=1;
+  };
+  const shellSample=()=>{
+    const u=randDir();
+    const rv=1/Math.sqrt((u.x/VAC[0])**2+(u.y/VAC[1])**2+(u.z/VAC[2])**2);
+    const rw=1/Math.sqrt((u.x/OUT[0])**2+(u.y/OUT[1])**2+(u.z/OUT[2])**2);
+    const R=rv+(rw-rv)*rr(0.20,0.80);
+    return [u.x*R,u.y*R,u.z*R];
+  };
+  const midSample=()=>{
+    const u=randDir(), t=rr(0.985,1.015);
+    return [u.x*18.6*t,u.y*13.7*t,u.z*13.7*t];
+  };
+  const midRegion=(p,r)=>{
+    const o=(p[0]/(OUT[0]-r))**2+(p[1]/(OUT[1]-r))**2+(p[2]/(OUT[2]-r))**2;
+    const i=(p[0]/(VAC[0]+r))**2+(p[1]/(VAC[1]+r))**2+(p[2]/(VAC[2]+r))**2;
+    return o<=1 && i>=1;
+  };
+  const fixedObs=[
+    {p:pnucleus,r:2.0},
+    {p:dgPos[0],r:1.5},{p:dgPos[1],r:1.5},{p:dgPos[2],r:1.5}
+  ];
+  /* 叶绿体：分散排布，长轴沿壁面切向、最薄方向沿径向 */
+  /* 叶绿体/线粒体/核糖体共用一个占位器，跨类型也保持间距 */
+  const sc=makeScatter(midRegion,fixedObs);
+  const chlList=[], chlPos=[], chlQ=[], chlN=[];
+  for (let i=0;i<36;i++){
+    const p=sc.add(midSample,2.6,0.20,600,0.70);
+    if (!p) break;
+    chlPos.push(p.slice());
+    const geo=new THREE.SphereGeometry(1,10,8); geo.scale(3.0,1.1,0.65);
+    const n=new THREE.Vector3(p[0]/400,p[1]/225,p[2]/225).normalize();
+    const tx=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0));
+    if (tx.lengthSq()<0.01) tx.set(1,0,0);
+    tx.normalize();
+    const ty=new THREE.Vector3().crossVectors(n,tx).normalize();
+    const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(tx,ty,n));
+    chlQ.push(q); chlN.push(n.clone());
+    chlList.push(batchItem(geo,p,null,q));
+  }
+  flushBatch(g,key,'叶绿体',chlList,{shell:true});
+  const chlInfo=lg(key,'叶绿体'); chlInfo.reps=chlPos; chlInfo.focusR=3.7;
+  /* 类囊体/基粒：置于叶绿体内部（局部 Z 为最薄的径向），每个叶绿体 2 组 × 4 片。
+     聚焦叶绿体时外壳半透明，即可看到内部基粒堆叠。 */
+  const granum=new THREE.CylinderGeometry(0.30,0.30,0.07,12);
+  granum.rotateX(Math.PI/2);                       /* 叠片法线转到局部 Z（=径向 n） */
+  const thyList=[];
+  for (let i=0;i<chlPos.length;i++){
+    const p=chlPos[i], q=chlQ[i];
+    for (let g=0;g<2;g++){
+      const lx=(g===0?-1:1)*rr(0.7,1.5), ly=rr(-0.40,0.40);
+      for (let j=0;j<4;j++){
+        const local=VC(lx,ly,(j-1.5)*0.085).applyQuaternion(q);
+        const w=VC(p[0],p[1],p[2]).add(local);
+        thyList.push(batchItem(granum,[w.x,w.y,w.z],null,q));
+      }
+    }
+  }
+  /* 叠片勾深绿细边：每片圆周轮廓都能看清，4 片堆叠不再糊成一团 */
+  flushBatch(g,key,'类囊体/基粒',thyList,
+    {inner:true, owner:'叶绿体', edge:true, edgeColor:0x1B4D2E, keepEdge:true});
+  const thyInfo=lg(key,'类囊体/基粒'); thyInfo.reps=chlPos; thyInfo.focusR=3.7;
+  /* 线粒体 + 游离核糖体：避开叶绿体、核与高尔基体 */
+  const pMitoList=[], pMitoMemList=[], pMitoInnerList=[], pMitoPos=[], pMitoQ=[];
+  const PMITO_R=0.30;
+  const pCrista=cristaFan(PMITO_R+0.01,0.08,0.045);
+  const pAxis=new THREE.Vector3(0,1,0);
+  for (let i=0;i<30;i++){
+    const p=sc.add(shellSample,0.60,0.12,600);
+    if (!p) break;
+    const rot=[rr(0,3),rr(0,3),rr(0,3)];
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0],rot[1],rot[2]));
+    pMitoPos.push(p.slice()); pMitoQ.push(q.clone());
+    pMitoList.push(batchItem(new THREE.CapsuleGeometry(0.35,0.3,3,8),p,rot));
+    pMitoMemList.push(batchItem(new THREE.CapsuleGeometry(PMITO_R,0.3,3,8),p,rot));
+    for (let k=0;k<3;k++){
+      const off=new THREE.Vector3(0,(k-1)*0.10,0).applyQuaternion(q);   /* 全在圆柱段内 */
+      const w=[p[0]+off.x,p[1]+off.y,p[2]+off.z];
+      const tilt=q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(pAxis,k*0.85));
+      pMitoInnerList.push(batchItem(pCrista,w,null,tilt));
+    }
+  }
+  flushBatch(g,key,'线粒体',pMitoList,{shell:true,xrayOpacity:0.12});
+  flushBatch(g,key,'线粒体',pMitoMemList,
+    {shell:true,color:'#E8903F',opacity:0.22,edge:false,pick:false,renderOrder:0,xrayOpacity:0.20});
+  flushBatch(g,key,'线粒体',pMitoInnerList,
+    {inner:true,color:'#B85C1E',edge:false});
+  const pMitoInfo=lg(key,'线粒体'); pMitoInfo.reps=pMitoPos; pMitoInfo.repQuats=pMitoQ; pMitoInfo.focusR=1.05;
+  const pRiboPos=[];
+  for (let i=0;i<900;i++){
+    const p=sc.add(shellSample,0.05,0.05,80);
+    if (p) pRiboPos.push(p);
+  }
+  let pri=0;
+  mkInstances(g, pRiboPos.length, new THREE.IcosahedronGeometry(0.05,0), lg(key,'核糖体').color,
+    () => pRiboPos[pri++], lg(key,'核糖体'), key);
+
+  /* ===== 植物细胞的内膜系统：薄层细胞质内的内质网 + 分散的高尔基体 ===== */
+  const pn=[15.5,6.5,3], pNR=1.5;
+  const pLimit=(p)=>{
+    const q=p.clone();
+    const d=(q.x/17.5)**2+(q.y/12.8)**2+(q.z/12.8)**2;
+    if(d<1.05) q.multiplyScalar(Math.min(1.10/Math.sqrt(d),1.04));
+    q.x=Math.max(-18.2,Math.min(18.2,q.x));
+    q.y=Math.max(-13.2,Math.min(13.2,q.y));
+    q.z=Math.max(-13.2,Math.min(13.2,q.z));
+    p.copy(q); return p;
+  };
+  const pDirs=[VC(0.2,0.9,0.35).normalize(), VC(-0.7,-0.2,0.68).normalize()];
+  const pRims=buildRER(g,key,pn,pDirs,{baseR:pNR,levels:2,pitch:0.36,gap0:0.26,W:2.0,H:1.5,thick:0.09});
+  const pGeos=[];
+  for(let i=0;i<18;i++){
+    let p=pLimit(pRims[(i*3)%pRims.length].p.clone()), d=rvec();
+    const pts=[p.clone()];
+    for(let s=0;s<4;s++){
+      d.add(rvec().multiplyScalar(0.6)).normalize();
+      p=pLimit(p.clone().addScaledVector(d,rr(1.4,3.0)));
+      pts.push(p.clone());
+    }
+    pGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.05,5,false));
+    const mid=pts[2].clone(), side=new THREE.Vector3().crossVectors(d,rvec()).normalize();
+    const q=pLimit(mid.clone().addScaledVector(side,rr(1.2,2.4)));
+    pGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([mid,q]),10,0.045,5,false));
+  }
+  mkMesh(mergeGeos(pGeos),lg(key,'光面内质网').color,
+    {parent:g,edge:false,info:lg(key,'光面内质网'),cell:key,sys:'endo'});
+  for(let i=0;i<3;i++){
+    buildGolgi(g,key,dgPos[i],dgDir[i],
+      {layers:5,diam:1.7,pitch:0.26,thick:0.09,scale:0.85,cisVes:5,transVes:4,longVes:false});
+  }
+  addAnno(g,'植物：薄层细胞质中的内质网',[pn[0]-3,pn[1]+2.5,pn[2]+2]);
+  addAnno(g,'高尔基体（与细胞壁形成有关）',[dgPos[1][0],dgPos[1][1]+1.8,dgPos[1][2]]);
+  /* 胞间连丝：穿过细胞壁的通道，外端止于壁表面 */
+  const pdList=[];
+  for (let i=0;i<4;i++){
+    const a=i*Math.PI/2+0.4, z=rr(-3,3);
+    const k=Math.sqrt(Math.max(0,1-(z/15)**2));
+    const p=[Math.cos(a)*20*k, Math.sin(a)*15*k, z];
+    pdList.push({geo:tubeGeo([[p[0]*0.93,p[1]*0.93,p[2]*0.93],[p[0]*0.99,p[1]*0.99,p[2]*0.99]],0.10)});
+  }
+  flushBatch(g,key,'胞间连丝',pdList);
+  /* 高等植物无中心体：核被膜/皮层分散 γ-TuRC 成核 + 皮层微管平行阵列 */
+  buildCytoskeleton(g,key,{center:[0,0,0],cellR:1,nucleus:pnucleus,NR:1.5,
+    plant:true,axes:[19.6,14.6,14.6]});
+  buildCyclosis(g,key);
+  lg(key,'细胞骨架').reps=[[-13,-7,6]]; lg(key,'细胞骨架').focusR=3.0;
+  return g;
+}
+
+/* ---------- 细菌（半轴 1/0.4/0.4 µm，长轴沿 X） ---------- */
+function bacteriumGeo(r,len){
+  const g = new THREE.CapsuleGeometry(r,len,4,12);
+  g.rotateZ(Math.PI/2);
+  return g;
+}
+function buildBacterium(){
+  const g = new THREE.Group();
+  const key = 'bacterium';
+  /* 荚膜 / 壁 / 膜 / 细胞质 */
+  mkMesh(bacteriumGeo(0.7,1.2), lg(key,'荚膜').color, { parent:g, opacity:0.13, renderOrder:4, edge:false, seg:14, info:lg(key,'荚膜'), cell:key });
+  rimShell(g,bacteriumGeo(0.71,1.2),'#E3E3E3',0.6,null);
+  mkMesh(bacteriumGeo(0.4,1.2), lg(key,'细胞壁').color, { parent:g, opacity:0.30, renderOrder:3, edge:false, info:lg(key,'细胞壁'), cell:key });
+  mkMesh(bacteriumGeo(0.38,1.2), lg(key,'细胞膜').color, { parent:g, opacity:0.22, renderOrder:3, edge:false, info:lg(key,'细胞膜'), cell:key });
+  mkMesh(bacteriumGeo(0.37,1.2), lg(key,'细胞质').color, { parent:g, opacity:0.35, edge:false, renderOrder:-2, info:lg(key,'细胞质'), cell:key });
+  /* 拟核：环状 DNA 的多个超螺旋结构域，无核膜、无核小体 */
+  buildNucleoid(g,key,[0.1,0,0],0.25,14);
+  /* 核糖体 */
+  mkInstances(g, 1000, new THREE.IcosahedronGeometry(0.022,0), lg(key,'核糖体').color,
+    () => inEllipsoid(0.86,0.31,0.31), lg(key,'核糖体'), key);
+  /* 鞭毛：刚性螺旋丝，靠马达绕长轴旋转（A2 动效），不是蛇形甩动 */
+  buildFlagella(g,key);
+  return g;
+}
+
+/* ---------- 支原体（半径 0.1 µm，无细胞壁） ---------- */
+function buildMycoplasma(){
+  const g = new THREE.Group();
+  const key = 'mycoplasma';
+  sphere(0.1, lg(key,'细胞膜').color, { parent:g, opacity:0.22, renderOrder:3, edge:false, seg:14, seg2:10, info:lg(key,'细胞膜'), cell:key });
+  rimShell(g,new THREE.SphereGeometry(0.102,32,20),'#BFD7EA',0.7,null);
+  sphere(0.095, lg(key,'细胞质').color, { parent:g, opacity:0.22, edge:false, renderOrder:-2, seg:14, seg2:10, info:lg(key,'细胞质'), cell:key });
+  /* 基因组仅约 0.58 Mb，超螺旋域相应减到 7 个 */
+  buildNucleoid(g,key,[0.015,0,0],0.035,7);
+  ANIM.membranes.push({mesh:g.children[0],phase:0});
+  mkInstances(g, 1000, new THREE.IcosahedronGeometry(0.008,0), lg(key,'核糖体').color,
+    () => inEllipsoid(0.09,0.09,0.09), lg(key,'核糖体'), key);
+
+  return g;
+}
+
+/* ---------- 文字标签（canvas 贴图，随主题重绘） ---------- */
+function paintLabel(c,text,size){
+  const x=c.getContext('2d'), dark=isDark();
+  x.clearRect(0,0,c.width,c.height);
+  x.fillStyle=dark?'rgba(13,20,33,0.92)':'rgba(255,255,255,0.92)';
+  x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle=dark?'#8fa3bd':'#000000'; x.lineWidth=3;
+  x.strokeRect(2,2,c.width-4,c.height-4);
+  x.fillStyle=dark?'#e6eaf1':'#000000';
+  x.font=size+'px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(text,c.width/2,c.height/2);
+}
+function themedSprite(text,w,h,size,sx,sy,ro){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const tex=new THREE.CanvasTexture(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+  sp.scale.set(sx,sy,1); sp.renderOrder=ro;
+  const redraw=()=>{ paintLabel(c,text,size); tex.needsUpdate=true; };
+  redraw(); spriteThemes.push(redraw);
+  return sp;
+}
+function mkLabel(text){ return themedSprite(text,320,72,24,16,3.6,20); }
+function mkAnno(text){ return themedSprite(text,720,80,26,8.8,0.98,24); }
+/* 精看模式下的结构标注 */function addAnno(parent,text,pos){
+  const s=mkAnno(text);
+  s.position.set(pos[0],pos[1],pos[2]);
+  s.visible=false;
+  parent.add(s);
+  annos.push(s);
+  return s;
+}
+
+/* ---------- 边界夹紧：把组内顶点统一收进细胞轮廓，杜绝结构跑到细胞外 ----------
+   spec 支持 ball / ellipsoid / capsule；外壳与按教材本就位于胞外的结构由 exclude 放行。
+   计算使用组内局部坐标（与总览/精看模式的位移缩放无关），Sprite 标注一并内收。 */
+function clampGroup(g, spec, exclude){
+  const ex = new Set(exclude || []);
+  const target = 0.985;
+  const ratio = (x,y,z)=>{
+    if (spec.type === 'ball') return Math.sqrt(x*x+y*y+z*z)/spec.r;
+    if (spec.type === 'ellipsoid') return Math.sqrt((x/spec.a)**2+(y/spec.b)**2+(z/spec.c)**2);
+    /* capsule：长轴沿 X，圆柱半长 h，端部半径 r */
+    const cx = Math.max(-spec.h, Math.min(spec.h, x));
+    return Math.sqrt((x-cx)**2 + y*y + z*z)/spec.r;
+  };
+  const pull = (v)=>{
+    const q = ratio(v.x,v.y,v.z);
+    if (q > target) v.multiplyScalar(target/q);
+    return v;
+  };
+  g.updateWorldMatrix(true,true);
+  const gInv = g.matrixWorld.clone().invert();
+  const v = new THREE.Vector3();
+  g.traverse(o => {
+    if (o.isSprite){ pull(o.position); return; }
+    if (!(o.isMesh || o.isInstancedMesh || o.isLineSegments)) return;
+    const owner = o.isLineSegments ? o.parent : o;
+    const info = owner && owner.userData ? owner.userData.info : null;
+    if (owner.userData && owner.userData.rim) return;   /* Fresnel 装饰壳不参与夹紧 */
+    if (info && ex.has(info.name)) return;
+    if (o.isInstancedMesh){
+      const m = new THREE.Matrix4();
+      for (let i=0;i<o.count;i++){
+        o.getMatrixAt(i,m);
+        v.setFromMatrixPosition(m);
+        const q = ratio(v.x,v.y,v.z);
+        if (q > target){
+          const sc = target/q;
+          const el = m.elements;
+          el[0]*=sc; el[1]*=sc; el[2]*=sc;
+          el[4]*=sc; el[5]*=sc; el[6]*=sc;
+          el[8]*=sc; el[9]*=sc; el[10]*=sc;
+          el[12]*=sc; el[13]*=sc; el[14]*=sc;
+          o.setMatrixAt(i,m);
+        }
+      }
+      o.instanceMatrix.needsUpdate = true;
+      o.computeBoundingBox();
+      return;
+    }
+    const M = new THREE.Matrix4().multiplyMatrices(gInv, o.matrixWorld);
+    const Mi = M.clone().invert();
+    const pos = o.geometry.attributes.position;
+    if (!pos) return;
+    for (let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos,i).applyMatrix4(M);
+      if (ratio(v.x,v.y,v.z) > target){
+        pull(v).applyMatrix4(Mi);
+        pos.setXYZ(i,v.x,v.y,v.z);
+      }
+    }
+    pos.needsUpdate = true;
+    o.geometry.computeBoundingBox();
+  });
+}
+
+/* ---------- 避核后处理：把胞质结构统一推到核面之外 ----------
+   在 clampGroup 之后执行；核内结构与贴核的粗面内质网由 exclude 放行。
+   连带处理实例矩阵、边线与结构标注，避免任何「穿核」残留。 */
+function avoidNucleus(g, center, radius, margin, exclude){
+  const ex=new Set(exclude||[]), N=VC(center[0],center[1],center[2]);
+  const safe=radius+margin, spriteSafe=safe+0.9;
+  const hash01=(x,y,z)=>{
+    const h=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;
+    return h-Math.floor(h);
+  };
+  const push=(v,lim)=>{
+    const d=v.clone().sub(N), L=d.length();
+    /* 加 0–0.3 µm 确定性抖动，避免被推出的顶点全部落在同一层球壳上 */
+    if (L<lim) v.copy(N).addScaledVector(d.normalize(),lim+0.30*hash01(v.x,v.y,v.z));
+    return v;
+  };
+  g.updateWorldMatrix(true,true);
+  const gInv=g.matrixWorld.clone().invert();
+  const v=new THREE.Vector3();
+  g.traverse(o=>{
+    if (o.isSprite){ push(o.position,spriteSafe); return; }
+    if (!(o.isMesh||o.isInstancedMesh||o.isLineSegments)) return;
+    const owner=o.isLineSegments?o.parent:o;
+    const info=owner&&owner.userData?owner.userData.info:null;
+    if (info&&ex.has(info.name)) return;
+    if (owner.userData.keepNucleus) return;     /* 粗面内质网附着核糖体保持原位 */
+    if (o.isInstancedMesh){
+      const m=new THREE.Matrix4();
+      for(let i=0;i<o.count;i++){
+        o.getMatrixAt(i,m);
+        v.setFromMatrixPosition(m);
+        const before=v.clone(), L=before.clone().sub(N).length();
+        if (L<safe){
+          /* 只平移实例，不改动 3×3，避免把核糖体等颗粒一起放大 */
+          const lim=safe+0.30*hash01(before.x,before.y,before.z), k=lim/L, el=m.elements;
+          el[12]=N.x+(before.x-N.x)*k;
+          el[13]=N.y+(before.y-N.y)*k;
+          el[14]=N.z+(before.z-N.z)*k;
+          o.setMatrixAt(i,m);
+        }
+      }
+      o.instanceMatrix.needsUpdate=true;
+      o.computeBoundingBox();
+      return;
+    }
+    const M=new THREE.Matrix4().multiplyMatrices(gInv,o.matrixWorld);
+    const Mi=M.clone().invert();
+    const pos=o.geometry.attributes.position;
+    if (!pos) return;
+    for(let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos,i).applyMatrix4(M);
+      if (v.clone().sub(N).length()<safe){
+        push(v,safe).applyMatrix4(Mi);
+        pos.setXYZ(i,v.x,v.y,v.z);
+      }
+    }
+    pos.needsUpdate=true;
+    o.geometry.computeBoundingBox();
+  });
+}
+
+/* ---------- 组装 ---------- */
+groups.animal = buildAnimal();
+groups.plant = buildPlant();
+groups.bacterium = buildBacterium();
+groups.mycoplasma = buildMycoplasma();
+/* 夹紧到各自细胞轮廓；荚膜/鞭毛/胞间连丝按教材本就在胞外或穿壁，单独放行 */
+clampGroup(groups.animal,    {type:'ball',r:10},                 ['细胞膜','细胞质']);
+clampGroup(groups.plant,     {type:'ellipsoid',a:20,b:15,c:15},  ['细胞壁','细胞膜','细胞质','中央大液泡']);
+clampGroup(groups.bacterium, {type:'capsule',h:0.6,r:0.4},       ['荚膜','细胞壁','细胞膜','细胞质','鞭毛']);
+clampGroup(groups.mycoplasma,{type:'ball',r:0.1},                 ['细胞膜','细胞质']);
+/* 动物细胞：核内结构、核膜与贴核的粗面内质网放行，其余胞质结构一律保持在核外 */
+avoidNucleus(groups.animal, [2,1,0], 5, 0.45,
+  ['细胞膜','细胞质','细胞核','核仁','核孔','染色质','核膜','粗面内质网','细胞骨架']);
+for (const k in groups){
+  scene.add(groups[k]);
+  const lab = mkLabel(CELLS[k].name + ' ' + CELLS[k].tip);
+  lab.position.set(CELLS[k].center[0], CELLS[k].half + 4, 0);
+  labels[k] = lab;
+  scene.add(lab);
+}
+/* ---------- 状态与 UI ---------- */
+const S = { mode:'overview', cell:'animal', focus:false, anno:false, roam:false, sel:null, focusInfo:null };
+const byId = id => document.getElementById(id);
+const btnOverview=byId('mOverview'), btnDetail=byId('mDetail');
+const cellBtns=[...document.querySelectorAll('[data-cell]')];
+const focusBtn=byId('focusBtn'), annoBtn=byId('annoBtn');
+const resetBtn=byId('resetBtn'), roamBtn=byId('roamBtn');
+const legendEl=byId('legend'), legendTitle=byId('legendTitle'), detailEl=byId('detail');
+const stMode=byId('stMode'), stUnit=byId('stUnit');
+const sbLine=byId('sb-line'), sbText=byId('sb-text');
+const HINT='点图例聚焦 · 点结构看详情';
+
+/* 单位换算：单一数据源。精看模式按组缩放推导，标尺与状态栏共用 */
+function unitUm(){ return S.mode==='overview' ? 1 : 1 / CELLS[S.cell].factor; }
+function r2(v){ return Math.round(v*100)/100; }
+function fmtSize(um){
+  if (um >= 1) return r2(um) + ' µm';
+  if (um >= 0.001) return r2(um*1000) + ' nm';
+  return r2(um*1e6) + ' pm';
+}
+
+function syncModeBtns(){
+  btnOverview.classList.toggle('on',S.mode==='overview');
+  btnDetail.classList.toggle('on',S.mode==='detail');
+}
+function syncCellBtns(){
+  cellBtns.forEach(b => b.classList.toggle('on',b.dataset.cell===S.cell));
+}
+/* 开关状态全部由 .on 黑底表示，文字不再重复「：开/关」 */
+function syncFocusBtn(){ focusBtn.classList.toggle('on',S.focus); }
+function syncAnnoBtn(){ annoBtn.classList.toggle('on',S.anno); }
+function syncRoamBtn(){
+  roamBtn.classList.toggle('on',S.roam);
+  renderer.domElement.style.cursor = S.roam ? 'grab' : '';
+}
+function syncLabels(){
+  for (const k in labels) labels[k].visible = (S.mode==='overview' && !S.focus);
+}
+
+/* ---------- 可见性：聚焦内膜系统 ---------- */
+const isEndo = o => o.userData.sys === 'endo';
+function applyVisibility(){
+  scene.traverse(o => {
+    if (o.isLineSegments){
+      const par=o.parent;
+      o.visible = !S.focus || !!(par && par.userData.keepEdge);
+      return;
+    }
+    if (!(o.isMesh || o.isInstancedMesh)) return;
+    if (o.userData.anim) return;                 /* 动效对象由动画时钟管理 */
+    o.visible = !S.focus || isEndo(o);
+  });
+  syncLabels();
+  if (S.sel && S.sel.meshes.some(m => !m.visible)) clearHighlight();
+}
+function updateAnnos(){
+  /* 聚焦透视时标注文字牌会贴到镜头前遮住内部结构，临时隐藏；退出即恢复 */
+  annos.forEach(a => { a.visible = S.anno && S.mode==='detail' && !S.focusInfo; });
+}
+
+/* ---------- 图例 / 详情 / 高亮联动 ---------- */
+function renderLegend(){
+  legendTitle.textContent = CELLS[S.cell].name;
+  legendEl.innerHTML = '';
+  LEGEND[S.cell].forEach(item => {
+    const d=document.createElement('div');
+    d.className='lg-item';
+    /* 常驻只留色块 + 名称；尺寸 / 层级 / 显示口径 / 说明全部在点击后的详情里 */
+    d.innerHTML = '<span class="sw" style="background:'+cssColor(item.color)+'"></span>'+
+                  '<span class="lg-name">'+item.name+'</span>';
+    d.addEventListener('click', () => focusStructure(item));
+    item.el=d;
+    legendEl.appendChild(d);
+  });
+}
+function showDetail(info){
+  /* 四个字段全保留，只去掉「尺寸 / 层级 / 显示」这类标签词 */
+  detailEl.innerHTML =
+    '<div class="dt">'+info.name+'</div>'+
+    '<p class="meta">'+info.real+' · '+info.disp+' · '+info.level+'</p>'+
+    '<p>'+info.note+'</p>'+
+    '<p class="meta" style="margin-top:4px">'+MOTION_LABEL[motionLevel]+' · 结构真实口径</p>';
+  detailEl.style.animation='none'; void detailEl.offsetWidth; detailEl.style.animation='';
+}
+function clearHighlight(){
+  if (S.sel){
+    S.sel.meshes.forEach(m => m.material.color.set(m.userData.baseColor));
+    S.sel=null;
+  }
+  for (const k in LEGEND) LEGEND[k].forEach(i => { if (i.el) i.el.classList.remove('on'); });
+}
+function selectInfo(info){
+  clearHighlight();
+  const meshes=info.meshes.filter(m => m.visible);
+  if (!meshes.length){ showDetail(info); return; }
+  S.sel={info,meshes};
+  meshes.forEach(m => m.material.color.set(0xff0000));
+  if (info.el) info.el.classList.add('on');
+  showDetail(info);
+}
+function selectStructure(mesh){
+  const info=mesh.userData.info;
+  if (info) selectInfo(info);
+}
+/* 点图例时若结构正被隐藏，自动放开对应开关，保证「点了就看得见」 */
+function ensureVisible(info){
+  let changed=false;
+  if (S.focus && !info.meshes.some(isEndo)){ S.focus=false; syncFocusBtn(); changed=true; }
+  if (changed) refreshView();
+}
+
+/* ---------- 透视 / 结构聚焦 ----------
+   点图例 → 飞到该结构的一个代表实例；外壳半透明、同组内部结构保持实心、
+   其它结构淡化，于是能看到线粒体嵴、叶绿体基粒、核仁/核孔、中心粒筒壁。
+   再点同一图例或点空白退出。 */
+let xray=null;
+const OWNER_MAP={'类囊体/基粒':'叶绿体','核仁':'细胞核','核孔':'细胞核','染色质':'细胞核','核膜':'细胞核'};
+function clearXray(){
+  if (!xray) return;
+  xray.saved.forEach(e=>{
+    e.m.opacity=e.opacity; e.m.transparent=e.transparent; e.m.depthWrite=e.depthWrite;
+    e.m.depthTest=e.depthTest;
+    e.m.clippingPlanes=e.clip;
+    e.o.renderOrder=e.renderOrder;
+    e.o.visible=e.visible;
+  });
+  renderer.localClippingEnabled=false;
+  xray=null;
+}
+function dropFocus(){
+  clearXray(); S.focusInfo=null;
+  closeNpcInset();
+  clearHighlight();   /* 任何退出路径都还原整组高亮与图例选中态 */
+  updateAnnos();
+}
+function hasInner(){
+  /* 只判断当前细胞：原核两类没有内部结构，点图例时只飞相机、不进透视 */
+  let has=false;
+  groups[S.cell].traverse(o=>{ if ((o.isMesh||o.isInstancedMesh) && o.userData.inner) has=true; });
+  return has;
+}
+const BACKDROP=new Set(['细胞膜','细胞质','细胞壁','中央大液泡','细胞核','核膜']);
+function setXray(item, center, worldR){
+  clearXray();
+  const owner=OWNER_MAP[item.name] || item.name;
+  const target=new Set(item.meshes);
+  /* 同类结构合并成一个网格（60 个线粒体 / 36 个叶绿体），
+     用世界空间裁剪盒只保留代表实例附近，避免所有同类实例一起糊满画面。 */
+  const R=Math.max(worldR*1.25,0.45);   /* 收紧，只留代表实例，减少被切断的碎片 */
+  const planes=[
+    new THREE.Plane(new THREE.Vector3( 1,0,0), R-center.x),
+    new THREE.Plane(new THREE.Vector3(-1,0,0), R+center.x),
+    new THREE.Plane(new THREE.Vector3(0, 1,0), R-center.y),
+    new THREE.Plane(new THREE.Vector3(0,-1,0), R+center.y),
+    new THREE.Plane(new THREE.Vector3(0,0, 1), R-center.z),
+    new THREE.Plane(new THREE.Vector3(0,0,-1), R+center.z)
+  ];
+  renderer.localClippingEnabled=true;
+  const saved=[];
+  scene.traverse(o=>{
+    if (!(o.isMesh||o.isInstancedMesh||o.isLineSegments) || !o.material) return;
+    const m=o.material;
+    saved.push({o,m,opacity:m.opacity,transparent:m.transparent,
+                depthWrite:m.depthWrite,depthTest:m.depthTest,
+                renderOrder:o.renderOrder,visible:o.visible,clip:m.clippingPlanes});
+  });
+  scene.traverse(o=>{
+    if (!(o.isMesh||o.isInstancedMesh||o.isLineSegments) || !o.material) return;
+    const m=o.material, u=o.userData;
+    if (u.anim){ o.visible=false; return; }      /* 聚焦透视时暂停动效对象 */
+    const pu=o.isLineSegments && o.parent ? o.parent.userData : {};
+    let keep, op;
+    if (o.isLineSegments){
+      /* 内部结构的勾边（基粒叠片）保留并加深，其余线框隐藏避免遮挡 */
+      keep=!!(pu.inner && pu.owner===owner);
+      op=keep?0.95:0.10;
+    } else {
+      const same=(u.owner===owner);
+      const info=u.info;
+      const isInner=(u.inner && same), isShell=(u.shell && same);
+      const isBackdrop=!!(info && BACKDROP.has(info.name));
+      keep=isInner || isShell || target.has(o) || isBackdrop;
+      if (isInner) op=1;
+      else if (isShell) op=(u.xrayOpacity!==undefined?u.xrayOpacity:0.20);
+      else if (target.has(o)) op=(u.xrayOpacity!==undefined?u.xrayOpacity:1);
+      else op=0.02;                       /* 极淡的细胞轮廓作参照 */
+      /* 聚焦核仁时 GC 外壳与颗粒降透明度，露出内部 DFC / FC 三相 */
+      if (S.focusInfo && S.focusInfo.name==='核仁'){
+        if (u.nucleolusGC) op=0.30;
+        if (u.nucleolusGrain) op=0.55;
+      }
+      /* 染色质团元不透明时会把整个核糊成一团：按聚焦对象分级退到背景 */
+      if (S.focusInfo && info && info.name==='染色质'){
+        op = S.focusInfo.name==='染色质' ? 1 :
+             S.focusInfo.name==='细胞核' ? 0.55 : 0.26;
+      }
+    }
+    o.visible=keep;
+    m.transparent=op<1; m.opacity=op; m.depthWrite=op>=1;
+    /* 内部结构置顶：半透明外膜/内膜为 DoubleSide，会叠加冲淡嵴与基粒；
+       教学透视下让实心内部 + 勾边画在最上层，分界才清楚 */
+    const isInnerShown=!o.isLineSegments && u.inner && u.owner===owner && owner==='线粒体';
+    const isInnerEdge=o.isLineSegments && pu && pu.inner && pu.owner===owner && owner==='线粒体';
+    if (isInnerShown || isInnerEdge){
+      /* 不透明队列永远先于半透明队列绘制，只调 renderOrder 压不住双层膜；
+         把嵴也放进透明队列并置顶，褶皱才不会被膜冲淡。基粒不在此列。 */
+      m.transparent=true; m.opacity=isInnerEdge?0.95:1;
+      m.depthTest=false; m.depthWrite=false;
+      o.renderOrder=isInnerEdge?21:20;
+    }
+    /* 背景外框保留完整轮廓；其余结构裁进代表实例附近的盒内 */
+    const isBackdropMesh=!o.isLineSegments && !!(u.info && BACKDROP.has(u.info.name));
+    m.clippingPlanes=isBackdropMesh ? null : planes;
+    /* 透视模式下保留的网格一律恢复本色：选中状态由图例黑底与详情面板表示，
+       避免整片红色盖住嵴、基粒或中心粒筒壁的细节 */
+    if (keep && !o.isLineSegments && u.baseColor!==undefined)
+      m.color.set(u.baseColor);
+  });
+  xray={item,saved};
+}
+/* 代表点：优先挑长轴横对视线的实例（嵴片才不会叠成一团），其次靠 +Z。
+   无朝向数据的结构退回原来的「最靠前」规则。 */
+function pickRep(item){
+  const reps=item && item.reps;
+  if (!reps || !reps.length) return null;
+  const qs=item.repQuats, view=new THREE.Vector3(0,0,1), ax=new THREE.Vector3();
+  let best=reps[0], bestScore=-1e9;
+  for (let i=0;i<reps.length;i++){
+    const p=reps[i];
+    let score=p[2]*0.10;
+    if (qs && qs[i]){
+      ax.set(0,1,0).applyQuaternion(qs[i]);
+      score -= Math.abs(ax.dot(view))*2;      /* 轴越接近视线，扣分越多 */
+    }
+    if (score>bestScore){ bestScore=score; best=p; }
+  }
+  return best;
+}
+function focusStructure(item){
+  if (S.focusInfo===item){ exitStructure(); return; }
+  dropFocus();
+  ensureVisible(item);
+  if (S.mode!=='detail'){ S.mode='detail'; syncModeBtns(); applyMode(); }
+  S.focusInfo=item;
+  /* 核孔若走常规路径会把 2400 个低模实例一并染红并裁成一屏碎片；
+     这里只保留图例选中与详情，把放大细节交给独立局部结构视图。 */
+  const isNpc = item.name==='核孔' && (S.cell==='animal'||S.cell==='plant');
+  if (isNpc){
+    clearHighlight();
+    S.sel={info:item,meshes:[]};
+    if (item.el) item.el.classList.add('on');
+    showDetail(item);
+  } else selectInfo(item);
+  const g=groups[S.cell];
+  g.updateWorldMatrix(true,true);
+  const k=g.scale.x;
+  let center=new THREE.Vector3(), radius=2, worldR=0.7;   /* 先给安全默认值，避免空包围盒时 worldR 未定义 */
+  const rep=pickRep(item);
+  if (rep){
+    center=g.localToWorld(new THREE.Vector3(rep[0],rep[1],rep[2]));
+    radius=item.focusR || 1.2;
+    worldR=Math.max(radius*k,0.35);            /* focusR 是局部单位，需乘组缩放 */
+  } else {
+    const box=new THREE.Box3();
+    item.meshes.filter(m=>m.visible).forEach(m=>{
+      if (m.isInstancedMesh){ if(!m.boundingBox) m.computeBoundingBox();
+        if(m.boundingBox) box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld)); }
+      else { if(!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); }
+    });
+    if (box.isEmpty()){ radius=2; worldR=Math.max(radius,0.35); }
+    else {
+      box.getCenter(center);
+      const size=new THREE.Vector3(); box.getSize(size);
+      radius=Math.max(size.x,size.y,size.z)/2;   /* 用最长边而非对角线，取景更贴结构 */
+      worldR=Math.max(radius,0.35);               /* 包围盒已是世界坐标，不再乘 k */
+    }
+  }
+  const canXray=hasInner() && !isNpc;
+  if (canXray) setXray(item, center, worldR);
+  updateAnnos();
+  const d=Math.max(worldR/Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*1.6, 0.6);
+  const dir=new THREE.Vector3(0.18,0.20,0.96).normalize();
+  flyTo(center.clone().addScaledVector(dir,d), center, 700);
+  detailEl.innerHTML += isNpc
+    ? '<p class="note">已定位到细胞核 · 核膜密排小孔表示分布 · 再点或点空白退出</p>'
+    : canXray
+      ? '<p class="note">已聚焦 · 外壳半透明显示内部 · 再点或点空白退出</p>'
+      : '<p class="note">已聚焦 · 再点或点空白退出</p>';
+  if (isNpc){
+    openNpcInset();
+    detailEl.innerHTML += '<p class="note">右上已打开独立局部结构视图 · 与细胞本体不共用倍率</p>';
+  }
+}
+function exitStructure(){
+  dropFocus();
+  clearHighlight();
+  detailEl.innerHTML=HINT;
+  resetCamera();
+}
+
+/* ---------- 相机：统一缓动，模式/细胞/聚焦/漫游共用 ---------- */
+let tween=null;
+function stopTween(){
+  if (tween){ tween=null; controls.enabled=true; }
+}
+function flyTo(pos,tgt,dur){
+  if (mqReduce.matches) dur=0;
+  /* 任何非法取景都直接丢弃，绝不把 NaN 写进相机（会污染裁剪平面矩阵） */
+  if (![...pos.toArray(), ...tgt.toArray()].every(Number.isFinite)) return;
+  stopTween();
+  if (!dur){
+    camera.position.copy(pos); controls.target.copy(tgt);
+    camera.lookAt(tgt); controls.update(); updateScaleBar(true); return;
+  }
+  tween={ t0:performance.now(), dur,
+          fromPos:camera.position.clone(), fromTgt:controls.target.clone(),
+          toPos:pos.clone(), toTgt:tgt.clone() };
+  controls.enabled=false;
+}
+/* 只统计当前可见结构；InstancedMesh 用其自身包围盒（含实例矩阵） */
+function visibleBox(g){
+  const box=new THREE.Box3();
+  g.updateWorldMatrix(true,true);
+  g.traverse(o => {
+    if (!(o.isMesh || o.isInstancedMesh) || !o.visible) return;
+    let p=o.parent, ok=true;
+    while (p && p!==g){ if (!p.visible){ ok=false; break; } p=p.parent; }
+    if (!ok) return;
+    if (o.isInstancedMesh){
+      if (!o.boundingBox) o.computeBoundingBox();
+      if (o.boundingBox) box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    } else {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    }
+  });
+  return box;
+}
+function resetCamera(){
+  if (S.mode==='overview'){
+    flyTo(new THREE.Vector3(0,18,115), new THREE.Vector3(0,0,0), 500);
+  } else {
+    const box=visibleBox(groups[S.cell]), sph=new THREE.Sphere();
+    if (box.isEmpty()) sph.set(new THREE.Vector3(),10); else box.getBoundingSphere(sph);
+    const rad=Math.max(sph.radius,0.5);
+    const d=Math.max(rad / Math.tan(THREE.MathUtils.degToRad(camera.fov)/2) * 1.25, 3);
+    const tgt=sph.center.clone();
+    flyTo(tgt.clone().add(new THREE.Vector3(d*0.18, rad*0.20, d*0.96)), tgt, 500);
+  }
+}
+function flyToCell(k){
+  const c=CELLS[k], d=Math.max(c.half*3.2,0.6);
+  flyTo(new THREE.Vector3(c.center[0], c.half*0.4+0.2, c.center[2]+d),
+        new THREE.Vector3(c.center[0],c.center[1],c.center[2]), 650);
+}
+
+/* ---------- 模式 / 细胞 / 开关 ---------- */
+function applyMode(){
+  dropFocus();
+  const ov=S.mode==='overview';
+  for (const k in groups){
+    const g=groups[k];
+    g.visible = ov ? true : k===S.cell;
+    if (ov){ g.position.set(CELLS[k].center[0],CELLS[k].center[1],CELLS[k].center[2]); g.scale.set(1,1,1); }
+    else { g.position.set(0,0,0); g.scale.setScalar(CELLS[k].factor); }
+  }
+  stMode.textContent=ov?'总览':'精看 · '+CELLS[S.cell].name;
+  stUnit.textContent='1u='+fmtSize(unitUm());
+  clearHighlight();
+  detailEl.innerHTML=HINT;
+  applyVisibility();
+  updateAnnos();
+  renderLegend();
+  resetCamera();
+  updateScaleBar(true);
+}
+function refreshView(){
+  applyVisibility();
+  updateAnnos();
+  if (S.mode==='detail') resetCamera();
+  updateScaleBar(true);
+}
+function setMode(m){
+  if (S.focusInfo) dropFocus();
+  if (m===S.mode) return;
+  if (m==='overview' && S.focus){ S.focus=false; syncFocusBtn(); }
+  S.mode=m; syncModeBtns(); applyMode();
+}
+function setCell(k){
+  dropFocus();
+  /* 原核细胞没有内膜系统：聚焦开启时切过去会自动退出，避免整组结构被隐藏 */
+  if (S.focus && (k==='bacterium'||k==='mycoplasma')){ S.focus=false; syncFocusBtn(); }
+  const same=k===S.cell;
+  S.cell=k; syncCellBtns();
+  if (S.mode==='overview'){ flyToCell(k); renderLegend(); clearHighlight(); }
+  else if (!same) applyMode();
+}
+function setFocus(on){
+  S.focus=on; syncFocusBtn();
+  if (on){
+    /* 原核细胞无内膜系统，且聚焦天然是「单细胞精看」场景 */
+    if (S.cell==='bacterium' || S.cell==='mycoplasma'){ S.cell='animal'; syncCellBtns(); }
+    if (S.mode!=='detail'){ S.mode='detail'; syncModeBtns(); }
+    applyMode();
+  } else refreshView();
+}
+
+btnOverview.addEventListener('click',()=>setMode('overview'));
+btnDetail.addEventListener('click',()=>setMode('detail'));
+cellBtns.forEach(b => b.addEventListener('click',()=>setCell(b.dataset.cell)));
+focusBtn.addEventListener('click',()=>setFocus(!S.focus));
+annoBtn.addEventListener('click',()=>{ S.anno=!S.anno; syncAnnoBtn(); updateAnnos(); });
+resetBtn.addEventListener('click',()=>{ dropFocus(); resetCamera(); });
+byId('themeBtn').addEventListener('click',()=>setTheme(isDark()?'light':'dark',true));
+byId('npcClose').addEventListener('click',()=>exitStructure());
+byId('motionBtn').addEventListener('click',()=>{
+  motionLevel=(motionLevel+2)%3; pref.motion=motionLevel; writePref(pref);
+  const b=byId('motionBtn'); b.textContent=MOTION_LABEL[motionLevel];
+  b.classList.toggle('on',motionLevel>0);
+  if(S.sel) showDetail(S.sel.info);
+});
+roamBtn.addEventListener('click',()=>{
+  S.roam=!S.roam; syncRoamBtn();
+  clearTimeout(ROAM.timer);
+  /* 关闭漫游只停推进，不打断正在进行的模式 / 聚焦缓动；相机停在原地 */
+  if (!S.roam){ ROAM.keys.clear(); roamStop(); }
+});
+
+/* ---------- 拾取与漫游 ---------- */
+const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
+const canvas=renderer.domElement;
+function setPointer(cx,cy){
+  const r=canvas.getBoundingClientRect();
+  pointer.x=((cx-r.left)/r.width)*2-1;
+  pointer.y=-((cy-r.top)/r.height)*2+1;
+}
+function visiblePickables(){
+  return pickables.filter(m => {
+    if (!m.visible) return false;
+    let p=m.parent;
+    while (p){ if (!p.visible) return false; p=p.parent; }
+    return true;
+  });
+}
+function pickAt(cx,cy){
+  setPointer(cx,cy);
+  raycaster.setFromCamera(pointer,camera);
+  return raycaster.intersectObjects(visiblePickables(),false);
+}
+function doPick(cx,cy){
+  const hits=pickAt(cx,cy);
+  if (hits.length){
+    if (S.focusInfo) dropFocus();
+    selectStructure(hits[0].object);
+  } else if (S.focusInfo) exitStructure();
+  else { clearHighlight(); detailEl.innerHTML=HINT; }
+}
+
+/* 漫游状态：一次左键手势按停留时间自动分流为「点击 / 拖拽 / 按住推进」。
+   推进是逐帧连续位移；position 与 controls.target 同步平移，相机到注视点的
+   相对向量不变，因此视角方向不翻、旋转中心不跳，边飞边拖拽旋转仍然顺。 */
+const ROAM = {
+  pressing:false, dragging:false, shift:false, started:false,
+  down:null, timer:null, keys:new Set(),
+  origin:new THREE.Vector3(), maxTravel:0, lastT:0
+};
+const ROAM_HOLD=180, ROAM_DRAG=6;
+const ROAM_KEY=new Set(['KeyW','KeyS','KeyA','KeyD',
+                        'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+
+function roamBegin(){
+  if (S.focusInfo){ dropFocus(); detailEl.innerHTML=HINT; }  /* 退出透视并清掉「已聚焦」提示 */
+  stopTween();                           /* 用户主动接管相机，取消未完成的缓动 */
+  ROAM.started=true;
+  ROAM.origin.copy(camera.position);
+  const box=visibleBox(groups[S.cell]), sph=new THREE.Sphere();
+  if (box.isEmpty()) sph.set(new THREE.Vector3(),10); else box.getBoundingSphere(sph);
+  const d0=camera.position.distanceTo(controls.target);
+  ROAM.maxTravel=Math.max(d0*1.2, Math.max(sph.radius,0.5)*1.2);
+}
+function roamStop(){
+  ROAM.pressing=false; ROAM.started=false; ROAM.dragging=false;
+  clearTimeout(ROAM.timer); ROAM.timer=null;
+  ROAM.lastT=0;
+  canvas.style.cursor=S.roam?'grab':'';
+}
+/* 逐帧推进：dt 单位秒。方向由视线与相机右向量合成，速度随视距自适应。 */
+function roamStep(dt){
+  let f=0, s=0;
+  if (ROAM.pressing) f += ROAM.shift ? -1 : 1;
+  if (ROAM.keys.has('KeyW')||ROAM.keys.has('ArrowUp'))    f+=1;
+  if (ROAM.keys.has('KeyS')||ROAM.keys.has('ArrowDown'))  f-=1;
+  if (ROAM.keys.has('KeyD')||ROAM.keys.has('ArrowRight')) s+=1;
+  if (ROAM.keys.has('KeyA')||ROAM.keys.has('ArrowLeft'))  s-=1;
+  if (!f && !s) return;
+  if (!ROAM.started) roamBegin();
+  if (!(dt>0)) return;
+
+  const d=camera.position.distanceTo(controls.target);
+  const speed=Math.min(14,Math.max(0.25,d*0.85));   /* 远快近慢，避免贴脸时冲过头 */
+  const fwd=controls.target.clone().sub(camera.position).normalize();
+  const right=new THREE.Vector3().crossVectors(fwd,camera.up).normalize();
+  const move=fwd.multiplyScalar(f).addScaledVector(right,s);
+  if (move.lengthSq()<1e-8) return;
+  move.normalize().multiplyScalar(speed*dt);
+
+  /* 行程边界：到出发点太远时只允许往回 / 横向，不能再往外飞 */
+  const cur=camera.position.clone().sub(ROAM.origin);
+  if (cur.length()>=ROAM.maxTravel && cur.dot(move)>0) return;
+
+  camera.position.add(move);
+  controls.target.add(move);            /* 同步平移，保持旋转手感 */
+}
+
+canvas.addEventListener('pointerdown',ev=>{
+  if (ev.button!==0) return;
+  ROAM.down={x:ev.clientX,y:ev.clientY};
+  ROAM.dragging=false; ROAM.pressing=false; ROAM.shift=ev.shiftKey;
+  clearTimeout(ROAM.timer);
+  if (S.roam){
+    ROAM.timer=setTimeout(()=>{
+      if (!ROAM.down || ROAM.dragging) return;
+      roamBegin();
+      ROAM.pressing=true;
+      canvas.style.cursor='grabbing';
+    },ROAM_HOLD);
+  }
+});
+canvas.addEventListener('pointermove',ev=>{
+  if (!ROAM.down) return;
+  if (Math.abs(ev.clientX-ROAM.down.x)>ROAM_DRAG ||
+      Math.abs(ev.clientY-ROAM.down.y)>ROAM_DRAG){
+    ROAM.dragging=true;
+    clearTimeout(ROAM.timer);          /* 拖拽交给 OrbitControls 旋转 / 平移 */
+  }
+});
+canvas.addEventListener('pointerup',ev=>{
+  clearTimeout(ROAM.timer); ROAM.timer=null;
+  const tap=ROAM.down && !ROAM.dragging && !ROAM.pressing &&
+    Math.abs(ev.clientX-ROAM.down.x)<=ROAM_DRAG &&
+    Math.abs(ev.clientY-ROAM.down.y)<=ROAM_DRAG;
+  const wasPress=ROAM.pressing;
+  ROAM.down=null;
+  if (wasPress) roamStop();
+  else if (tap) doPick(ev.clientX,ev.clientY);
+  else { ROAM.pressing=false; ROAM.dragging=false; }
+});
+canvas.addEventListener('pointercancel',()=>{ clearTimeout(ROAM.timer); ROAM.down=null; roamStop(); });
+canvas.addEventListener('pointerleave',()=>{
+  if (ROAM.pressing){ roamStop(); ROAM.down=null; ROAM.dragging=true; }
+});
+
+/* 键盘：W/↑ 前进 · S/↓ 后退 · A/D、←/→ 横移；Shift 让按住左键反向 */
+window.addEventListener('keydown',ev=>{
+  if (ev.key==='Shift'){ ROAM.shift=true; return; }
+  if (!S.roam || !ROAM_KEY.has(ev.code)) return;
+  const tag=document.activeElement && document.activeElement.tagName;
+  if (tag==='INPUT'||tag==='TEXTAREA') return;
+  ev.preventDefault();
+  ROAM.keys.add(ev.code);
+});
+window.addEventListener('keyup',ev=>{
+  if (ev.key==='Shift'){ ROAM.shift=false; return; }
+  ROAM.keys.delete(ev.code);
+  if (!ROAM.pressing && !ROAM.keys.size && ROAM.started) roamStop();
+});
+window.addEventListener('blur',()=>{
+  ROAM.keys.clear(); ROAM.shift=false;
+  ROAM.down=null; ROAM.dragging=true; roamStop();
+});
+
+/* ---------- 动态比例尺：随相机实时换算，缓存避免每帧写 DOM ---------- */
+function niceLength(v){
+  const e=Math.floor(Math.log10(v)), b=Math.pow(10,e);
+  for (const m of [1,2,5,10]) if (m*b >= v*0.6) return m*b;
+  return 10*b;
+}
+let lastScale={px:-1,text:''};
+function updateScaleBar(force){
+  const h=renderer.domElement.clientHeight || 1;
+  const d=camera.position.distanceTo(controls.target);
+  const worldPerPx=2*d*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/h;
+  const umPerPx=worldPerPx*unitUm();
+  if (!(umPerPx>0)) return;
+  const nice=niceLength(Math.max(umPerPx*100,1e-9));
+  const px=Math.round(Math.max(20,Math.min(260,nice/umPerPx))*10)/10;
+  const text=fmtSize(nice);
+  if (force || px!==lastScale.px || text!==lastScale.text){
+    sbLine.style.width=px+'px'; sbText.textContent=text;
+    lastScale={px,text};
+  }
+}
+
+/* ---------- 尺寸与主循环 ---------- */
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  if (w<1 || h<1) return;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  updateScaleBar(true);
+  if (NPC_INSET.open) npcResize();
+}
+window.addEventListener('resize',resize);
+resize();
+syncModeBtns(); syncCellBtns(); syncFocusBtn(); syncAnnoBtn(); syncRoamBtn();
+applyMode();
+applySceneTheme();
+renderer.setAnimationLoop(()=>{
+  const now=performance.now();
+  const dt=ROAM.lastT ? Math.min(0.05,(now-ROAM.lastT)/1000) : 0;
+  ROAM.lastT=now;
+  if (tween){
+    const u=Math.min(1,(now-tween.t0)/tween.dur);
+    const e=u<0.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;
+    camera.position.lerpVectors(tween.fromPos,tween.toPos,e);
+    controls.target.lerpVectors(tween.fromTgt,tween.toTgt,e);
+    camera.lookAt(controls.target);
+    if (u>=1) stopTween();
+  } else {
+    if (S.roam) roamStep(dt);
+    controls.update();                 /* 统一应用：推进平移后旋转中心仍连续 */
+  }
+  stepAnimations(dt);
+  updateScaleBar();
+  renderer.render(scene,camera);
+}); </script> </body> </html> 

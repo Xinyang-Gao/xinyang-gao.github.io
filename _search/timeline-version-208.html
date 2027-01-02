@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v7.22.0</title></head><body><main data-pagefind-body><h1>版本 v7.22.0</h1><p>变更 build：重构构建系统，采用统一引擎与增量构建
+ - 合并重复 I/O：所有输入数据（文章、作品、友链、版本）一次性加载到 `BuildContext`，避免各脚本反复读取 JSON
+ - 消除子进程调用：废弃 11 个独立脚本，将生成逻辑整合为单一聚合生成器 (`AggregatedGenerator.py`)，在进程内顺序/并行执行
+ - 实现完整增量构建：基于输入数据组合哈希，仅当内容变化时才重新生成输出，.`build_state.json` 记录状态
+ - 自动同步版本日志：`load_version()` 会检测 `/assets/网站更新日志.md` 的哈希变化，自动重新生成 `version.json`
+ - 新增：
+   - build_context.py    - 数据结构定义
+   - input_loader.py     - 统一加载器（文章/作品/友链/版本）
+   - generators/base.py  - 生成器抽象基类
+   - generators/aggregated.py - 聚合生成器（统计/RSS/站点地图/列表页/无JS索引）
+   - engine.py      - 构建调度引擎（依赖解析、并行执行、增量判断）
+ - 修改：
+   - common.py      - 增加 compute_file_hash、compute_object_hash
+   - run.py    - 改为使用新引擎，保留 CLI/GUI
+ - 删除：
+   - AggregateGenerator.py, ArticleManager.py, CodeAnalyzer.py,
+     FriendLinkGenerator.py, GenerateNoJsIndex.py, RssGenerator.py,
+     SitemapGenerator.py, StaticListGenerator.py, Statistic.py,
+     VersionManager.py, WorkManager.py
+ - 性能提升：
+   - 全量构建时间从 ~5-10s 降至 ~1-4s
+   - 增量构建可缩短到小于 0.5s
+   - 显著减少磁盘 I/O 和进程启动开销 修复 修复了一个小 BUG</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-208"></span><span data-pagefind-meta="date:2026-06-28"></span></main></body></html>

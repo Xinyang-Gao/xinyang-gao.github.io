@@ -1,0 +1,541 @@
+{
+  "index": 4,
+  "count": 40,
+  "start_id": 121,
+  "end_id": 160,
+  "versions": [
+    {
+      "id": 121,
+      "version": "v7.6.3",
+      "date": "2026-05-13",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "改文章列表的按更新时间降序为按发布时间降序"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 122,
+      "version": "v7.6.4",
+      "date": "2026-05-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构 `404.html`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 123,
+      "version": "v7.6.5",
+      "date": "2026-05-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化导航栏显示——宽度不再动态变化"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 124,
+      "version": "v7.6.6",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "进一步模块化 JS"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 125,
+      "version": "v7.6.7",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "优化 Python 构建脚本\n - 给 `Run.py` 新增 GUI\n - 统一 `SitemapGenerator.py` 的输出"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 126,
+      "version": "v7.6.8",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "维护作品——对一些作品进行修改以同步近来的网站代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 127,
+      "version": "v7.6.9",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "分离 `friends.html` 中的 JS 代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 128,
+      "version": "v7.6.10",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "`index.html` 首页统计卡片区域新增展示：\n - 文章分类数\n - 文章标签数\n - 作品标签数"
+        },
+        {
+          "type": "新增",
+          "description": "删除“最近更新”板块，因为功能重复"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 129,
+      "version": "v7.7.0",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增归档页面"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 130,
+      "version": "v7.7.1",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化无刷新导航性能"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 131,
+      "version": "v7.7.2",
+      "date": "2026-05-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "统一作品代码缩进"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 132,
+      "version": "v7.8.0",
+      "date": "2026-05-17",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "支持切换查看文章页时的无刷新导航"
+        },
+        {
+          "type": "新增",
+          "description": "将大部分跳转改为无刷新导航"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 133,
+      "version": "v7.8.1",
+      "date": "2026-05-17",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "修复在归档页跳转作品使用无刷新导航的 BUG"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 134,
+      "version": "v7.8.2",
+      "date": "2026-05-17",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "无刷新导航后，页面若无特殊记录则自动返回顶部"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 135,
+      "version": "v7.8.3",
+      "date": "2026-05-17",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加背景显示动画"
+        },
+        {
+          "type": "变更",
+          "description": "其他样式优化"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 136,
+      "version": "v7.8.4",
+      "date": "2026-05-27",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "实现页面生命周期管理与资源销毁\n - 为每个页面类型（文章、作品、归档、首页等）定义统一的页面管理器接口，包含 `init()` 和 `destroy()` 方法\n - 在 `fetchAndReplaceContent` 切换页面时，调用当前页面管理器的 `destroy()` 方法，清理定时器、事件监听、IntersectionObserver 等\n - 将 `ArticlePageManager`、`SearchController` 等实例挂载到 `window.__currentPageManager` 并统一管理\n - 避免页面切换后残留事件和内存泄漏"
+        },
+        {
+          "type": "修复",
+          "description": "从文章查看页切换到其他页面时，文章查看页不会被销毁"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 137,
+      "version": "v7.8.5",
+      "date": "2026-05-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "模块化 `friends.js`"
+        },
+        {
+          "type": "变更",
+          "description": "统一工具函数，消除代码重复"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 138,
+      "version": "v7.8.6",
+      "date": "2026-05-28",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "使背景图片的过渡效果保持连贯"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 139,
+      "version": "v7.8.7",
+      "date": "2026-05-28",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "文章查看页若无目录则不显示目录栏或目录按钮"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 140,
+      "version": "v7.8.8",
+      "date": "2026-05-30",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.9 -> 1.7.11）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 141,
+      "version": "v7.8.9",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "回滚 v7.8.7 的更改"
+        },
+        {
+          "type": "变更",
+          "description": "规范更新日志格式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 142,
+      "version": "v7.8.10",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "删除 `index.html` 内嵌冗余 js 代码"
+        },
+        {
+          "type": "修复",
+          "description": "修复首页因 json 格式修改导致的显示问题并支持在 tag 标签后显示数量"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 143,
+      "version": "v7.8.11",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "支持文章和作品列表搜索中显示 tag 数量"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 144,
+      "version": "v7.8.12",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化页脚样式，新增一些统计信息"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 145,
+      "version": "v7.9.0",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "使用 `FriendLinkGenerator.py` 构建 `friends.html` ,不在使用 JS 动态获取内容"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 146,
+      "version": "v7.9.1",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "若友链头像获取失败则显示占位字符"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 147,
+      "version": "v7.10.0",
+      "date": "2026-05-31",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加统计信息页面"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 148,
+      "version": "v7.11.0",
+      "date": "2026-06-01",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "build：添加 StaticListGenerator.py 生成静态文章/作品页\n - 新增统一的静态页面生成脚本，支持通过 `--type` 参数分别或同时生成 `articles.html` 和 `works.html`。脚本读取 `/json/articles.json` 和 `/works.json`，将数据内嵌到 HTML 中，避免前端发起额外 JSON 请求。"
+        },
+        {
+          "type": "变更",
+          "description": "js：`DataManager` 优先使用内嵌静态数据，减少网络请求"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 149,
+      "version": "v7.12.0",
+      "date": "2026-06-01",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "python：提取公共模块并优化所有生成器脚本\n - 新增 `common.py` 统一日志、路径、JSON 读写、日期处理等工具函数\n - 重构 ArticleManager / WorkManager / Statistic / FriendLinkGenerator / StaticListGenerator / RssGenerator / SitemapGenerator / CodeAnalyzer\n - 消除重复代码，改进错误处理和类型注解\n - 优化 `run.py` GUI/CLI 模式，提高稳定性"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 150,
+      "version": "v7.12.1",
+      "date": "2026-06-01",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "run：重构脚本运行工具，支持脚本参数传递和增强交互\n - 统一脚本执行逻辑\n - 脚本参数传递支持\n - 命令行模式增强\n - GUI 界面优化\n - 依赖预检"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 151,
+      "version": "v7.12.2",
+      "date": "2026-06-02",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "首页新增导航栏，用于 SEO 优化"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 152,
+      "version": "v7.12.3",
+      "date": "2026-06-03",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "ui-effects：增强自定义光标交互体验\n - 扩展可点击元素选择器，支持导航主题切换按钮、统计卡片、标签等元素触发吸附效果\n - 根据鼠标移动速度动态调整光标填充透明度：快速移动时实心，慢速时透明（仅留轮廓），减少内容遮挡\n - 优化光标旋转角度逻辑：移动停止后角度平滑衰减而非瞬间归零，消除抖动\n - 新增空闲回正机制：鼠标静止超过3秒后自动将角度归零（最短路径旋转）~~好像有 BUG 导致没生效~~\n - 修复鼠标悬浮于列表项子元素时光标无吸附反馈的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 153,
+      "version": "v7.12.4",
+      "date": "2026-06-03",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "ui-effects：改进自定义鼠标效果，增加点击动效与空闲归位\n - 优化旋转角度平滑度，使用低通滤波避免突变\n - 鼠标停止移动后保持最后方向，空闲 100 毫秒后逐渐归位\n - 完全隐藏原生鼠标（支持设置开关控制）\n - 增加点击动效\n - 改进空闲复位逻辑，避免移动停止即归位的突兀感"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 154,
+      "version": "v7.12.5",
+      "date": "2026-06-03",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "archive：修复存档页文章无法显示及日期解析错误"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 155,
+      "version": "v7.13.0",
+      "date": "2026-06-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "js：对 JS 文件进行分类\n    ```新的文件结构\n    js/\n    ├── core/     # 核心基础设施\n    │   ├── core.js\n    │   ├── page-manager.js\n    │   └── page-utils.js\n    ├── router/   # 路由与导航控制\n    │   ├── router.js\n    │   └── nav-title-replacer.js\n    ├── pages/    # 页面管理器（具体页面实现）\n    │   ├── home-manager.js\n    │   ├── archive.js\n    │   ├── article.js\n    │   ├── stats-manager.js\n    │   ├── stats-init.js\n    │   └── search-render.js\n    ├── data/     # 数据处理与存储\n    │   ├── searchWorker.js\n    │   ├── site-state.js\n    │   ├── sw.js\n    │   └── settings.js\n    ├── ui/       # UI交互与特效\n    │   ├── ui-effects.js\n    │   ├── theme.js\n    │   ├── image-viewer.js\n    │   ├── image-manager.js\n    │   └── list-events.js\n    ├── standalone/    # 独立页面逻辑\n    │   ├── 404.js\n    │   └── friends.js\n    ├── entry/    # 入口引导\n    │   └── main.js\n    └── vendor/   # 第三方脚本\n   └── busuanzi.min.js\n    ```"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 156,
+      "version": "v7.14.0",
+      "date": "2026-06-06",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增音乐播放器 [NeteaseMiniPlayer v2](https://nmp.hypcvgm.top/)"
+        },
+        {
+          "type": "修复",
+          "description": "v7.13.0 重构导致的图片查看器失效"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 157,
+      "version": "v7.14.1",
+      "date": "2026-06-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化文章查看页的图片加载占位"
+        },
+        {
+          "type": "修复",
+          "description": "修复直接打开文章详情页不会生成目录的 BUG"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 158,
+      "version": "v7.14.2",
+      "date": "2026-06-06",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "v7.13.0 重构导致的设置页面失效"
+        },
+        {
+          "type": "修复",
+          "description": "v7.13.0 重构导致的统计页面失效"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 159,
+      "version": "v7.14.3",
+      "date": "2026-06-07",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "维护作品"
+        },
+        {
+          "type": "变更",
+          "description": "优化评论区样式"
+        },
+        {
+          "type": "修复",
+          "description": "v7.13.0 重构导致的友链评论区初始化失效"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 160,
+      "version": "v7.14.4",
+      "date": "2026-06-07",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "v7.13.0 重构导致的文章查看页响应式和初始化失效"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "afaa0f3ad05a203941a2074c149751a8"
+}

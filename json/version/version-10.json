@@ -1,0 +1,913 @@
+{
+  "index": 10,
+  "count": 40,
+  "start_id": 361,
+  "end_id": 400,
+  "versions": [
+    {
+      "id": 361,
+      "version": "v8.46.0",
+      "date": "2026-10-02",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "网站更新日志更名为 `CHANGELOG.md` 并移动到仓库根目录，整体改写为 [Keep a Changelog 1.1.0](https://keepachangelog.com/zh-CN/1.1.0/) 格式：版本标题改为 `## [x.y.z] - YYYY-MM-DD`，条目按变动类型小节分组，文件头部新增 `[Unreleased]` 区块与变动类型说明"
+        },
+        {
+          "type": "变更",
+          "description": "构建系统改为从仓库根目录读取 `CHANGELOG.md`：解析器按 `### 新增 / 变更 / 弃用 / 移除 / 修复 / 安全` 小节生成条目类型，`type` 由 Conventional Commits 前缀（`feat` / `fix` / …）变为中文小节名；该文件随静态资源规则原样发布到站点根"
+        },
+        {
+          "type": "变更",
+          "description": "时间线的变更类型徽标按新的中文类型着色，同时保留对旧格式分片（`feat` / `fix` 等）的兼容"
+        },
+        {
+          "type": "修复",
+          "description": "若干缩进书写或缺少日期的版本块（v7.8.7、v7.0.0、v6.0.0-dev1~6、v4.2.0、v4.0.0、v3.0.0、v8.12.0-DEV.1/2）此前被并入相邻版本的描述，现在作为独立版本参与时间线与更新提示"
+        },
+        {
+          "type": "修复",
+          "description": "v6.0.0-dev1~3 的日期误写为 2024 年，已更正为 2026 年；重复的 `2025-10-22` 旧日志合并为一条"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 362,
+      "version": "v8.47.0",
+      "date": "2026-10-03",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "seo：构建期统一注入 canonical / Open Graph / Twitter Card / JSON-LD / RSS 自动发现\n - builder: 新增 `seo.py`（`seo_head_tags` / `json_ld_webpage`），文章页、文章与作品列表页、友链页共用同一套标签生成\n - templates: 7 个静态模板补齐上述标签；关于 / 留言板 / 时间线 / 文章 / 作品 / 友链六个一级页补上缺失的 meta description\n - 中文文件名在 canonical 与 sitemap 中统一百分号编码，两者形态一致"
+        },
+        {
+          "type": "新增",
+          "description": "sw：新增离线降级页 `/offline.html` —— 此前 Service Worker 预缓存与回退指向的地址从未被生成（线上 404），离线兜底一直是死代码；新页面自包含内联样式，离线时无需请求任何外部资源"
+        },
+        {
+          "type": "新增",
+          "description": "build：新增 `SITE_URL` 单点（`builder/common.py`），RSS、sitemap、robots、友链信息卡与静态模板共用；`src/public` 下的 `.html` / `.txt` / `.xml` 支持 `{{SITE_URL}}` 占位符，将来换域名只改一处"
+        },
+        {
+          "type": "新增",
+          "description": "ci：新增质量门禁与产物冒烟断言\n - typecheck: `tsconfig.json` 纳入版本库并从 `.gitignore` 移除，`tsc --noEmit` strict 全量校验（首次运行即暴露 35 个历史错误，已全部修完）\n - lint: biome（TS/JS 正确性规则）与 ruff（`builder/` 与 `run.py`）；另提供 `npm run check` 一条命令串行跑完四条门禁\n - smoke: 校验 17 个关键产物、robots 含绝对 Sitemap 地址、sitemap 不含 404 页面、index 含 OG 与 canonical、favicon 体积上限；`pull_request` 同样触发门禁但不部署"
+        },
+        {
+          "type": "新增",
+          "description": "css：core 四件套（variables / base / layout / components）按序合并为 `/css/core.css`，首页 CSS 请求 7 → 4、文章页 9 → 5；单文件照常产出，外部引用不受影响"
+        },
+        {
+          "type": "新增",
+          "description": "a11y：加载遮罩支持键盘关闭（Enter / Space / Escape），更新提示态设 `role=\"dialog\"` 与 `aria-modal`"
+        },
+        {
+          "type": "新增",
+          "description": "repo：新增 `.gitattributes` 固定行尾（此前 42 个 CRLF / 3 个 LF 混用），biome formatter 统一 45 个源文件的格式"
+        },
+        {
+          "type": "变更",
+          "description": "theme：浅色主题强调色 `#b45b63` → `#ab4f57`\n - 正文链接与加粗的对比度 4.10 → 4.75（WCAG AA 正文需 4.5），白色背景上 5.27；暗色主题本就达标，未改动\n - 新增 `--accent-hover` 令牌承载文字 hover（浅色取 accent-dark 5.51，暗色沿用原 accent-light 6.03），33 处硬编码旧色值同步更新；统计图表调色板首色跟随"
+        },
+        {
+          "type": "变更",
+          "description": "a11y：焦点指示由 18% 透明度光晕（对浅底 1.24，WCAG 1.4.11 需 3）改为 2px 实线 outline，并移除 10 处 `outline: none` 对全局焦点环的覆盖"
+        },
+        {
+          "type": "变更",
+          "description": "perf：KaTeX 改为按需注入 —— 在转换前的 Markdown 源上判定是否含公式（先剔除围栏 / 缩进 / 行内代码，避免把 PHP 的 `$var` 当成公式），全站仅 1 篇真含公式，20 篇中 19 篇不再加载三件套（约省 300KB / 页）"
+        },
+        {
+          "type": "变更",
+          "description": "sw：静态资源缓存策略 Cache First → Stale-While-Revalidate，`CACHE_VERSION` v6 → v7\n - 产物不带内容哈希，Cache First 会把访客锁死在首次缓存的 JS / CSS 上，只能靠手动改版本号强刷"
+        },
+        {
+          "type": "变更",
+          "description": "build：sitemap 排除指向 404 的 `/settings/`、补上遗漏的 `/privacy/`、排除 README 构建文档，priority 分层（首页 1.0 / 频道 0.8 / 文章 0.6），中文 URL 百分号编码"
+        },
+        {
+          "type": "变更",
+          "description": "types：四套并行的同构类型定义归一到 `types/data.ts` 唯一真源\n - core: `WorkItem` / `ArticleItem` / `WorksData` / `ArticlesData` 改为 re-export，既有导入路径不变\n - timeline: `BaseItem` 加两个空扩展 `Article` / `Work`、以及与 `VersionEntry` 同构的 `Version` / `Change` 全部改为别名\n - stats: `chart-registry` 的 `StatisticsData` / `ArticleItem` / `CodeAnalysisData` 改为引用；`site-state` 三个从未使用的 interface 移除"
+        },
+        {
+          "type": "变更",
+          "description": "ui：外链确认弹窗倒计时 6 → 3 秒，关闭按钮默认显示\n - Chrome 的瞬时用户激活只保留 5 秒，原「入场 650ms + 6 秒倒计时」的自动 `window.open` 必被弹窗拦截，表现为倒计时归零却毫无反应\n - 弹窗被拦截时降级为当前标签页导航，不再静默失败"
+        },
+        {
+          "type": "变更",
+          "description": "works：Google Fonts 改为 `media=\"print\" onload` 非阻塞加载（国内访问不到，同步引用会阻塞渲染到超时）；Font Awesome 统一到 6.5.0（原有 6.0.0-beta3 / 6.0.0 / 6.4.0 / 6.5.0 四版并存）；《周总理，你在哪里》页面移除已失效（http / https 均 403）的背景图并以渐变兜底"
+        },
+        {
+          "type": "变更",
+          "description": "README：同步版本漂移（TypeScript 6.0.3 → 7.0.2、Vite 8.1.1 → 8.3.0、Twikoo 1.7.22 → 2.0.12），修正 `page-utils.ts` → `page-runtime.ts`、`standalone/404.ts` → `pages/404.ts`，补充质量门禁章节"
+        },
+        {
+          "type": "修复",
+          "description": "文章与 README 的目录不再把围栏代码块里的 `#` 注释、示例当作标题：此前它们会混进目录条目，并让其后所有真实标题的锚点错位"
+        },
+        {
+          "type": "修复",
+          "description": "ui: 自定义光标 `refresh()` 从未生效 —— 方法内解构的 `this.dot` / `this.ring` 并不存在（实际字段是私有 `#dot` / `#ring`），解构恒得 `undefined` 后在下一行早退"
+        },
+        {
+          "type": "修复",
+          "description": "ui: 加载遮罩在无 JS 或 JS 报错时是全屏黑屏，唯一的 noscript 提示还被遮罩自身的 `z-index: 999999` 盖住\n - 7 个整页模板各加 `<noscript>` 遮罩样式；noscript 横幅 z-index 提到 1000001\n - 遮罩新增单请求 6 秒超时与整体 8 秒硬兜底，弱网不再永久黑屏；`dismiss()` 幂等，点击 / 键盘 / 超时多方竞争只生效一次\n - 硬超时在进入「等待用户确认」态时解除，不会把用户正在读的更新提示强行关掉"
+        },
+        {
+          "type": "修复",
+          "description": "seo: favicon 由 205,086 字节（单条目 256×256 未压缩 BMP、无 alpha 通道）压缩到 10,254 字节，并在 head 显式声明 `rel=\"icon\"`，不再让每个页面白付约 200KB"
+        },
+        {
+          "type": "修复",
+          "description": "build: 单篇 Markdown 解析失败只记一行日志后继续，CI 绿灯发布缺文章的站点\n - 收集失败列表并在**写入 articles.json 之前**抛出，避免增量缓存把「这些文章本来就不存在」固化；`--no-strict` 仍可宽容继续"
+        },
+        {
+          "type": "修复",
+          "description": "build: `_run_vite` 的 900 秒超时形同虚设 —— 读流无超时，`TimeoutExpired` 后 `Popen.__exit__` 仍会阻塞等待；改为读流独立线程 + 超时先 `proc.kill()` 再回收"
+        },
+        {
+          "type": "修复",
+          "description": "build: 删除源文件后 HTML 永久残留并继续被部署，隐藏标签来回切换会在 `articles/` 与 `articles/.hidden/` 各留一份；新增陈旧产物清理"
+        },
+        {
+          "type": "修复",
+          "description": "articles: README 被渲染成「未命名文章」—— 标题在 HTML 写盘之后才被改写，列表与页面标题对不上；改为写盘前确定"
+        },
+        {
+          "type": "修复",
+          "description": "articles: 「markdown 渲染测试」（作者含 DEEPSEEK-V3）对外可访问并以 0.9 的 priority 进入站点地图；打上隐藏标签走 noindex 通道"
+        },
+        {
+          "type": "修复",
+          "description": "fetch: 数据请求无超时、对 404 也无退避连打 2 次、`clearCache()` 连在途 Promise 一起清掉导致重复请求\n - `data-service` 统一 10 秒超时；router 加 12 秒超时与 `HttpStatusError`（4xx 不重试），重试改为 300ms 起的指数退避"
+        },
+        {
+          "type": "修复",
+          "description": "fetch: `page-runtime` 绕过 `dataService` 裸 fetch statistics.json，首屏同一份数据被请求两次"
+        },
+        {
+          "type": "修复",
+          "description": "a11y: 首页 `main` 上的 `aria-live` 让读屏每秒播报一次实时时钟；时钟加 `aria-hidden`，内层第二个 `<main>`（HTML 非法）降级为 `<section>`"
+        },
+        {
+          "type": "修复",
+          "description": "timeline: `<head>` 内同步加载 marked 阻塞页面解析（同页的 Font Awesome 已是 defer），补上 `defer`"
+        },
+        {
+          "type": "修复",
+          "description": "frontend: window 扩展（`fetchAndReplaceContent` / `scrollRevealInstance` / `APlayer` 等）无类型声明，只能靠 `(window as any)` 绕过；新建 `types/globals.d.ts` 统一收口，此前散落在 6 个文件的 `declare global` 一并收敛"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 363,
+      "version": "v8.47.1",
+      "date": "2026-10-04",
+      "changes": [
+        {
+          "type": "移除",
+          "description": "移除 Microsoft Clarity 行为统计集成\n - 删除 `js/core/clarity.ts`（Clarity 项目 ID `wnxwo9anpg` 的注入片段与 `window.clarity` 队列占位），`app-initializer` 相应删去初始化调用与 SPA 导航时的页面视图上报\n - 该第三方此前在未取得任何同意的情况下即加载，直接移除比补一层同意弹窗更彻底\n - 隐私政策的第三方服务列表撤下 Clarity 卡片；README 的技术栈表、目录树、架构图、模块职责表、启动阶段说明与第三方选型表共 6 处同步移除"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 364,
+      "version": "v8.47.2",
+      "date": "2026-10-04",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "footer：联系区新增 CurseForge 与 Modrinth 两个入口\n  - 分别指向 `https://www.curseforge.com/members/gaoxinyang/projects` 与 `https://modrinth.com/user/GaoXinyang`\n  - Font Awesome 未收录此二枚图标，改用 `src/assets/svg/curseforge.svg` / `modrinth.svg` 作 CSS 蒙版着色，尺寸、主题色与悬停动效同相邻 `<i>` 图标保持一致"
+        },
+        {
+          "type": "变更",
+          "description": "works：作品卡片的归档提示改为右上角 45° 浅红横条「已归档」\n  - 原先的胶囊标签（已归档 · 不再维护）由卡片内容区移出，改为压在右上角角平分线上的横条，两端由卡片圆角裁切（`.list-item.has-archived` 增加 `overflow: hidden`）\n  - 选择器带上 `.list-item.has-archived` 以盖过 `.list-item.has-cover > *` 的 `position: relative`（同特异性后写者胜），带封面的归档卡片才会保持绝对定位\n  - 构建期 SSR（`builder/generators/aggregated.py`）与前端渲染（`search-render.ts`）两处标记同源更新，鼠标悬停仍保留 `该作品已归档，不再维护` 提示"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 365,
+      "version": "v8.47.3",
+      "date": "2026-10-04",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "ui：个人信息卡片改为「身份档案卡」——摘要与出口，不再夹在关于页与页脚之间两头不靠\n  - 正文那段自嘲长文换成 5 行 `.profile-info-item` 档案（在读学校 / 时区 / MBTI / 文章·作品数 / 建站日期）；该行样式本就写在 `layout.css`，此前只是被一段纯文字占着\n  - 文章与作品数由 `dataService.getStatistics()` 填充，与页脚数据区同源同缓存；已知数字先同步出图，SPA 跳转时占位符不再闪现\n  - 社交区补齐 CurseForge / Modrinth，与页脚 7 枚对齐；36 → 32px、间距 12 → 8px，侧栏最大宽 340px 时可单行\n  - 底部新增「关于我 →」「留言板 →」两个出口，卡片由此成为关于页与页脚的索引，完整内容仍留在原处\n  - SVG 蒙版图标基类上移到 `core/components.css`，页脚与卡片共用一份，颜色交给 `currentColor`（页脚取主题色，卡片跟随按钮前景色以便 hover 反白）\n  - 原自嘲文案挪到关于页「个人简介」，那里原本正好写着「还没想好呢」"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 366,
+      "version": "v8.48.0",
+      "date": "2026-10-04",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "contact：卡片与页脚联系区同步新增网易云音乐、MC百科两枚入口（现共 9 枚，两处顺序一致）\n  - `neteasecloudmusic.svg` → `music.163.com/#/user/home?id=12237308704`，`mcmod.svg` → `center.mcmod.cn/844981/`\n  - 蒙版图形收进 `core/components.css` 的具名类：以后加平台 = 加一行 `--icon` + 标记里写类名，页脚与卡片共用"
+        },
+        {
+          "type": "新增",
+          "description": "ui：卡片技术栈标签改为「SVG + 文字」9 枚（Java / Python / HTML5 / JavaScript / TypeScript / Git / Vite / Scratch / CSS）\n  - 图形走 `--icon`、品牌色走 `--icon-color`，蒙版本体复用 core 的 `.svg-icon`，胶囊结构与 hover 上浮动效不变\n  - 配色按浅暗两种底都取可读值：JavaScript 用暗金 `#C9A227`（品牌黄 `#F7DF1E` 在浅色胶囊上糊成一片）\n  - hover 反色时图标改跟随 `currentColor`，暗色主题下文字是深色也不会露馅\n  - 绘画 / 轮滑 / Minecraft 无对应图标，保留为纯文字胶囊"
+        },
+        {
+          "type": "新增",
+          "description": "footer：开源致谢补三条图标素材来源，栏目标题改为「代码与图标素材来源」\n  - `javascript.svg` → [MIT](https://spdx.org/licenses/MIT)、`git.svg` → [CC BY 3.0](https://spdx.org/licenses/CC-BY-3.0)、其余单色图标 → [Simple Icons](https://simpleicons.org/)（[CC0 1.0 Universal](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md)），每条前面带一枚 0.95em 的蒙版图标"
+        },
+        {
+          "type": "修复",
+          "description": "assets：`mcmod.svg` 补 `viewBox=\"0 0 1536 1536\"` —— 没有 viewBox 的 SVG 当蒙版/图片使用时不会跟随容器缩放，在 16px 图标位上只会露出左上角一小块"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 367,
+      "version": "v8.48.1",
+      "date": "2026-10-17",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（2.0.12 -> 2.0.15）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 368,
+      "version": "v8.49.0",
+      "date": "2026-10-17",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "背景：渐变天空取代 Bing 壁纸（`src/js/ui/sky-backdrop.ts` + `src/css/core/sky-backdrop.css`）\n  - 天色按一天 11 个关键帧连续插值：深夜 → 黎明 → 清晨 → 正午 → 午后 → 黄昏 → 夜晚，天顶到地平线三段渐变，黄昏与黎明天顶留蓝紫、地平线一侧烧出暖橙\n  - 简笔云朵分远 / 中 / 近三层，描边为主、填充只给一点；滚动时按不同速度视差上浮，近层最快，并各自缓慢横向漂移\n  - 夜晚叠加会闪烁的星空（canvas 绘制，随天色平滑淡入淡出），另有沿弧线东升西落的太阳与月亮，日出日落时贴着地平线\n  - 越接近页脚，云朵、星空、日月逐级上浮淡出（按页脚实际高度计算\"离地进度\"），给之后要做的地面留出位置\n  - 主题切换时按比例缩放天色而非向灰色混合，避免黄昏的橙红被搅成灰褐\n  - 天空开启时正文容器与个人卡片微微透出天色（`body.has-sky`，约 9%），整页随时间染上冷暖，正文对比度不受影响\n  - 遵循 `prefers-reduced-motion`：关闭漂移与视差，只保留静态配色"
+        },
+        {
+          "type": "新增",
+          "description": "设置：新增「天空时间」下拉（自动 / 黎明 / 清晨 / 正午 / 午后 / 黄昏 / 夜晚，默认自动跟随真实时间，每分钟平滑推进）与「天空背景」总开关，面板内实时显示当前生效时段"
+        },
+        {
+          "type": "变更",
+          "description": "导航：页面切换改为「卡片只收缩和扩张、内容只做渐变」\n  - 旧实现整块内容 `scale(0.92)` 淡出，缩放会把文字一起压扁，看着像整页被抽走；现在容器高度先收到约四成（并夹在 120–360px）再张开到新内容高度，期间内容单独淡出 / 淡入\n  - 已滚动到页面中段时自动退化为纯渐变——文档变矮会让浏览器夹取滚动位置，那下跳动比动画本身更显眼\n  - 减弱动效偏好下同样走纯渐变"
+        },
+        {
+          "type": "移除",
+          "description": "背景：Bing 壁纸相关实现（`CONFIG.BACKGROUND_IMAGES`、`showBackgroundImage()` / `applyRandomBackgroundImage()`、`#bg-image-overlay` 样式、设置面板的「背景图片」开关）全部移除，站点不再下载数百 KB 的 UHD 壁纸"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 369,
+      "version": "v8.50.0",
+      "date": "2026-10-17",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "地面：新增全局地平线组件（`src/js/ui/ground.ts` + `src/css/core/ground.css`），把页面分成「地面上」与「地面下」\n  - 起伏的丘线剪影 + 简笔勾线的草丛，沿用云朵那套描边为主的手绘语言；地表到地下渐变，地下色同时作为页脚底色\n  - 高度压在 `clamp(120px, 19vh, 190px)`，只做分隔不抢内容；插在 `#router-view` 与 `#footer-placeholder` 之间，所有页面共用\n  - 地面上留 `#ground-slot` 插槽：首页注入全站快捷导航（7 枚胶囊，当前页高亮），离开首页自动清空"
+        },
+        {
+          "type": "新增",
+          "description": "首页：改为「天空 / 半空 / 地面」三段式滚动叙事，每屏约一屏高（优先 `svh`）\n  - 第一屏（天空）：左上角抬头区 —— 实时时钟为主（等宽细字重，含日期与跳动状态点）、站名次之、随时间变化的欢迎语再次，文字带 `--sky-text-shadow` 保证在任意天色下可读\n  - 第二屏（半空）：统计数字条与文章/作品标签悬浮在半空中，毛玻璃面板轻微上下漂浮\n  - 第三屏（地面）：UAPI 每日一言悬浮在地面上空，地面本体与导航在其下方\n  - 再往下即地面之下：页脚改穿土层色（`.global-footer` 让出背景）"
+        },
+        {
+          "type": "移除",
+          "description": "首页：不再渲染双栏布局、个人信息卡片与 `.container` 大卡片（`sidebar-profile` / `main-content-area` / `home-hero` 相关模板与样式一并移除）；其余页面保持「地面上卡片、地面下页脚」不变"
+        },
+        {
+          "type": "变更",
+          "description": "天空：离地进度改以真正的地面元素（`#site-ground`）为基准 —— 地面一进视口底部就开始退场，滚到视口上部时云朵/星空/日月已淡干净；地面顶边坐标做了缓存，滚动时不再每帧回流"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 370,
+      "version": "v8.50.1",
+      "date": "2026-10-17",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "首页天空屏：时间、日期、站名、欢迎语移到屏幕正中（上下留白对称，抬头区正好落在视口中点）\n  - 顺序不变：时间（主）→ 日期 → 站名 → 欢迎语，整体居中排布"
+        },
+        {
+          "type": "变更",
+          "description": "导航栏：默认收起 —— 以导航栏上边缘为界收缩成一条线贴于屏幕顶部（保留一点空位）\n  - 向上翻展开、向下滚收回；方向判定有 8px 累计阈值，触控板惯性滚动不会来回开合\n  - 悬停、键盘聚焦、移动菜单打开、点击那条线都会展开，避免\"收着就点不到\"\n  - 桌面与移动两套高度分别兜底，展开时不会出现矮一截的错位"
+        },
+        {
+          "type": "变更",
+          "description": "首页地面屏：一言与地面的空位收紧（整屏内容贴底），二者间距从近一屏降到约 68px"
+        },
+        {
+          "type": "移除",
+          "description": "首页：日期前的绿色状态点（`.live-dot` 及其脉冲动画）与\"继续下滑\"提示（`.sky-scroll-cue`）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 371,
+      "version": "v8.51.0",
+      "date": "2026-10-18",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "天空天气：晴（默认）/ 多云 / 雨 / 雷暴，可在设置面板「天空天气」切换\n  - 天气不另起配色，而是在时段配色之上做后处理：向中性阴云灰混合 + 整体压暗。所以\"雨天的黄昏\"仍是黄昏，只是沉下去、抽掉饱和度，不会切成另一套主题\n  - 云量分档：每朵云带 `data-min-weather`，晴天 8 朵 → 多云 12 → 雨 17 → 雷暴 21（乌云压顶），纯 CSS 显隐，切天气不重建 DOM\n  - 云色随天气变沉（`rgb(236) → 172 → 117 → 81`）、填充更厚实、地平线雾气更浓\n  - 雨：独立 canvas 绘制斜风雨丝，雨滴池按最大雨势一次建好，绘制时按雨势取前 N 个；雨势平滑逼近，切天气不会突然出现/消失\n  - 雷暴：随机间隔 2.4–7.2s 打闪，整屏白闪（两亮一暗的抽搐）+ 随机位置的分叉折线 + 云层被瞬间照亮；后台标签页不打闪\n  - 日月与星星按天气递减可见度（阴雨天被云遮住）"
+        },
+        {
+          "type": "新增",
+          "description": "首页：抬头区新增「已运行 602 天 04:26:07」，每秒跳动\n  - 与页脚共用 `Utils.getSiteAgeParts()`，两处算法不会各写一份"
+        },
+        {
+          "type": "变更",
+          "description": "首页抬头区排版优化：时钟为绝对主体，下面一行等宽小字并置「日期 · 已运行时间」（竖线分隔，运行时间的数字提亮），站名缩小一档并加宽字距，欢迎语上方加一道细分隔线，把\"站点信息\"与\"对你的问候\"分成两层"
+        },
+        {
+          "type": "变更",
+          "description": "首页间距：第三屏不再占满一整屏（改为 `clamp(300px, 38vh, 460px)`），\"半空 → 一言 → 地面\"首尾相接\n  - 半空到一言的间距从约 925px 降到约 175px，一言到地面约 155px，两者同屏可见，才是\"悬浮在地面上空\""
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 372,
+      "version": "v8.52.0",
+      "date": "2026-10-18",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "接入真实天气（UAPI `/api/v1/misc/weather`，与首页每日一言同一提供商）\n  - 不传 `city` / `adcode`，由服务端按客户端 IP 自动定位；请求 `extended=true` 拿体感温度\n  - 缓存 30 分钟（天气每整点 / 半点更新）：缓存新鲜时完全不发请求；并发调用共享同一个请求，不会打多次\n  - 缓存只存展示所需字段（预警正文截断到 300 字），避免塞爆本地存储；缓存损坏 / 结构不符一律按\"没有天气\"处理\n  - 单个请求 6 秒超时；超时 / 4xx / 5xx / 断网全部降级：背景退回晴天，首页天气条整块隐藏，不拿占位数据糊弄"
+        },
+        {
+          "type": "新增",
+          "description": "首页：抬头区新增真实天气条 —— 天气现象 + 温度（温差 ≥2° 时附体感温度）为主，城市 · 区县 · 风向风力 · 湿度 · 更新时间为次；有气象预警时显示一枚描边胶囊，完整正文挂在 `title` 上"
+        },
+        {
+          "type": "新增",
+          "description": "设置：天气选项新增「自动 · 真实天气」并设为默认\n  - 自动模式下背景跟随真实天气，设置面板的说明会带出来源（如\"多云（真实天气 · 新乡市多云）\"）\n  - 手动指定天气只影响背景，首页天气条始终显示真实气象信息"
+        },
+        {
+          "type": "变更",
+          "description": "天气 → 背景档位映射以 `weather_icon` 图标码为准（比自由文本的 `weather` 稳定），缺失时按文本兜底：雷 → 雷暴，雨/雪/冰雹 → 雨，阴/多云/雾/霾/沙尘 → 多云，晴 → 晴；3xx/4xx 雨、5xx 雾霾沙尘、2xx 风、302/303/304 与 209–213 雷暴"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 373,
+      "version": "v8.53.0",
+      "date": "2026-10-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "首页抬头区重排为四层主次，解决此前\"天气块长成第二块内容、与时钟抢主角位\"的问题\n  - ① 时间：唯一的大字（约 77px，等宽细字重）→ ② 一行状态条（约 13px 次级灰）：日期 · 已运行时间 · 天气芯片，刻意压成一行 → ③ 站名（约 28px）→ ④ 欢迎语（主题色 + 分隔线）\n  - 天气的城市 / 风向 / 湿度 / 更新时间不再单独占一行，收进天气芯片的悬停提示"
+        },
+        {
+          "type": "变更",
+          "description": "天气预警提示改用站点自己的 tooltip（`data-tooltip`），不再依赖浏览器原生 `title`"
+        },
+        {
+          "type": "变更",
+          "description": "页脚「隐私政策」从跳转页面改为就地弹窗（与「站点设置」同一套 detail-dialog 外壳）\n  - 内容直接取自 `/privacy/`，不在两处各维护一份文案；会话内只解析一次，样式只注入一次\n  - 保留 `href`：中键 / Ctrl+点击 / 无 JS 时仍能打开独立页面；取不到内容时自动退回整页跳转\n  - 因 router 的 document 级点击监听不检查 `defaultPrevented`，链接加 `data-no-ajax` 并在处理函数里 `stopPropagation()`，避免弹窗开了页面也跳走"
+        },
+        {
+          "type": "新增",
+          "description": "`src/js/ui/privacy-dialog.ts`：隐私政策弹窗的取数、解析与绑定"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 374,
+      "version": "v8.54.0",
+      "date": "2026-10-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "隐私政策不再有独立页面：`src/templates/privacy.html` 已删除，内容改为 TS 模块 `src/js/data/privacy-content.ts`\n  - 弹窗里按需 `import()` —— 用户不点开就不下载、不解析（实测点击前 `privacy-content.js` 请求为 0，点击后才有）\n  - 内容内置，不存在\"取不到\"的情况，因此移除了原先退回整页跳转的分支\n  - 顺带更新了两处已过时的文案：本地存储项「背景图开关」→「天空时段 / 天气」；第三方服务移除 Bing 每日壁纸，UAPI 补上天气，并加注\"天气按 IP 定位、本地缓存半小时\""
+        },
+        {
+          "type": "变更",
+          "description": "页脚入口从 `<a href=\"/privacy/\">` 改为 `<button type=\"button\" data-privacy-dialog>`\n  - 独立页面已不存在，留一个会 404 的链接反而是错的；新增 `.legal-link-button` 抹平按钮默认外观，与旁边的 legal-link 视觉一致并补了 `:focus-visible` 焦点环"
+        },
+        {
+          "type": "变更",
+          "description": "构建：`builder/static_assets.py` 移除 `privacy.html` 映射，`builder/generators/aggregated.py` 的 sitemap 移除 `/privacy/` 条目"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 375,
+      "version": "v8.55.0",
+      "date": "2026-10-18",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "天气：新增「阴 / 雪 / 雨夹雪」三档，与晴、多云、雨、雷暴并列，共 7 档\n  - 阴（icon 104）：云量与雨/雪同级但**不降水**，天色更闷、日月与星星更弱\n  - 雪（icon 4xx）：雪云是亮的而非乌的，所以 `dim > 1`（雪面反照把天提亮），降水画成缓慢飘落、带左右摆动的白色雪片\n  - 雨夹雪（icon 404/405/406）：一半画雪片、一半画雨丝（按粒子下标奇偶分），雪片再慢一档，看得出\"夹\"的层次\n  - 三者与雨共用同一个粒子池，切换天气不重建粒子（`precip: none|rain|snow|sleet` + `precipRate`）"
+        },
+        {
+          "type": "新增",
+          "description": "风力：真实风级驱动云朵飘动速度，并决定要不要刮阵风\n  - 风级 → 速度倍率：0–2 级保持默认，3 级 1.15×，5 级 1.6×，8 级 2.8×，9 级往上封顶 3×\n  - 风大时云来回摆动的幅度也变大（默认 3% → 最大 7.2%），雨被吹得更斜（倾斜量随风级 0.26 → 0.85）\n  - 蒲福 6 级及以上刮阵风：6 条横向气流线随机高度/速度掠过，可见度与速度随风级递增（减弱动效偏好下不显示）\n  - **拿不到天气（请求失败/断网）时风力系数 = 1，云速就是设置里的默认值**，即改动前的手感"
+        },
+        {
+          "type": "新增",
+          "description": "设置：新增「云朵飘动速度」（很慢 0.5× / 较慢 0.75× / 默认 1× / 较快 1.5× / 很快 2×），说明行会显示实际倍率与真实风力（如「×2.8 · 8级」）\n  - 实际速度 = 设置值 × 风力系数"
+        },
+        {
+          "type": "新增",
+          "description": "远景山脉：地面之上出现三层山脊剪影（大气透视，越远越高越淡）\n  - 高度：地面顶边落在屏幕下边缘时，山脊顶端落在屏幕上边缘靠下一点（实测视口 900px 时山顶在 108px、山脚正对地面 900px）\n  - 图层顺序：远景云 → 中景云 → **山脉** → 近景云，所以中景/远景的云在山后、近景的云在山前，允许云与山重叠\n  - 山色由当前天色算出（黄昏的山是暖的、夜晚是墨蓝的），雨雪天被水汽糊掉一部分\n  - 山脉比地面走得慢（视差 0.92）；整座山还在视口下方时直接隐藏，不参与合成"
+        },
+        {
+          "type": "变更",
+          "description": "云量分档改用 `data-cloud-tier`（1–4）驱动 CSS 显隐，不再逐个天气枚举，新增天气不用再改选择器"
+        },
+        {
+          "type": "变更",
+          "description": "降水 canvas 类名 `.sky-rain` → `.sky-precip`，内部字段 `rain*` → `precip*`"
+        },
+        {
+          "type": "修复",
+          "description": "地面坐标缓存会过期（页脚异步插入、统计/标签渲染完、SPA 换页都会改变地面位置），导致山脉画在几百像素之外。现在用 `ResizeObserver` 观察文档高度变化自动重测"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 376,
+      "version": "v8.56.0",
+      "date": "2026-10-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "山脉轮廓重做：用 Catmull-Rom 样条转三次贝塞尔（C1 连续）生成\n  - viewBox 从 `1200×400` 改为 `1200×660`：与容器实际渲染比例接近（横向约 1.27×、纵向约 1.2×），山体不再被纵向拉长成\"陡峭的锯齿\"\n  - 远山高耸起伏大（峰顶 viewBox y≈45）、中层次之、近处是低缓丘陵"
+        },
+        {
+          "type": "变更",
+          "description": "山脉高度从 `0.88×视口` 调为 `1.02×视口`：山脚锚在地表线上，山体向上延伸一屏多一点，于是地面在屏幕下边缘时最高的峰顶落在视口约 10–14% 处"
+        },
+        {
+          "type": "修复",
+          "description": "山脚与地面之间在滚动时偶尔露出一条天空色的缝\n  - 根因有两处：一是山脉拿**地面元素顶边**当基准，而元素顶边到真正的土层顶边之间还隔着草丛与丘线的高度（视口 900px 时约 75px），山脚因此悬在半空；二是视差让山比地面走得慢，还没滚到地面时算出的山脚会**提前进入视口**\n  - 现在改为锚在真正的地表线（`.ground-body` 顶边，取不到时按\"土层占 56%、顶边在 44% 处\"估算），并夹住山脚使其永远不低于地表线、再多压进 6px，接缝由地面的丘线盖住\n  - 实测 1440×900 / 1280×720 / 390×844 三种视口全程滚动（41 个采样点）最大缝隙为 0px，山脚恒在地表线之下"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 377,
+      "version": "v8.56.1",
+      "date": "2026-10-17",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（2.0.15 -> 2.0.17）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 378,
+      "version": "v8.57.0",
+      "date": "2026-10-24",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "山脉轮廓改为**程序化生成**，不再是手写折线。生成算法（`tools/gen_mountains.py`，同参数可复现）：\n  - **Musgrave 脊状多重分形**（8/7/6 个八度，q=2.0，Hurst 0.80–0.90，脊指数 p 1.3–1.7，gain 1.7–1.9）\n    每个八度的细节乘上\"上一层山脊的权重\"，细部只长在山脊上、谷地保持平滑 —— 避免朴素叠加脊状噪声产出\"各处孤立尖峰\"的通病\n  - **三层域扭曲**：山脊线弯曲，峰谷不等距\n  - **非平稳包络**：多峰高斯 + 低频调制 + 底噪，山脉群非均匀分布且横向连续\n  - **坡度各向异性**：整体倾斜 + 按平滑场做的剪切（直接用原始高度会让陡坡处采样坐标非单调，`np.interp` 会给出乱序垃圾）\n  - **沟谷扣除**：在最深的若干个局部极小处扣高斯谷（深度 0.16–0.20 倍峰高）\n  - **一维水流侵蚀**：`A^m · S^n` 汇流侵蚀，形成 V 形谷；侵蚀场先平滑，否则最大汇流点会被挖成针状凹坑、两侧留下近垂直的壁\n  - **热力侵蚀 + Lipschitz 包络投影**：把剖面投影到\"最大坡度 ≤ 休止角\"的锥内。局部 talus 在均匀陡坡上净通量为零、需 O(L²) 轮才收敛，改用上下包络（前缀 min/max 累积，O(n)）取中值，精确且快\n  - 实测指标：Hurst 0.79–0.83（真实地形区间）、最大坡度 11–13（≈2.0–2.4，无近垂直峭壁）、峰数 26/20/8、脊地面积占比 0.50–0.63（脊窄谷宽）\n  - 输出为 Catmull-Rom 转三次贝塞尔（C1 连续），经 RDP 简化后共 159/124/99 个控制点"
+        },
+        {
+          "type": "修复",
+          "description": "快速上滚时山脚与地面之间偶尔露出天空色的缝（此前已修过坐标基准，但没解决滞后）\n  - 根因：山脉是 fixed 元素、位置在 rAF 里更新，天然比随滚动移动的地面晚一帧；上滚时这一帧滞后把山脚\"抬高\"，露出一条缝（瞬时测量可达 500px+）\n  - 现给山体容器补一段 120vh 的同色裙边（伪元素）。山体本来就应当一直填到地平线以下（地表线以下由地面盖住），所以放大裙边在语义上也更正确\n  - 实测：正午/黄昏/夜晚/黎明四个时段、多种滚动步长下，接缝处像素采样均为连续的山体色，无天空色"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 379,
+      "version": "v8.58.0",
+      "date": "2026-10-24",
+      "changes": [
+        {
+          "type": "移除",
+          "description": "自定义鼠标（自定义光标 + 鼠标特效）已从站点移除，代码归档到 `deprecated/custom-cursor/`，**不再参与构建与部署**\n  - `src/js/ui/mouse-effects.ts`（1419 行，含 `MouseEffectManager` 长按连线/爆发粒子引擎与 `CustomCursor` 圆点+圆环光标）整体移入归档目录\n  - 归档目录同时保留 `custom-cursor.css`（原 `components.css` 的自定义光标样式）与 `README.md`（含完整的恢复步骤）\n  - 连带清理：\n    - `src/js/ui/ui-effects.ts` — 移除 `CustomCursor` 的 import、实例管理（`refreshUIEffects` 中的创建/销毁）与末尾的重新导出\n    - `src/js/core/core.ts` — 移除 `STORAGE_KEYS.CURSOR_ENABLED`\n    - `src/js/data/settings.ts` — 移除「自定义光标」开关（SettingKey 类型、控件引用、初始化、事件绑定、面板 HTML）\n    - `src/css/core/components.css` — 移除自定义光标样式块（`.custom-cursor` / `.custom-cursor-dot` / `body.custom-cursor-enabled`）\n    - `src/css/core/variables.css` — 移除 `--z-cursor`\n    - `src/js/data/privacy-content.ts` — 本地存储项「光标 / 揭示动画」改为「揭示动画」\n    - `README.md` — 移除技术栈表格、目录树、架构图、`/js/ui/` 说明中的鼠标特效条目\n  - 归档目录 `deprecated/` 位于仓库根目录，而 `tsconfig.json`（`src/js/**`）、`biome.json`（`src/js/**`）、Vite 入口均只扫描 `src/`，因此不会被编译、检查或打包"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 380,
+      "version": "v8.58.1",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "RSS `pubDate` / `lastBuildDate` 不符合标准 RFC 822\n  - 原写法 `dt.strftime(\"%a, %d %b %Y %H:%M:%S GMT\")` 有两个问题：\n    1. **`%a` / `%b` 依赖进程 locale** —— 中文 locale 下会输出「周四」「十月」，那就完全不是 RFC 822 了\n    2. **时间被标成 GMT 但实际写的是本地时间** —— 订阅器会把它当 UTC 解析，时间错 8 小时\n  - 现新增 `rfc822()`：星期/月份改用固定的英文缩写表（与 locale 无关），时区统一输出站点所在的东八区 `+0800`\n  - 实测：35 条 pubDate 全部匹配 `^[A-Z][a-z]{2}, \\d{2} [A-Z][a-z]{2} \\d{4} \\d{2}:\\d{2}:\\d{2} [+-]\\d{4}$`，且全部可被 `email.utils.parsedate_to_datetime` 解析（订阅器的标准做法）"
+        },
+        {
+          "type": "修复",
+          "description": "RSS 条目排序错误：原来是按**格式化后的字符串**排序，而字符串以星期名开头，等于按星期名的字母序排\n  - 现改为按时间戳排序。实测 35 条已严格按时间倒序（首条 2026-10-01，末条 2024-11-30）"
+        },
+        {
+          "type": "变更",
+          "description": "归档目录改用英文命名：`弃用文件夹/自定义鼠标/` → `deprecated/custom-cursor/`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 381,
+      "version": "v8.59.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "首页页面管理器创建失败：`TypeError: Cannot set property className of #<SVGElement> which has only a getter`\n  - 根因：Font Awesome Kit 默认开启 `autoReplaceSvg`，会把模板里的 `<i class=\"fas fa-sun\" id=\"weatherIcon\">` 替换成 `<svg>`；而 `SVGElement.className` 是**只读**的 `SVGAnimatedString`，在严格模式（ES module 本身就是）下赋值直接抛 TypeError，`HomeManager` 随之初始化失败\n  - 而且就算改成 `setAttribute` 也换不掉图标 —— `<svg>` 里的图形路径是 FA 写死的，换 class 没用\n  - 现改为**整个元素重建**：新建 `<i>` 后 `replaceWith`，由 FA 的 MutationObserver 转成对应图标；类名一律用 `setAttribute` 写入，即使宿主元素类型再变也不会复现\n  - 实测：预先把 `#weatherIcon` 换成 `<svg>` 复现线上场景，页面无报错且图标正确（小雨 → `fa-cloud-drizzle`）"
+        },
+        {
+          "type": "新增",
+          "description": "背景天气从 7 档扩到 11 档，新增 **雾 / 霾 / 沙尘 / 大风**\n  - **雾**：不降水，但水汽把远景整个吃掉——雾气铺到 88% 高、远山只剩 0.2 可见度。注意 `dim` 不降反升：雾散射光线，天色是\"发白的灰\"而不是\"压暗的灰\"\n  - **霾**：与雾的区别是\"黄\"而不是\"白\"。新增 `tint` 字段，在抽色+压暗之后再染一层土黄——只靠向中性灰混合表达不出\"黄\"\n  - **沙尘**：最浑的一档，新增 `dust` 降水形态：沙粒几乎不下落，被风横着推，带上下浮沉；云与天色一并染成沙黄\n  - **大风**：新增 `gust` 倍率。天色变化不大，主要是\"看得见风\"——即使实测风级不到阵风阈值也刮气流线\n  - 云朵此前不参与染色，会出现\"黄天 + 灰白净云\"，已一并修掉"
+        },
+        {
+          "type": "新增",
+          "description": "天气图标码映射补全到和风全表：雨 300–318、雪 400–410、雾/霾/沙尘 500–515、风 200–213；首位兜底改为 3xx 雨 / 4xx 雪 / 5xx 浊 / 2xx 风"
+        },
+        {
+          "type": "新增",
+          "description": "首页天气图标细分雨势：毛毛雨→`cloud-drizzle`、中雨→`cloud-rain`、暴雨→`cloud-showers-heavy`、阵雨→`cloud-sun-rain`、雨夹雪→`cloud-sleet`、冰雹/雷→`cloud-bolt`、霾雾→`smog`、沙尘/大风→`wind`"
+        },
+        {
+          "type": "变更",
+          "description": "天气档位白名单统一到 `sky-backdrop.ts` 导出的 `isSkyWeather` / `isSkyWeatherMode`。此前 `sky-backdrop` 与 `settings` 各存一份，新增档位时漏改一处就会被**静默退回 auto**（这次新增四档时正好踩到）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 382,
+      "version": "v8.60.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "**前景云层**：在内容**之上**新增一层云，给页面加空气感\n  - 首页：云横向按序位均分铺开（纯随机曾挤在左侧，压不到中部的文字），纵向按奇偶分两条带，确保有一半落在抬头区所在的中段\n  - 内页：云贴左右两侧，只压住内容块一点点（实测 1440 视口下压入 29–60px）\n  - **指针靠近时淡出**：前景层必须 `pointer-events: none`（否则正文没法点、没法选、没法滚），拿不到 `:hover`，所以改成按指针到云外框的距离算淡出量（矩形内淡到 0.22，再给 80px 过渡带）。矩形带缓存、更新走 rAF 合帧\n  - 接近页脚时与背景云一起退场（实测页脚处整层 opacity ≈ 0.001）\n  - 配色、云量档位、滚动视差、云速与摆幅全部跟随天气/时段/设置（实测前景与背景云色一致）\n  - 新增 `--z-sky-front: 20`：压得住正文卡片，又不会盖住导航栏（30）与弹窗"
+        },
+        {
+          "type": "修复",
+          "description": "`toCss()` 没有把通道夹到 0–255：雪天的 `dim > 1`（雪面反照提亮）会算出 `rgb(270, 270, 270)` 这类越界值。浏览器虽会自己夹紧，但写入的不是合法颜色（过渡也可能不平滑）。已加钳制"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 383,
+      "version": "v8.61.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "移除",
+          "description": "**回滚前景云层**（8.60.0 引入）：该层需要 `pointer-events: none`（否则正文点不了、选不中、滚不动），\n  于是拿不到 `:hover`，只能靠 `pointermove` + `getBoundingClientRect` 按距离算淡出 ——\n  既增加了常驻监听与每帧计算，视觉收益又有限，性价比不划算。已整体移除：\n  - `sky-backdrop.ts`：`FrontCloudSpec`、`buildFrontClouds`、`applyFrontLayout`、`updateFrontHover`、\n    `invalidateFrontRects`、`setSharedVar` 与指针事件监听\n  - `sky-backdrop.css`：`.sky-front-clouds` 及其 `home` / `edge` 两套布局\n  - `variables.css`：`--z-sky-front`\n  - 云量分档的 CSS 选择器回到只对 `.sky-backdrop` 生效\n  - 8.60.0 中修复的 `toCss()` 通道钳制（雪天 `dim > 1` 会算出 `rgb(270,270,270)`）与文档更新予以保留"
+        },
+        {
+          "type": "变更",
+          "description": "**山脉改为不透明**\n  - 原来三层山脊用 `rgba`（alpha 0.55 / 0.72 / 0.88 × 天气可见度）表达\"远\"和\"被雾吃掉\"，\n    但半透明意味着**近景山盖不住它后面的远山与云**，层叠关系是错的\n  - 现在\"远\"改成把山色向天色混合，\"被水汽糊掉\"改成可见度越低越向天色靠拢 ——\n    视觉上一样是融入天色，物理上仍是实心，遮挡关系正确\n  - 山脚的 `::after` 原来是渐变到 `transparent` 的\"薄雾\"，同样会让山脚透出后景，改为不透明纯色块\n  - 实测：山体取色 `rgb(119, 91, 90)` 与 `--mountain-near` 完全一致，且山后（far/mid）的云有/无在山体区域不产生差异"
+        },
+        {
+          "type": "优化",
+          "description": "滚动性能\n  - **视差不再写继承型 CSS 变量**：`--sky-scroll` / `--sky-ground` 挂在背景根元素上，改一次会让整棵子树\n    （3 个云层 + 21 朵云 + 星空 + 日月 + 3 条山脊 + 阵风…约 40 个元素）全部重算样式。\n    改为 JS 直接给 5 个消费者元素写 `transform` / `opacity`，失效范围缩到元素本身。\n    同页面微基准（80 次写入 + 强制刷新）：写根变量 1.60ms → 直写 0.80ms\n  - **山脉纵向位置改用 `transform` 而不是 `top`**：`top` 触发布局，`transform` 只走合成\n  - **值没变就不写**：滚动位移与透明度变化小于阈值（0.1px / 0.001）时跳过写入；静止时一次都不写\n  - **`--sky-ground` 量化到 3 位小数**：原来 4 位，几乎每帧都在变，白写样式\n  - **移除每帧写 `--sky-star-alpha`**：它只在 rAF 循环里变化，滚动时写它是纯浪费\n  - **缓存 `prefers-reduced-motion` 结果**：原来每帧调用 `matchMedia`，并不便宜\n  - **避开 `String.toFixed`**：每帧十几次调用有成本，改为 `Math.round` 后直接拼接\n  - **降低 blur 开销**：整层 `filter: blur` 是滚动时最贵的一项（实测占天空开销一半以上）。\n    云层外扩从 `-26%` 收到 `-14%`（层面积 2.25 倍视口 → 1.8 倍），far 层 blur 1.4px → 1px、mid 0.5px → 0.35px，\n    并在 `prefers-reduced-motion` 下直接 `filter: none`\n  - **后台标签页暂停动画**：`.is-paused` 停掉云朵漂移与阵风的 CSS 动画（rAF 循环原本已停，动画没停）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 384,
+      "version": "v8.62.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "**山脉改为背景层，并加入远近视差**\n  - 以前整座山锚在页脚的地表线上（`MOUNTAIN_PARALLAX = 0.92`），\n    只在快滚到底时才露出来 —— 既\"贴着页脚\"，又因为只有单一视差而像一张贴在屏幕上的图\n  - 现在是三层独立的背景层，各自定位 + 各自视差（见 `MOUNTAIN_LAYERS`）：\n    | 层 | 剪影高度 | 山脚位置 | 视差 |\n    |---|---|---|---|\n    | far | 40% 视口 | 78% 视口 | 0.012 |\n    | mid | 32% 视口 | 86% 视口 | 0.022 |\n    | near | 24% 视口 | 94% 视口 | 0.035 |\n    越远的山越高、山脚越高、走得越慢；越近的丘陵越低、走得越快。\n    视差刻意比云朵（0.05 / 0.10 / 0.18）更小 —— 山比云远得多，该更慢才符合直觉\n  - 实测三层峰顶分别落在视口 **37% / 63% / 83%**，谷底 58% / 75% / 91%，层次分明\n  - **位移封顶**（`MOUNTAIN_MAX_DRIFT = 0.14` 视口高）：山是固定背景层，位移会随滚动一直累积，\n    不封顶的话长页面上近景丘陵会一路爬到屏幕中间去\n  - 山脚以下补了一段 160vh 的同色实心（`.sky-ridge-fill`）：视差把整层往上推时，\n    不会从下边缘露出天空。实测各滚动位置视口底边始终为近景山色\n  - 位置与高度只跟视口尺寸有关，所以在 build / resize 时算一次写进样式，滚动帧里只改 `transform`\n  - 顺带移除已无用的 `surfaceTopDoc`、`MOUNTAIN_HEIGHT_RATIO`、`MOUNTAIN_FOOT_OVERLAP`\n    与\"整座山在视口下方就隐藏\"的逻辑"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 385,
+      "version": "v8.62.1",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "**CI 的 ruff 门禁失败**（`ruff check builder run.py`，6 处）\n  - `builder/generators/aggregated.py`：\n    - **E402（4 处）**：`from ..config import ...` 等 4 个模块级导入被错放在 `rfc822()`\n      函数定义**之后**，只能移到顶部导入区\n    - **I001**：`# 使用相对导入` 这条注释把导入块切成了两半，isort 无法合并排序，已删除\n    - **UP031**：`rfc822()` 用 `%` 做位置格式化，10 个参数一旦顺序写错极难发现，\n      改为 f-string（逐位对照验证：新旧实现在 5 组时间上输出完全一致）\n  - 顺带清理 `tools/gen_mountains.py`（不在 CI 检查范围，但本地全仓库 `ruff check .` 会报）：\n    I001 导入排序、E741 歧义变量名 `l` → `lag`"
+        },
+        {
+          "type": "修复",
+          "description": "清理上一轮山脉重写遗留的 3 个未使用字段（`lastMountainY` / `lastMountainHeight` /\n  `lastMountainHidden`）与一条重复注释，`npm run lint` 恢复零告警"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 386,
+      "version": "v8.63.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "优化",
+          "description": "**Vite 从「只转译」切到「转译 + 打包」**\n  - 以前 `output.preserveModules: true` 让 47 个模块原样输出，靠\n    \"源码路径 == 产物路径\"这层巧合，使 HTML / Python 生成器里硬编码的\n    `/js/pages/about.js` 之类成立，代价是首屏要发几十个 JS 请求\n  - 改成真正打包后，必须显式声明这些入口并固定输出文件名（`entryFileNames: '[name].js'`），\n    硬编码路径才继续有效。入口清单：\n    | 入口 | 谁在引用 |\n    |---|---|\n    | `js/entry/main` | 所有页面 |\n    | `js/pages/404` | `404.html` |\n    | `js/pages/about` | `about.html` |\n    | `js/pages/article` | 文章页（Python 生成器） |\n    | `js/pages/timeline` | `timeline.html` |\n    | `js/data/sw` | Service Worker（必须独立，不能与页面共享 chunk） |\n  - 原先的 `js/standalone/404` 与 `js/ui/personal-card` 两个入口已移除：\n    前者是历史命名、无引用（HTML 引的是 `js/pages/404.js`）；后者只被\n    `app-initializer` 静态导入，会自动并入主包\n  - 页面脚本（home-manager / search-render / stats-manager / friends-manager /\n    image-viewer / twikoo-manager / privacy-content）由 router 动态 import，\n    Rollup 自动切 chunk 并改写引用，无需声明\n  - **实测（1440×900，本地静态服务）**：首屏 JS 请求 **38 → 13**（−66%），\n    传输量 356.7 KB → 350.1 KB 基本持平；`dist/js` 文件数 50 → 23"
+        },
+        {
+          "type": "说明",
+          "description": "构建时两条 `INEFFECTIVE_DYNAMIC_IMPORT` 警告为预期行为，已在 `vite.config.mts`\n  注明原因（settings ↔ ui-effects 相互引用，动态 import 用于打破循环依赖，\n  改成静态 import 会产生真正的循环），不要\"修\""
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 387,
+      "version": "v8.64.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "优化",
+          "description": "**页面切换改用浏览器原生 View Transitions API**\n  - 旧实现是手写高度动画：内容淡出 170ms → 卡片收缩 260ms → 换 DOM → 扩张 360ms，\n    四段时序靠 `setTimeout` 串起来，全程占主线程，主线程一抖动就掉帧\n  - 现在交给 `document.startViewTransition()`：合成器驱动，不占主线程，\n    `#router-view` 前后尺寸不同时由浏览器自动 morph（就是原来的\"卡片收缩与扩张\"）\n  - **CSS 关键一行**：`:root { view-transition-name: none }`。默认的整页快照会把\n    天空、导航栏、页脚一起拍进去转场 —— 它们是跨页持久的，不该跟着闪。\n    关掉之后只有 `#router-view` 参与，其余部分转场期间照常渲染（实测转场中\n    天空与导航栏像素与切换前完全一致）\n  - 动画时长：group 340ms（尺寸 / 位置插值）、旧内容淡出 160ms、\n    新内容淡入 280ms + 80ms 延迟。实测三个动画的设定值都正确生效\n  - **删掉了整套旧动画代码**：`morphSwap` / `fadeSwap` / `settle` /\n    `wait` / `waitFrame` / `clamp`、四个时长常量、以及\n    `.is-page-morphing` / `.is-content-muted` 两组 CSS"
+        },
+        {
+          "type": "修复",
+          "description": "**滚动恢复必须塞进转场回调里同步做**（新增 `ScrollManager.restoreSync`）\n  - `startViewTransition` 的回调一返回就捕获新快照，而原来的 `restore()` 把\n    `scrollTo` 放进 `requestAnimationFrame` —— 那样新快照拍到的是**旧滚动位置**的\n    视口，转场全程展示旧位置、快照一撤才跳到目标位置，等于跳两下\n  - 实测：滚动到 1200px 后跳转，转场结束 `scrollY = 0`（原来靠\"滚过 48px 就退化成\n    纯渐变\"绕开这个问题，现在不需要这个判断了）"
+        },
+        {
+          "type": "修复",
+          "description": "**转场被跳过时的 unhandled rejection**\n  - 快速连点（上一次转场没结束就点下一个链接）时，`ready` / `updateCallbackDone` /\n    `finished` **三个** promise 都会 reject；只处理 `finished` 会让前两个变成\n    unhandled rejection，控制台刷 `Transition was skipped. New ViewTransition started`\n  - 一并吞掉后实测：快速连点 3 次，最终页面内容长度 151986（与单次导航基线一致），\n    控制台无报错。修复前是 27121（内容没渲染完）"
+        },
+        {
+          "type": "降级",
+          "description": "浏览器不支持，或用户偏好 `prefers-reduced-motion: reduce` → 直接同步换 DOM，\n  不做动画（reduce 下\"瞬间切换\"符合规范）。实测两条路径导航均正常"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 388,
+      "version": "v8.65.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "**个人信息卡 → 网站信息卡**\n  - `src/js/ui/personal-card.ts` 删除，新建 `site-info-card.ts`（容器 id 同步改为\n    `site-info-card-container`，涉及 4 处模板 / 生成器）\n  - 卡上不再有头像、姓名、简介、社交图标、技术栈 —— 那些讲的是「我是谁」，\n    而这个卡片讲的是「这个站是什么」\n  - 现在只有：站点名 + 一句定位、**「此刻」文案**、三条信息（已运行 N 天 /\n    N 篇文章 · M 个作品 / 建站日期）、两个出口（关于我 · 留言板）"
+        },
+        {
+          "type": "变更",
+          "description": "**联系方式与技术栈迁往 `/about/`**\n  - 新增「技术栈」与「联系方式」两个 section（放在技能树之后、GitHub 贡献之前）\n  - 技术栈标签的样式从 `.profile-tags` 改名为 `.stack-tags`（跟着内容一起搬），\n    新增 `.stack-note` / `.about-social` 排版"
+        },
+        {
+          "type": "新增",
+          "description": "**`site-ambient-text.ts`：「此刻」文案生成器**\n  - 把地理、天气、日期、季节揉成一句能读的话，而不是把字段罗列成表格\n    （\"城市：新乡 天气：晴 温度：18\" 是数据，不是文案）\n  - 变体按「年+月+日+小时」确定性挑选：同一小时文案稳定，跨小时才换说法 ——\n    否则每次 SPA 重渲染都跳字，看着像坏了\n  - 每种天气给 3 个说法，避免同一个\"晴\"重复十遍露出模板味\n  - 应景提醒按天气优先于温度：下雨说带伞比说保暖有用；没有值得提醒的就留空，不硬凑\n  - 实测文案：\n    - `新乡的秋日中午，天气晴朗，18°C。`\n    - `新乡的秋日中午，正下着雨，10°C。出门记得带伞。`\n    - `北京的秋日中午，正飘着雪，-5°C。路上当心。`\n    - `新乡的秋日中午，有些霾，8°C。记得戴口罩。`\n  - **地名去掉行政后缀**：接口给的是「新乡市」，直接写进句子会变成\n    \"新乡市的秋日午后\" —— 两个\"的\"连读很拗口。剥掉 市/区/县 后念着才顺\n  - **拿不到天气时退成只说时令**（`秋日中午，适合慢下来读点什么。`），\n    不写\"天气：未知\"这种把失败暴露给读者的话\n  - 天气异步到达后自动更新文案（走 `subscribeWeather`，不轮询）；\n    另有 60s 一次的检查处理跨小时，且只在文案真变了才写 DOM"
+        },
+        {
+          "type": "修复",
+          "description": "卡片重复渲染时会叠加天气订阅 —— 渲染时先 `unsubWeather?.()` 解绑再订阅；\n  整点定时器是页面级单例（`ambientClockStarted`），不会随每次跳转再起一个。\n  实测 SPA 软导航 4 次后 `#siteAmbientText` 仍只有 1 个"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 389,
+      "version": "v8.66.0",
+      "date": "2026-10-25",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "**移动端整页横向溢出（最严重）**\n  - 实测：手机 390px 下 `documentElement.scrollWidth` 达 **651**（多出 261px）、\n    安卓 360px 下 651、平板 768px 下 `/about/` 达 798\n  - **注意这不是\"多个滚动条\"这么轻**：`body { overflow-x: hidden }` 会传播到\n    viewport，实际是把溢出内容**裁掉** —— 用户看到的是内容缺一块，比能滚动更糟\n  - 三个真正的成因，逐个定位（隐藏 DOM 子树二分）：\n    1. 页脚 `.footer-grid` 的 `1.2fr 1fr 1.6fr`\n       —— 裸 `fr` 等价 `minmax(auto, 1fr)`，最小尺寸是 min-content，\n       被列内长链接撑到 **444px**\n    2. 页脚统计气泡 `.stats-popover-chart`：≤480px 断点里被写成 `left: 0`\n       （本意\"小屏防溢出\"），但它相对 1/3 宽的**格子**定位，\n       落在最右列时 right 顶到 **541px** —— 防溢出的代码反而造了溢出\n    3. `/about/` 里程碑轨道在平板下把容器撑宽 30px\n  - **全站 29 处 `grid-template-columns` 的裸 fr 已批量改为 `minmax(0, Nfr)`**\n    （comments / footer / layout / about / article / friends / home / stats），\n    这条规则已写进 variables.css 的断点规范注释，避免复发\n  - 气泡在窄屏改为相对视口居中（fixed + translate），触屏（`@media (hover: none)`）\n    直接不渲染 —— 触屏本就没有真正的 hover"
+        },
+        {
+          "type": "修复",
+          "description": "**触控目标过小**\n  - 实测页脚 `license-link` 仅 **17px** 高、`nav-logo` 30px、`social-capsule` 23px\n  - 移动端（<768px）批量补齐到 `min-height: 44px`（iOS HIG / Material 下限）\n  - 用 `min-height + padding` 而非伪元素扩展命中区：这些元素紧密排列，\n    伪元素的负 inset 会与相邻元素重叠，反而点错目标\n  - 这段规则**必须放在 core 合并顺序的末位**（components.css 末尾）——\n    写在 base.css 时会被后面 layout / 组件里更具体的尺寸规则盖掉，实测无效\n  - 正文内联链接不在此列（WCAG 2.5.8 对行内文本链接有豁免，强行撑到 44px 会撕裂行距）"
+        },
+        {
+          "type": "新增",
+          "description": "**响应式断点规范**（写在 `core/variables.css` 顶部注释）\n  - 改动前全站有 **30 多种**断点值：480/481/600/640/767/768/900/1024/1120/\n    1200/1280/1400/1600…，甚至 28px/36px 这种；且 JS 只有一个 768，CSS 与 JS 完全脱节\n  - 媒体查询里不能用 CSS 变量，所以只能以**注释形式固定标准档位**：\n    xs(<480) / sm(480) / md(640) / lg(768) / xl(1024) / 2xl(1280)\n  - 明确 **768 是 JS 与 CSS 的唯一契约点**（`CONFIG.BREAKPOINTS.MOBILE`）\n  - 已修正的配对边界：`max-width: 640px` ↔ `min-width: 641` 改为用 639 配对，\n    页脚 900px 断点改为 1023px（与 1024 配对），消除 1px「无人区」"
+        },
+        {
+          "type": "新增",
+          "description": "**全面屏安全区适配**：`.navbar` 加 `env(safe-area-inset-top)`、\n  页脚加 `inset-bottom`；前提是 viewport meta 含 `viewport-fit=cover`\n  —— 原先 4 个模板/生成器漏了这项（about / contact / 文章页 / 静态镜像），已补齐"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 390,
+      "version": "v8.67.0",
+      "date": "2026-10-31",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "网站信息卡的「此刻」文案：加长、改诗意、合并农历"
+        },
+        {
+          "type": "新增",
+          "description": "**`lunar-service.ts`：农历查询（UAPI `/api/v1/misc/lunartime`）**\n  - 与天气、每日一言同一提供商。不传 `ts` / `timezone`，默认当前时间 +\n    Asia/Shanghai\n  - 缓存**当天有效**（跨日失效），比天气的 30 分钟宽松得多 —— 农历一天才变一次\n  - 宽容解析：节气字段在不同版本里叫法不一（`jieqi` / `solar_term` / `term`），\n    逐个尝试；结构不对就整份作废，不让脏数据卡住\n  - 闰月统一在中文月名上补「闰」（接口有时给了、有时没给）\n  - 失败一律返回 null，文案退成公历日期句，月亮退回默认月牙"
+        },
+        {
+          "type": "新增",
+          "description": "**背景月亮按真实月相绘制**\n  - 原来是写死的月牙 path，现在按农历日实时生成：整圆（暗面）+ 明暗界线\n    椭圆弧（亮面），亮面椭圆横半径 = R·|cos(2πp)|\n  - 暗面保留一层极淡轮廓（模拟\"地照\"）：全透明的话新月时月亮像凭空消失"
+        },
+        {
+          "type": "修复",
+          "description": "**月相换算用 29.53（朔望月）会把十五算成凸月**\n  - 29.53 天下十五的相位是 0.474，差一点点够不上满月 —— 于是\"八月十五\"\n    画出来是个凸月，明显不对\n  - 改用 **28 天**标定：初一 = 0（朔）、初八 = 0.25（上弦）、十五 = 0.5（望）、\n    廿二 = 0.75（下弦），完全对齐农历常识\n  - 实测亮面占比与重心：初一 0%、初四 11%（重心 0.78 靠右）、初八 50%（0.66）、\n    十二 89%、十五 100%、十八 89%（0.46 靠左）、廿二 50%（0.34）、\n    廿六 11%（0.21）、廿九 0%"
+        },
+        {
+          "type": "修复",
+          "description": "**明暗界线弧的 sweep flag 写反了**\n  - `sweep2` 取 0 是细月牙、取 1 是胖于半圆，原判断正好反了 ——\n    实测\"初四\"画成 89% 全亮的圆盘、\"十五\"反而是全黑\n  - 修正后各相位形状全部正确（见上）"
+        },
+        {
+          "type": "修复",
+          "description": "**白天会描述看不见的月相**\n  - 上午 9:30 说\"下弦月半落\"读着别扭 —— 大白天看不见月亮\n  - 改为：黄昏 17 点后与凌晨 6 点前写月相，白天改说同属历法的干支月日\n    （`农历九月廿二，丙午年属马，戊戌月戊寅日。`）"
+        },
+        {
+          "type": "修复",
+          "description": "中午档的时段词\"午后的光最是坦白\"在 12:30 说\"午后\"不准，改为\"日头正盛\""
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 391,
+      "version": "v8.68.0",
+      "date": "2026-11-01",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "**音乐播放器换成改版分支 `Xinyang-Gao/APlayer`（Vue 3 重写）**\n  - 拖拽、缩放、自动折叠、桌面歌词、主题适配全部下沉到 `APlayer.min.js` 内部，\n    不再依赖站点侧的覆盖样式与运行时补丁\n  - `global-music-player.ts` 从 520 行精简到只剩「加载 + 实例化 + 暴露接口」\n    （原 `aplayer-override-style` 覆盖表、拖拽补丁、折叠补丁全部移除）\n  - 播放器直接消费站点 CSS 变量 `--surface-color` / `--accent-color` /\n    `--radius-xl` / `--shadow-md`，浅色与深色主题自动跟随"
+        },
+        {
+          "type": "新增",
+          "description": "**播放器双形态**\n  - `widget` 左下角悬浮小卡（默认，空闲自动折叠）\n  - `full` 居中全屏卡片：左侧封面、右侧上方标题作者、右侧下方歌词、底部控件\n  - 两种形态各自记住位置，拖拽后互不干扰"
+        },
+        {
+          "type": "新增",
+          "description": "**播放器显隐控制**：隐藏时音频继续播放；状态不写入 localStorage，刷新后自动恢复可见"
+        },
+        {
+          "type": "新增",
+          "description": "**背景外观调节**：悬浮卡与全屏卡各自独立的不透明度（30%~100%）与模糊度（0~24px），\n  玻璃效果由 `::before` 承载，文字与控件不跟着变淡"
+        },
+        {
+          "type": "新增",
+          "description": "**桌面歌词默认停在屏幕正下方居中**，拖动后可一键复位"
+        },
+        {
+          "type": "新增",
+          "description": "**外部控制接口 `window.__musicPlayer`**：`mode()` / `visible()` / `style()` /\n  `lyrics()` / `position()` / `lyricsPosition()`，播放器未就绪时调用只告警不抛错"
+        },
+        {
+          "type": "新增",
+          "description": "`globals.d.ts` 补齐 `APlayerOptions` / `APlayerInstance` / `PlayerAppearance` /\n  `MusicPlayerController` 类型"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 392,
+      "version": "v8.68.1",
+      "date": "2026-11-07",
+      "changes": [
+        {
+          "type": "修复",
+          "description": "**CI `npm run lint` 失败**：`globals.d.ts` 的 `APlayer` 构造签名与 `position()` 签名、\n  `global-music-player.ts` 的 `setLyricsPosition` 超过 Biome `lineWidth: 100`，\n  按 `biome check --write` 的期望格式折行；现 `biome check` / `format` / `lint` 三项均通过"
+        },
+        {
+          "type": "变更",
+          "description": "**同步 `Xinyang-Gao/APlayer` 新版 `APlayer.min.js`**\n  - 全屏卡片放大：宽度 560 → 760px，封面 132 → 200px，标题 17 → 22px，作者 13 → 15px，\n    窄屏下封面 96 → 120px；歌词区与控件区随之舒展\n  - 歌词移除「按形态 / 主题切换字体颜色」的条件逻辑与颜色选择器，\n    改为 `mix-blend-mode: difference` 与底板自动反色（浅底深字 / 深底浅字 / 彩色底补色），\n    并加深色描边兜底；设置菜单只保留字号调节\n  - 歌词字号不再按形态缩放，浮层与卡片内完全一致"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 393,
+      "version": "v8.69.0",
+      "date": "2026-11-08",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "**构建编排反转：Python 不再是主进程**\n  - 过去 `python run.py` 内部 spawn `npm run build`，两套运行时互相嵌套；\n    现在新增 `scripts/build.mjs` 作为统一入口，`npm run build` 依次执行\n    `python run.py`（内容侧）→ `vite build`（前端侧），任一步失败即中止\n  - CI 由 `python run.py --ci` 改为 `npm run build`；GitHub Actions 自动注入的\n    `CI=true` 由编排脚本识别并给内容侧追加 `--ci` 严格模式\n  - 新增 `npm run build:content` / `npm run build:frontend` 便于单独调试\n  - 移除已失去意义的 `--no-frontend` CLI 参数与 `BuildConfig.skip_frontend`"
+        },
+        {
+          "type": "变更",
+          "description": "**CSS 构建交给 Vite（Lightning CSS）**\n  - 新增 `scripts/css-pipeline.mts` 插件：压缩 `src/css/**/*.css` 输出 `dist/css/**`，\n    并按层叠顺序合并 6 个 core 文件为 `dist/css/core.css`。产物路径与旧流程完全一致，\n    HTML `<link>` 与 JS 动态注入的 `/css/components/*.css` 无需改动\n  - 删除 Python 侧 `_copy_and_minify_css` / `_bundle_core_css` / `rcssmin` 依赖；\n    `requirements.txt` 与 `pyproject.toml` 同步移除\n  - 增量判断从「前端哈希」改为「静态资源哈希」：只跟踪 `STATIC_ASSET_RULES` 覆盖的\n    原样复制源，`src/js` / `src/css` 的改动不再触发内容侧重新生成 HTML / RSS / JSON"
+        },
+        {
+          "type": "变更",
+          "description": "**移除 `rollup-plugin-copy`**\n  - `src/js/vendor/*.min.js` 迁到 `src/public/js/vendor/`，由\n    `builder/static_assets.py` 既有规则复制到 `dist/js/vendor/`\n  - `vite.config.mts` 设 `publicDir: 'src/public'`（dev 时直接 serve），\n    同时设 `build.copyPublicDir: false`：避免 Vite 用原样文件覆盖 Python 渲染的\n    `robots.txt`（其中的 `{{SITE_URL}}` 必须是绝对地址）\n  - 重新生成 `package-lock.json`：连带移除 `rollup-plugin-copy` 的整条传递依赖\n    （`fs-extra` / `glob` / `array-union` 等），lockfile 包数 118 → 73，`npm ci` 少装 45 个包"
+        },
+        {
+          "type": "变更",
+          "description": "**构建脚本纳入质量门禁**\n  - `scripts/build.mjs` / `scripts/css-pipeline.mts` 加入 Biome 检查范围，\n    `npm run lint` / `format` / `format:check` 同时覆盖 `src/js` 与 `scripts`\n  - `npm run build -- --clean` / `-- --offline` 等参数透传给内容侧，\n    发布前干净全量构建只需一条命令\n  - 清理 `builder/common.py` 中不再使用的 `CSS_SRC_DIR` / `JS_SRC_DIR` 常量"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 394,
+      "version": "v8.70.0",
+      "date": "2026-11-08",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "**Python 依赖改用 uv + `uv.lock`，删除 `requirements.txt`**\n  - 依赖真源收敛到 `pyproject.toml` 的 `[project].dependencies`，精确版本 /\n    wheel / sha256 由新增的 `uv.lock` 锁定；CI 用 `uv sync --frozen --all-groups`\n    严格还原，不再 `pip install -r requirements.txt`\n  - `astral-sh/setup-uv@v7` 固定 uv `0.13.7` 并开启 `enable-cache`\n    （按 `uv.lock` 做缓存键），`setup-python` 的 pip 缓存配置一并移除\n  - **ruff 固定 `0.17.4`**：放进 PEP 735 dev 依赖组并锁进 `uv.lock`，\n    CI 改用 `uv run --no-sync ruff check builder run.py`，不再每次拉最新版；\n    `npm run lint:py` 同步改为 `uv run ruff check builder run.py`\n  - `uv run --no-sync npm run build` 把 `.venv/bin` 加进 PATH，编排脚本里的\n    `python` 才会解析到装好依赖的解释器"
+        },
+        {
+          "type": "变更",
+          "description": "**CI 主构建彻底离线，友链颜色只在本地生成**\n  - `src/assets/friend_colors.json` 随代码提交：本地跑一次 `npm run build`\n    就会为新增友链抓色并写回；CI 构建前逐条校验缓存覆盖全部友链，\n    缺一条即 `::error::` 快速失败并提示本地补跑\n  - 构建步骤设 `SKIP_NETWORK=true`，内容侧不再抓头像、不访问任何外部站点，\n    部署不受友链站点可用性影响，也不会静默写入兜底灰\n  - 移除 `Restore avatar cache` 步骤与 `FRIEND_AVATAR_CACHE_DIR` 环境变量\n    （CI 不再抓头像，字节缓存已无意义）；`FriendColorsGenerator` 的注释同步更新"
+        },
+        {
+          "type": "变更",
+          "description": "**PR 不再上传 Pages artifact**\n  - `Upload artifact` 加 `if: github.event_name != 'pull_request'`，\n    与已有的 `deploy` 跳过条件对齐"
+        },
+        {
+          "type": "变更",
+          "description": "**GitHub Actions 一次性升级到当前大版本**（2026-11 逐个核实）\n  | Action | 旧 | 新 |\n  |---|---|---|\n  | `actions/checkout` | v4 | v7 |\n  | `actions/setup-python` | v5 | v6 |\n  | `actions/setup-node` | v4 | v6 |\n  | `astral-sh/setup-uv` | — | v7 |\n  | `actions/upload-pages-artifact` | v3 | v5 |\n  | `actions/configure-pages` | v5 | v6 |\n  | `actions/deploy-pages` | v5 | v5（已是最新） |\n  - `setup-python` 去掉 `cache: 'pip'` / `cache-dependency-path`；\n    `setup-node` 保留显式 `cache: 'npm'`\n  - **`upload-pages-artifact` v4 起默认排除隐藏文件**：站点有 `.well-known/`\n    验证文件，上传时显式设 `include-hidden-files: true`，冒烟检查新增\n    `dist/.well-known` 非空断言\n  - `checkout@v7` 的 fork PR 行为变更只作用于 `pull_request_target` /\n    `workflow_run`，本工作流的普通 `pull_request` 不受影响"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 395,
+      "version": "v8.70.1",
+      "date": "2026-11-08",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "**网站信息卡头部换成头像**：`site-info-card.ts` 的 `.profile-header` 原本是\n  「高新炀的小站」标题 + 「写点东西，做点东西」简介，现替换为\n  `/assets/avatar.webp` 的方形圆角图片\n  - 复用 `core/layout.css` 中已有的 `.profile-avatar-wrapper` / `.profile-avatar`\n    样式：`--radius-md`(10px) 圆角、`--border-color` 边框、`--shadow-sm` 阴影、\n    `object-fit: cover`，以及卡片 hover 时的轻微放大 + accent 光环\n  - 响应式尺寸沿用原有断点（100 / 110 / 120 / 130px），视觉与站点其它卡片一致\n  - `width` / `height` / `alt` / `decoding=\"async\"` 齐备，避免布局抖动；\n    `app-initializer.ts` 已有的头像 preload 正好覆盖这个首屏位置\n  - 移除随之失效的 `.profile-name` / `.profile-bio` 样式与 5 处响应式覆盖"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 396,
+      "version": "v8.71.0",
+      "date": "2026-11-08",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "**全宽瀑布流图库页 `/gallery/`**（暂不接入导航栏、页脚与 sitemap）\n  - `src/templates/gallery.html` 只引 `core.css` + `pages/gallery.css`，\n    **不加载 `main.js`**，因此没有导航栏、页脚、侧边栏、音乐播放器与加载遮罩，\n    也不被 SPA 路由接管；容器占满视口宽度，不套 `.container` / 两栏布局\n  - `src/js/pages/gallery.ts` 用「最高图优先投进最矮列」（LPT）分配卡片：\n    卡片高度 = 列宽 ÷ 宽高比；随后把较矮列等比放大一点（上限 1.22 倍，\n    cover 只轻微裁切）补齐列底，避免大片空洞。列数按容器宽度分\n    2 / 3 / 4 / 5 / 6 档且不超过 `ceil(图片数 / 2)`，\n    列数不变时只更新高度、复用图片 DOM 不重排\n  - 宽高比优先取 JSON 的 `width` / `height`（零额外请求），缺失时才发一次\n    带 4 秒超时的图片探测；图片用 `aspect-ratio` 提前占位、`loading=\"lazy\"`，\n    加载失败显示占位文案，不会让列高塌陷\n  - hover / 键盘 focus 在图片下半部分渐显标题、简介、日期与标签；\n    触屏（无 hover）时信息常显但精简为标题 + 日期（实测浮层仅占卡片 40% 高）；\n    支持 `prefers-reduced-motion`\n  - 数据来自 `src/assets/gallery.json` → `/json/gallery.json`，字段见 README 7.6；\n    附带 8 张不同比例的示例图 `src/assets/gallery/sample-*.webp`（合计约 53 KB）\n  - 主题通过读同一个 `localStorage` 键 + `prefers-color-scheme` 跟随主站，\n    不 import 任何站点模块，打包体积与主包隔离\n  - `vite.config.mts` 新增独立入口 `js/pages/gallery`；\n    `static_assets.py` 的 `PAGE_TEMPLATES` 新增 `gallery.html` → `gallery/`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 397,
+      "version": "v8.71.1",
+      "date": "2026-11-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化 tooltip 样式"
+        },
+        {
+          "type": "变更",
+          "description": "使图库页载入主站图片查看器"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 398,
+      "version": "v8.71.2",
+      "date": "2026-11-22",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "微调欢迎覆盖层与首页的样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 399,
+      "version": "v8.71.3",
+      "date": "2026-11-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（2.0.17 -> 2.0.18）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 400,
+      "version": "v8.72.0",
+      "date": "2026-11-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "压缩 HTML"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "c5a11a2b55fe245a4fc5a3e2d9cf69c8"
+}

@@ -1,0 +1,576 @@
+{
+  "index": 7,
+  "count": 40,
+  "start_id": 241,
+  "end_id": 280,
+  "versions": [
+    {
+      "id": 241,
+      "version": "v8.6.1",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "builder：从 `src/` 复制站点根文件到 `dist/`\n - 新增复制 `BingSiteAuth.xml`, `favicon.ico`, `robots.txt` 从 `src/` 到 `dist/`"
+        },
+        {
+          "type": "变更",
+          "description": "builder：移除 GUI 并优化增量构建策略\n - 移除 `run.py` 中的 Tkinter GUI 模块，仅保留命令行入口\n - 增强 base.py 中 `is_up_to_date`方法：检查所有输出文件是否存在，若缺失则判定为过时\n - 补全 aggregated 生成器的 outputs 列表，添加 `friends/index.html`\n - 当输出文件被误删或损坏时，将自动触发重新构建，提高构建可靠性"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 242,
+      "version": "v8.6.2",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "builder：尊重 Markdown 源文件中的手动更新日期"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 243,
+      "version": "v8.6.3",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "builder：重新添加对生成 `code_analysis.json` 文件的支持"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 244,
+      "version": "v8.6.4",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "builder：将 友链卡片颜色提取 加入构建流"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 245,
+      "version": "v8.7.0",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "builder：使用 GitHub Actions 工作流自动构建网站"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 246,
+      "version": "v8.7.1",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "将网站流量计数从 [不蒜子](https://www.busuanzi.cc) 改为 [Vercount](https://www.vercount.one)"
+        },
+        {
+          "type": "新增",
+          "description": "builder：`/src/copy/` 下的所有内容（包括子文件夹）复制到 `/dist/` 根目录"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 247,
+      "version": "v8.7.2",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "清除网站残余 busuanzi 代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 248,
+      "version": "v8.7.3",
+      "date": "2026-07-11",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "清理多余文件和文件夹 `/src/assets/works/`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 249,
+      "version": "v8.7.4",
+      "date": "2026-07-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "用 TypeScript 重构 `settings.js` 为 `settings.ts`"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `core.ts` 代码"
+        },
+        {
+          "type": "变更",
+          "description": "更改 `aggregated.py` 中的 Vite 调用"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 250,
+      "version": "v8.7.5",
+      "date": "2026-07-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "image-viewer：用 TypeScript 重构 `image-viewer.ts`"
+        },
+        {
+          "type": "变更",
+          "description": "V8.7.4 更改 `aggregated.py` 中的 Vite 调用"
+        },
+        {
+          "type": "修复",
+          "description": "image-viewer：可能打开多个图片查看实例"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 251,
+      "version": "v8.8.0",
+      "date": "2026-07-12",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "提取 友链跳转覆盖层 到 `jump-dialog.ts` 方便之后复用"
+        },
+        {
+          "type": "新增",
+          "description": "将原先的外链跳转弹窗改为复用 `jump-dialog.ts`\n - 信任的网站不再弹窗直接跳转\n - 陌生的网站将等待 6 秒后自动跳转"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 252,
+      "version": "v8.8.1",
+      "date": "2026-07-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "合并 `friend-link-manager.ts` 到 `friends-manager.ts` ，便于维护并避免污染"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 253,
+      "version": "v8.8.2",
+      "date": "2026-07-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "清理冗余的外链管理器样式 `.external-modal`（减少 `components.css` 构建后体积约 3KB）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 254,
+      "version": "v8.8.3",
+      "date": "2026-07-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "从 `friends.css` 中提取跳转覆盖层的样式到 `components.css`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 255,
+      "version": "v8.8.4",
+      "date": "2026-07-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "用 TypeScript 重构 `changelog.js` 为 `changelog.ts`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 256,
+      "version": "v8.8.5",
+      "date": "2026-07-14",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "404：用 TypeScript 重构 `404.js` 为 `404.ts`，同时重构404页面，使其更符合网站整体样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 257,
+      "version": "v8.9.0",
+      "date": "2026-07-14",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "settings：将设置从独立页面改为弹窗，可通过右下角按钮进入\n - 新增及时读取功能，修改的设置会立刻应用，不再需要刷新页面\n - 删除 `settings.html` 模板"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 258,
+      "version": "v8.10.0-dev1",
+      "date": "2026-07-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "ui-effects.ts：拆分自定义鼠标相关代码到 `/js/ui/mouse-effects.ts`"
+        },
+        {
+          "type": "修复",
+          "description": "router.ts：删除无效的加载自己的动态导入"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 259,
+      "version": "v8.10.0-dev2",
+      "date": "2026-07-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "ui：优化鼠标特效性能\n - 实现按需渲染循环：仅在有粒子或连线活跃时运行，空闲时自动停止，大幅降低 CPU 占用\n - 添加页面可见性监听，标签页隐藏时暂停所有渲染，节省系统资源\n - `CustomCursor` 增加空闲停止机制：鼠标静止 80ms 后自动取消动画帧，移动时即时恢复\n - 增加帧率自适应，低帧率时动态降低粒子数量上限，保持流畅体验"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 260,
+      "version": "v8.10.0",
+      "date": "2026-07-15",
+      "changes": [],
+      "is_old": false
+    },
+    {
+      "id": 261,
+      "version": "v8.11.0",
+      "date": "2026-07-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "router：精简并优化无刷新导航路由系统\n - 合并缓存管理逻辑，使用单一 Map 存储，简化存取操作\n - 使用 `pageManagerMap` 对象替代冗长的 `switch-case`，动态导入统一处理\n - 简化资源加载流程，合并样式/脚本加载的重复代码\n - 移除未使用的函数（`bindNavLinks`、`refreshNavbarAfterNavigation` 等）\n - 优化内容替换过渡动画的事件绑定，使用 Promise 更清晰\n - 统一状态管理到单一 stat e对象，减少全局变量\n - 性能提升：减少不必要的 DOM 查询和事件监听，按需加载资源"
+        },
+        {
+          "type": "变更",
+          "description": "维护作品"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 262,
+      "version": "v8.11.1",
+      "date": "2026-07-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "stats-manager：重构统计页面管理器，提升健壮性与可维护性\n - 添加安全的 DOM 辅助方法 (`setText`/`setHtml`)，避免因元素缺失导致运行时错误\n - 精简重复代码，使用数组方法替代循环\n - 统一图表渲染配置化，通过循环调用 `renderFn` 减少冗余\n - 优化数据访问，使用可选链和空值合并运算符简化条件判断\n - 保留所有原有功能与外部 API，确保向后兼容\n - 修复多处直接 DOM 赋值可能引发的空指针异常"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 263,
+      "version": "v8.11.2",
+      "date": "2026-07-15",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "search-render：现代化优化\n - 提取公共工具函数消除重复代码\n - 精简 `DataManager` 和 `UIRenderer`\n - 重构 `SearchController`，统一事件管理\n - 使用 `requestAnimationFrame` 优化渲染"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 264,
+      "version": "v8.12.0-DEV.1",
+      "date": "2026-07-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "资源生命周期管理：为每个样式/脚本注入唯一 ID，导航时主动卸载上一页资源"
+        },
+        {
+          "type": "变更",
+          "description": "引入 `PageManagerRegistry` 替代硬编码映射，支持动态注册页面管理器"
+        },
+        {
+          "type": "变更",
+          "description": "放宽导航拦截：拦截所有同源且非特殊协议（`mailto`/`tel`/`javascript`/`data`）的链接"
+        },
+        {
+          "type": "变更",
+          "description": "智能哈希处理：在点击和 `popstate` 中区分仅哈希变化，只滚动不请求内容"
+        },
+        {
+          "type": "变更",
+          "description": "错误恢复机制：请求失败时显示覆盖层，提供重试能力；重试耗尽后回退到传统刷新"
+        },
+        {
+          "type": "变更",
+          "description": "加载取消：使用 `AbortController` 统一取消网络请求和资源加载"
+        },
+        {
+          "type": "变更",
+          "description": "懒加载刷新：导航完成后自动调用 `LazyImageLoader.refresh()`"
+        },
+        {
+          "type": "变更",
+          "description": "性能优化：将非关键资源加载拆分为低优先级任务，利用 `requestIdleCallback`"
+        },
+        {
+          "type": "变更",
+          "description": "文章页判断优化：通过路径模式 `/^/articles/[^/]+$/` 匹配，不依赖 DOM 存在性"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 265,
+      "version": "v8.12.0-DEV.2",
+      "date": "2026-07-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "修复 TypeScript 构建错误：将 `state.currentResources` 的类型注解从内联写法改为显式 `RouterState` 接口定义"
+        },
+        {
+          "type": "变更",
+          "description": "资源卸载时同步清理 `loadedStyles` / `loadedScripts` 集合，确保资源可被重新加载"
+        },
+        {
+          "type": "变更",
+          "description": "增强错误提示：重试次数用尽后显示“刷新页面”按钮，避免用户陷入死循环"
+        },
+        {
+          "type": "变更",
+          "description": "优化文章详情页匹配正则，排除 `/articles/` 和 `/articles` 列表页的误判"
+        },
+        {
+          "type": "变更",
+          "description": "移除未使用的导入（`CONFIG` / `storageController` / `Utils`），统一类型声明"
+        },
+        {
+          "type": "变更",
+          "description": "完善哈希导航边界条件，确保带 `#` 的链接也能正确处理"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 266,
+      "version": "v8.12.0",
+      "date": "2026-07-18",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "router：重构无刷新导航，解决内存泄漏、资源累积\n - 原 `router.ts` 存在以下严重问题：\n  1. 资源管理缺陷：每次导航后内联样式和脚本不断累积，无任何清理机制，导致样式冲突与内存泄漏\n  2. 页面管理器生命周期不完善：部分 destroy 为空实现，事件监听和 DOM 引用未释放\n  3. 导航拦截条件过严：仅拦截 `.html` / 带 `?` / 以 `/` 结尾的链接，导致 `/about` 等路径触发整页刷新\n  4. 缓存与并发控制缺陷：缓存未关联资源依赖，切换页面时旧资源加载仍在继续\n  5. SPA 功能遗漏：懒加载图片和滚动揭示在导航后未刷新\n  6. 错误处理薄弱：网络请求失败后页面状态混乱，无重试或降级\n  7. 性能问题：非关键操作阻塞主线程，低端设备适配不足\n  8. 历史记录与滚动恢复存在 Edge Case：快速前进/后退重复请求，哈希变化处理不当\n  9. 代码维护性差：`pageManagerMap` 硬编码，全局变量过多"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 267,
+      "version": "v8.12.1",
+      "date": "2026-07-21",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "将 works 迁出主仓库将其链接为子模块"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 268,
+      "version": "v8.12.2",
+      "date": "2026-07-21",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "settings：将设置面板内联样式迁移至 CSS，优化布局结构"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 269,
+      "version": "v8.12.3",
+      "date": "2026-07-21",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "article：将文章阅读页的 TOC 目录改为在构建时生成"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 270,
+      "version": "v8.13.0",
+      "date": "2026-07-21",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "entry：拆分 `main.ts` 启动流程，引入加载覆盖层与初始化编排器\n - 将加载覆盖层（版本检测/更新提示）抽离为 LoadingOverlayManager\n  - 负责数据预加载、日志流式渲染、版本比对与更新界面交互\n  - 返回 Promise，在用户点击后 resolve，不阻塞主流程\n - 新增 `AppInitializer` 启动编排器\n  - 按职责拆分初始化步骤，使用 `requestIdleCallback` 调度非关键任务\n  - 统一管理主题同步、导航栏加载、页面特性、音乐播放器等模块\n  - 保留原有执行顺序与依赖关系，确保行为一致\n - 优化 `friends-manager.ts` 为单例模式\n  - 添加 `_initialized` 锁，防止重复绑定事件\n  - 导出 `friendLinkManager` 实例供全局复用\n  - 路由注册时复用单例，避免重复创建\n - 调整 `router.ts` 友链路由注册，使用单例并支持重新初始化\n - 精简 `main.ts`，仅保留核心启动调用与全局 API 暴露"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 271,
+      "version": "v8.13.1",
+      "date": "2026-07-21",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "将从 `https://vercount.one/js` 获取计数 JS 改为获取 `/js/vendor/vercount.min.js` 用以规避一些加载延迟"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 272,
+      "version": "v8.14.0",
+      "date": "2026-07-22",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "统一数据服务并全面重构缓存与请求层\n - 新增 `DataService` 单例，统一管理 `articles`/`works`/`statistics`/`codeAnalysis`/`friends`/`version` 等所有数据请求\n - 实现内存 + `localStorage` 双层缓存，统一 5 分钟 TTL 过期策略，支持强制刷新\n - 添加并发请求去重（pending Map），避免同一数据在短时间内重复发起网络请求\n - 迁移 `loading-overlay-manager`、`stats-manager`、`home-manager`、`site-state`、`app-initializer` 等模块，全部改用 `DataService` 获取数据\n - 移除各模块中散落的独立 fetch 逻辑，精简冗余代码\n - 优化 `sw.js`：剥离 `?t=` 缓存破坏参数进行缓存匹配，启用 `Navigation Preload`，静态资源策略升级为 `Cache First`，提升离线性能与加载速度\n - 统一页脚统计信息、预加载等数据获取入口，提升可维护性"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 273,
+      "version": "v8.14.1",
+      "date": "2026-07-22",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "规范更新日志格式，并使一些版本、图片和缩进能被正确解析"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 274,
+      "version": "v8.14.2",
+      "date": "2026-07-23",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "将个人信息卡片和外链跳转的头像图片样式同步为友链卡片头像的样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 275,
+      "version": "v8.15.0",
+      "date": "2026-07-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构（简约方向）关于页的样式，减少冗余CSS，修复深色模式下关于页评论区透明的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 276,
+      "version": "v8.15.1",
+      "date": "2026-07-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "将[Github贡献图JS](https://unpkg.com/github-contrib-graph@latest/dist/browser.global.js)替换为本地文件，以减少外部网络不稳定造成的加载缓慢"
+        },
+        {
+          "type": "变更",
+          "description": "重构（简约方向）页脚的样式，减少冗余CSS"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 277,
+      "version": "v8.16.0",
+      "date": "2026-07-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构鼠标特效，复用[ cursor-fx-userscript 的部分代码](https://github.com/Xinyang-Gao/cursor-fx-userscript)"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 278,
+      "version": "v8.16.1",
+      "date": "2026-07-27",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 twikoo 版本（1.7.14 -> 1.7.15）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 279,
+      "version": "v8.17.0",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构导航栏"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 280,
+      "version": "v8.18.0",
+      "date": "2026-07-28",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重构网站基础样式，减少硬编码，统一风格，向简约方向重构，减少代码量(约400行CSS)"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "e3f1e52fa00c0cfedc7936b6419c2227"
+}

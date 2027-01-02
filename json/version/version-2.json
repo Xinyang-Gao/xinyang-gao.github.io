@@ -1,0 +1,740 @@
+{
+  "index": 2,
+  "count": 40,
+  "start_id": 41,
+  "end_id": 80,
+  "versions": [
+    {
+      "id": 41,
+      "version": "v5.0.0",
+      "date": "2026-03-28",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加 [Twikoo](https://twikoo.js.org/) 评论系统"
+        },
+        {
+          "type": "新增",
+          "description": "在文章查看页增加了图片查看器"
+        },
+        {
+          "type": "新增",
+          "description": "新增文章查看页浏览记录功能，退出重进后仍能回到阅读位置"
+        },
+        {
+          "type": "新增",
+          "description": "在文章查看页增加了阅读进度条"
+        },
+        {
+          "type": "变更",
+          "description": "优化网站样式（详见本节末）"
+        },
+        {
+          "type": "变更",
+          "description": "更改文章查看页显示逻辑\n - 由原本的 `/articles/?article=${encodeURIComponent(article.title)}` 获取参数调用 markdown 文件改为由 `markdown2html.py` 预生成 HTML 文件（同时，文章列表的跳转改为 `/articles/{encodeURIComponent(article.title)}.html`）\n - 将 markdown 中的元数据标识从 `+++` 改为 `---`"
+        },
+        {
+          "type": "变更",
+          "description": "删除文章查看页的冗余代码"
+        },
+        {
+          "type": "变更",
+          "description": "在文章查看页显示的图片不会再超出内容框架范围"
+        },
+        {
+          "type": "变更",
+          "description": "在文章查看页实现了图片懒加载（未滚动到图片位置则不加载）"
+        },
+        {
+          "type": "修复",
+          "description": "修复文章查看页暗黑模式适配不全的 BUG"
+        },
+        {
+          "type": "修复",
+          "description": "修复文章查看页导航栏显示在“首页”的 BUG\n    ![旧样式](https://s41.ax1x.com/2026/03/28/pe1QOXV.png)\n    ![新样式](https://s41.ax1x.com/2026/03/28/pe1QokQ.png)"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 42,
+      "version": "v5.0.1",
+      "date": "2026-03-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加自定义网站滚动条"
+        },
+        {
+          "type": "新增",
+          "description": "添加自定义光标"
+        },
+        {
+          "type": "变更",
+          "description": "将“联系”改为“留言板”（因为原本的练习内容已经在新的页脚中包含）"
+        },
+        {
+          "type": "变更",
+          "description": "优化明暗模式切换按钮"
+        },
+        {
+          "type": "变更",
+          "description": "优化页脚显示——将联系方式以图表形式展示在页脚中"
+        },
+        {
+          "type": "修复",
+          "description": "修复首页“查看更新日志”链接跳转错误的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 43,
+      "version": "v5.1.0",
+      "date": "2026-03-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "添加[不蒜子](https://www.busuanzi.cc/)访问量统计系统"
+        },
+        {
+          "type": "新增",
+          "description": "在 `404.html` 添加评论区"
+        },
+        {
+          "type": "变更",
+          "description": "将 `markdown2html.py` 从 `/articles` 目录移动至 `/` 目录"
+        },
+        {
+          "type": "变更",
+          "description": "优化 markdown 文章的元数据\n - 增加 `description` 和 `author`\n - 将 `tag` 改为 `tags`\n - 优化生成的 HTML 文章的元数据模块显示"
+        },
+        {
+          "type": "变更",
+          "description": "现在 `articles.json` 由 `markdown2html.py` 自动生成"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 44,
+      "version": "v5.1.1",
+      "date": "2026-03-29",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "在页脚新增网站存活时间"
+        },
+        {
+          "type": "变更",
+          "description": "修改“关于”页面的文本"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 45,
+      "version": "v5.1.2",
+      "date": "2026-03-30",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "删除文章查看页无意义的标题强调（从 `==={title}===` 改为 `{title}`）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 46,
+      "version": "v5.2.0",
+      "date": "2026-03-31",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "增加外链提示功能（`link.html`）"
+        },
+        {
+          "type": "变更",
+          "description": "优化作品列表详情弹窗视觉效果\n - 添加背景模糊和变暗效果\n - 按下非弹窗部分和 `Esc` 键可以退出弹窗"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 47,
+      "version": "v5.3.0",
+      "date": "2026-04-01",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增文章字数统计功能（由 `markdown2html.py` 生成）"
+        },
+        {
+          "type": "新增",
+          "description": "文章查看页新增字数统计"
+        },
+        {
+          "type": "新增",
+          "description": "文章列表新增作者和字数统计"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `articles.json`\n - 新增 `word_count` 和 `total_word_count` 项\n - 删除 `id` 项（文章列表项现在通过 data-url 属性存储跳转链接，不再依赖 id 字段）"
+        },
+        {
+          "type": "变更",
+          "description": "删除一些冗余代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 48,
+      "version": "v5.3.1",
+      "date": "2026-04-02",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化 `style.css` 合并样式"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `article.css` 合并样式"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 49,
+      "version": "v5.3.2",
+      "date": "2026-04-03",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化网站文章查看页的布局\n - 添加阅读时间显示（阅读时间将由 `markdown2html.py` 计算并写入 `articles.json`）\n - 用图标代替元数据各项解释（鼠标移动到上方会显示描述）\n - 将文章的 tag 标签从元数据中移动到文章末尾并显示为 `#xxx`\n - 分离内容区和评论区的卡片"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 50,
+      "version": "v5.3.3",
+      "date": "2026-04-04",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "在网站页脚新增 [MIT License](https://opensource.org/licenses/MIT) 和 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0) 声明"
+        },
+        {
+          "type": "变更",
+          "description": "优化网站文章列表布局\n - 添加阅读时间显示\n - 将“作者”“字数”“阅读时间”移动到标题下方"
+        },
+        {
+          "type": "修复",
+          "description": "修复自 v5.0.0（2026-03-28）的修改导致的对 markdown 格式无序、有序列表的 2空格 缩进无法解析的问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 51,
+      "version": "v5.3.4",
+      "date": "2026-04-04",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化代码结构和性能\n - 优化 `script.js` `article.js` 代码结构\n - 优化 `style.css` `article.css` 样式"
+        },
+        {
+          "type": "变更",
+          "description": "页面宽度从 850px 改为 1100px"
+        },
+        {
+          "type": "变更",
+          "description": "文章查看页宽度从 1200px 改为 1300px"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 52,
+      "version": "v6.0.0-dev1",
+      "date": "2026-04-04",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增 `WorkManager.py` 用于将 `./works/作品/` 下的 `metadata.json` 汇总生成 `works.json` 到根目录"
+        },
+        {
+          "type": "新增",
+          "description": "新增 `run.py` 用于启动 `ArticleManager.py` 和 `WorkManager.py`\n    #### 样式变更\n    ![首页新样式](https://s41.ax1x.com/2026/04/06/peNUN60.png)\n    ![首页旧样式](https://s41.ax1x.com/2026/04/06/peNUtlq.png)"
+        },
+        {
+          "type": "变更",
+          "description": "导航栏的按钮现在居中显示"
+        },
+        {
+          "type": "变更",
+          "description": "更改文章文件存储\n - 由原来的 `./articles/articles/xxx.md` 改为 `./articles/source/分类/xxx.md`\n - 在 `articles.json` 中添加 `category`（分类）项，分类会显示在文章元数据区"
+        },
+        {
+          "type": "变更",
+          "description": "更改作品文件存储\n - 由原来的 `./works/作品.html` 改为 `./works/作品/index.html`（HTML类文件改动示例）\n - 在 `./works/作品/` 下添加 `metadata.json` 来存储作品元数据"
+        },
+        {
+          "type": "变更",
+          "description": "将 `markdown2html.py` 重命名为 `ArticleManager.py`"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 53,
+      "version": "v6.0.0-dev2",
+      "date": "2026-04-05",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增 `Statistic.py` 来统计网站信息\n - 生成 `statistics.json` 记录：\n   - 最后更新日期\n   - 文章总数\n   - 文章总字数\n   - 作品总数\n   - 所有文章tag\n   - 所有文章分类\n   - 所有作品tag\n - 此脚本将在 `ArticleManager.py` 和 `WorkManager.py` 执行完毕后被 `run.py` 调用"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 54,
+      "version": "v6.0.0-dev3",
+      "date": "2026-04-05",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化网站样式，基本重写 `style.css`"
+        },
+        {
+          "type": "修复",
+          "description": "修复文章列表和作品列表的暗黑模式显示异常问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 55,
+      "version": "v6.0.0-dev4",
+      "date": "2026-04-05",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "基本重写 `script.js`，更现代化的代码结构"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 56,
+      "version": "v6.0.0-dev5",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "回退 v6.0.0-dev4 更改"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `style.css`（主站样式）——添加元素显示动画（部分内容只有滑动到视窗时才显示）"
+        },
+        {
+          "type": "变更",
+          "description": "优化 `article.css`\n - 同步前四个开发版的主站样式到文章查看页\n - 添加显示动画\n - 删除冗余样式定义\n - 其他小改动"
+        },
+        {
+          "type": "变更",
+          "description": "优化文章查看器中的图片查看器\n - 支持同一篇文章内的图片前后查看\n - 支持放大、缩小、重新加载图片功能\n - 在图片下方添加图片介绍小字"
+        },
+        {
+          "type": "变更",
+          "description": "内置 `busuanzi.min.js`（不再从 DNS 中下载）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 57,
+      "version": "v6.0.0-dev6",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "重写主页样式（详见本节末）"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 58,
+      "version": "v6.0.0",
+      "date": "2026-04-06",
+      "changes": [],
+      "is_old": false
+    },
+    {
+      "id": 59,
+      "version": "v6.0.1",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更换 [Twikoo](https://twikoo.js.org/) 评论的 CDN"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 60,
+      "version": "v6.0.2",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "文章列表和作品列表页支持通过 url 参数搜索"
+        },
+        {
+          "type": "新增",
+          "description": "点击主页的相应元素会跳转至相应页面\n - 文章总数 → 文章列表页面\n - 作品总数 → 作品列表页面\n - 文章和作品的 tag 标签 → 相应页面的对应搜索"
+        },
+        {
+          "type": "变更",
+          "description": "可以点击文章查看页 tag 标签来直接搜索同标签文章"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 61,
+      "version": "v6.0.3",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化文章查看页的图片懒加载"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 62,
+      "version": "v6.0.4",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化外链跳转（由单独打开一个页面转为打开一个弹窗）\n - 删除 `link.html`\n - 将代码实现移动至 `script.js`"
+        },
+        {
+          "type": "变更",
+          "description": "优化文章查看页图片查看器"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 63,
+      "version": "v6.1.0",
+      "date": "2026-04-06",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增友链页面"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 64,
+      "version": "v6.1.1",
+      "date": "2026-04-11",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "将“隐藏”标签的文章和作品的剔除逻辑从前端移至后端"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 65,
+      "version": "v6.2.0",
+      "date": "2026-04-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "新增 `rss.xml`（由 `RssGenerator.py` 自动生成）"
+        },
+        {
+          "type": "新增",
+          "description": "在首页新增个人信息栏"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 66,
+      "version": "v6.2.1",
+      "date": "2026-04-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "更新个人信息卡片显示页面"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 67,
+      "version": "v6.3.0",
+      "date": "2026-04-11",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "为网站实现 AJAX"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 68,
+      "version": "v6.3.1",
+      "date": "2026-04-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "删除 `404.html` 的评论区（因为出现 404 错误时网址不会改变，导致评论区被划分到很多不同页面，页面之间评论不互通，失去作用）"
+        },
+        {
+          "type": "变更",
+          "description": "同步主站样式到 `404.html`，并优化 `404.html` 页面布局"
+        },
+        {
+          "type": "变更",
+          "description": "删除 `404.html` 冗余代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 69,
+      "version": "v6.3.2",
+      "date": "2026-04-12",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "文章查看页或 404 页禁止无刷新导航，以修复相关问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 70,
+      "version": "v6.3.3",
+      "date": "2026-04-12",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "文章查看器支持更多 markdown 语法\n - [优化代码块显示](/articles/test.html#5-代码块)——新增复制按钮\n - [添加数学公式支持](/articles/test.html#14-数学公式)\n - [添加流程图支持](/articles/test.html#15-图表与流程图)\n - 优化脚注样式"
+        },
+        {
+          "type": "变更",
+          "description": "更新 Twikoo 评论系统版本：1.7.4 -> 1.7.7"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 71,
+      "version": "v6.3.4",
+      "date": "2026-04-13",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "修复移动端页面汉堡菜单点击无效的问题"
+        },
+        {
+          "type": "变更",
+          "description": "调整移动端布局：内容卡片在前，个人信息卡片在后"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 72,
+      "version": "v6.3.5",
+      "date": "2026-04-13",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "网站页脚最后更新时间自动获取构建时间并由 js 动态加载，不再手动修改"
+        },
+        {
+          "type": "变更",
+          "description": "优化个人信息页面 tag 排版"
+        },
+        {
+          "type": "变更",
+          "description": "修改了一些文本"
+        },
+        {
+          "type": "修复",
+          "description": "修复 v6.3.4 更新导致的无刷新导航加载失败问题"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 73,
+      "version": "v6.3.6",
+      "date": "2026-04-16",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "在友链卡片右下角添加网址显示"
+        },
+        {
+          "type": "变更",
+          "description": "修改了友链页面的一些文本"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 74,
+      "version": "v6.3.7",
+      "date": "2026-04-18",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "增加 [萌备](https://icp.gov.moe/?keyword=20261221)"
+        },
+        {
+          "type": "变更",
+          "description": "其他小修改"
+        },
+        {
+          "type": "变更",
+          "description": "优化暗色模式下的卡片边缘对比度"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 75,
+      "version": "v6.4.0",
+      "date": "2026-04-23",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "分离文章查看页的图片查看器，现在可以全站调用"
+        },
+        {
+          "type": "变更",
+          "description": "将 js 代码移动至 `/js/` 文件夹，移动文件如下：\n - `script.js`\n - `article.js`\n - `busuanzi.min.js`\n - `image-viewer.js` (新增)"
+        },
+        {
+          "type": "变更",
+          "description": "将 css 样式移动至 `/css/` 文件夹，移动文件如下：\n - `style.css`\n - `article.css`\n - `image-viewer.css` (新增)"
+        },
+        {
+          "type": "变更",
+          "description": "在 `404.html` 页面的代码引用改为使用绝对路径"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 76,
+      "version": "v6.4.1",
+      "date": "2026-04-23",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化页脚样式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 77,
+      "version": "v6.4.2",
+      "date": "2026-04-23",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "优化“网站更新日志.md”的格式"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 78,
+      "version": "v6.5.0",
+      "date": "2026-04-24",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "将 python 脚本移动至 `/python/` 文件夹下，移动文件如下：\n - `ArticleManager.py`\n - `WorkManager.py`\n - `Statistic.py`\n - `RssGenerator.py`\n - `run.py`"
+        },
+        {
+          "type": "变更",
+          "description": "将 json 文件移动至 `/json/` 文件夹下，移动文件如下：\n - `articles.json`\n - `works.json`\n - `friends.json`\n - `statistics.json`"
+        },
+        {
+          "type": "变更",
+          "description": "修改一些代码中的路径"
+        },
+        {
+          "type": "变更",
+          "description": "优化 python 脚本的代码，统一格式和输出"
+        },
+        {
+          "type": "变更",
+          "description": "优化文章查看页 HTML 页面的结构，删除冗余代码"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 79,
+      "version": "v6.6.0",
+      "date": "2026-04-24",
+      "changes": [
+        {
+          "type": "新增",
+          "description": "为文章查看器添加显示上传日期（原本的日期条目）、修改日期、修改次数"
+        },
+        {
+          "type": "变更",
+          "description": "将 `avatar.jpg` 移动至 `/assets/` 文件夹下"
+        }
+      ],
+      "is_old": false
+    },
+    {
+      "id": 80,
+      "version": "v6.6.0.1",
+      "date": "2026-04-24",
+      "changes": [
+        {
+          "type": "变更",
+          "description": "更新 `README.md`"
+        }
+      ],
+      "is_old": false
+    }
+  ],
+  "hash": "3faf1fc00c7a43d0a54ae04ccdea5a83"
+}

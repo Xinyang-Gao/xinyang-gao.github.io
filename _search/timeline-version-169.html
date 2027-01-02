@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v7.16.0</title></head><body><main data-pagefind-body><h1>版本 v7.16.0</h1><p>变更 router.js：彻底重构无刷新导航，统一容器并修复卡片闪烁
+    1. 无刷新导航核心重构
+  - router.js 使用 `#router-view` 作为唯一动态内容容器
+  - 替换策略改为整体替换 DOM 元素，避免侧边栏残留
+  - 新增 `ScriptExecutor` 管理脚本加载，防止重复执行
+    2. 生成脚本适配和静态页面适配新容器
+  - ArticleManager.py / StaticListGenerator.py / FriendLinkGenerator.py 所有生成的页面动态内容统一包裹 #router-view
+  - index, about, archive, contact, privacy, settings 等页面将 `two-column-layout` 移入 `#router-view` 内部
+    3. 个人信息卡片模块独立
+  - 新增 /js/ui/personal-card.js，自监听事件自动渲染
+  - 移除 main.js / router.js 中的耦合代码
+    4. 清理与文档
+  - 删除 search-render.js 中冗余的 `generatePersonalCardHTML`
+  - 补充关键模块的注释说明
+    &gt;铲掉了一坨大屎山！好耶！
+    &gt;![7个小时](https://s41.ax1x.com/2026/06/13/pmQmkq0.png)</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-169"></span><span data-pagefind-meta="date:2026-06-13"></span></main></body></html>

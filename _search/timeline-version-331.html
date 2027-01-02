@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v8.36.0</title></head><body><main data-pagefind-body><h1>版本 v8.36.0</h1><p>变更 收拢初始化流程并统一工具函数与数据服务
+ - 所有模块初始化统一由 AppInitializer 编排，移除各文件末尾的 DOMContentLoaded / ajax:navigation 自动初始化副作用
+ - 导航后刷新集中到 AppInitializer.initNavigationHandlers()，各模块改用 onNavigation 订阅，不再裸用 addEventListener
+ - 删除 page-utils.ts，工具函数收敛至 core.Utils，运行时行为迁至新建 page-runtime.ts
+ - data-service 泛型化 + 类型化，新增 types/data.ts 领域类型
+ - about 页改为 PageBase 子类；friends 页移除单例与工厂
+ - settings / personal-card / button-manager / site-state / timeline 移除自动初始化与导航订阅</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-331"></span><span data-pagefind-meta="date:2026-09-12"></span></main></body></html>

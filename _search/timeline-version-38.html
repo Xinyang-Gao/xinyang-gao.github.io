@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>版本 v4.0.0</title></head><body><main data-pagefind-body><h1>版本 v4.0.0</h1><p>变更 为了进行 SEO 优化，重构了网站模式：从 SPA 转为 MAP
+ - 分离导航栏（导航栏代码移动至 `navbar.html`，修改导航链接从查询参数形式为直接的 HTML 文件链接）
+ - 移动 `pages` 文件夹中的文件到根目录，并为每个文件创建了完整的 HTML 结构
+ - 更新 `script.js` 以适应多页面模式：
+   - 移除了页面动态加载逻辑（`PageManager.loadPage`）
+   - 添加了页面特定的初始化函数
+   - 根据当前页面路径初始化相应的功能（问候语、文章列表、作品列表等）
+   - 简化了导航管理，保留了移动菜单和返回顶部功能 变更 其他小修改 变更 由于模式更换，被迫将原动画改为信纸淡入淡出（没想到怎么在多页面模式下实现原来的动画效果）</p><span data-pagefind-meta="type:更新日志"></span><span data-pagefind-meta="target:/timeline/#version-38"></span><span data-pagefind-meta="date:2026-03-14"></span></main></body></html>
