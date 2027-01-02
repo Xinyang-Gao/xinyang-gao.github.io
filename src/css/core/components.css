@@ -1070,10 +1070,11 @@
 @media (min-width: 481px) {
   .tags { gap: 10px; }
   .tag { padding: 5px 14px; }
-  .tags-filter { padding: 14px 20px; gap: 10px; }
+  /* 三层筛选面板统一内边距阶梯 */
+  #search-container, .tags-filter, .sort-controls { padding: 14px 20px; }
+  .tags-filter { gap: 10px; }
   .tag-button { padding: 5px 14px; }
   #search-container {
-    padding: 14px 20px;
     flex-direction: row;
     gap: 14px;
     align-items: center;
@@ -1092,10 +1093,8 @@
 
 @media (min-width: 768px) {
   .tags { padding-top: 12px; gap: 12px; }
-  .tags-filter { margin: 20px 0; padding: 16px 24px; }
-  #search-container { margin: 20px 0; padding: 16px 24px; }
+  #search-container, .tags-filter, .sort-controls { margin: 20px 0; padding: 16px 24px; }
   #search-input { width: 320px; padding: 12px 20px; }
-  .sort-controls { margin: 20px 0; padding: 16px 24px; }
   .sort-controls select { padding: 8px 12px; min-width: 180px; }
   .work-details-content { padding: 36px; }
   .work-details-title { font-size: 2rem; }
@@ -1110,10 +1109,6 @@
   .year-capsule { padding: 6px 18px; font-size: var(--font-size-small); }
   .icp-link { font-size: var(--font-size-small); }
   .settings-panel { padding: 32px 36px 36px; }
-  .settings-panel-header h2 { font-size: 1.6rem; }
-  .settings-section { padding: 20px 26px 22px; }
-  .settings-item { padding: 10px 0 6px; }
-  .settings-item + .settings-item { padding-top: 14px; }
 }
 
 /* ---------- 隐私政策弹窗（内容来自 /js/data/privacy-content.ts） ----------
@@ -1155,9 +1150,7 @@
 }
 
 @media (min-width: 1024px) {
-  .tags-filter { margin: 28px 0; }
-  #search-container { margin: 28px 0; }
-  .sort-controls { margin: 20px 0; }
+  #search-container, .tags-filter, .sort-controls { margin: 28px 0; }
   .work-details-envelope { width: 750px; }
   .floating-buttons { bottom: 28px; right: 28px; }
 }
@@ -1174,47 +1167,6 @@
     max-height: 92vh;
     border-radius: var(--radius-lg);
   }
-  .settings-panel-header h2 { font-size: 1.25rem; }
-  .settings-panel-header .settings-subtitle { font-size: var(--font-size-small); }
-  .settings-section { padding: 14px 16px 16px; }
-  .settings-section-header h3 { font-size: var(--font-size-base); }
-  .settings-section-desc {
-    font-size: var(--font-size-tag);
-    margin-left: 0;
-    padding-left: 10px;
-  }
-  .settings-item {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding: 6px 0 2px;
-  }
-  .settings-item-label { font-size: var(--font-size-small); flex: none; }
-  .settings-item-control { justify-content: flex-end; }
-  .settings-item-hint {
-    margin-left: 0;
-    padding-left: 10px;
-    font-size: var(--font-size-tag);
-  }
-  .settings-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .settings-actions .danger-btn {
-    justify-content: center;
-    padding: 10px 16px;
-  }
-  .settings-close-btn {
-    top: 10px;
-    right: 12px;
-    font-size: 24px;
-    padding: 2px 8px;
-  }
-}
-
-@media (min-width: 481px) and (max-width: 767px) {
-  .settings-item { flex-wrap: wrap; }
-  .settings-item-label { flex: 1 1 140px; }
 }
 /* Tooltip 统一样式见 components/tooltip.css（core.css 不再重复定义） */
 

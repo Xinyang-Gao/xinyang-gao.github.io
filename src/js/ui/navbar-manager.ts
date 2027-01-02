@@ -211,7 +211,7 @@ export class NavbarManager {
 
     const active = navItems.querySelector<HTMLElement>('.nav-item.active');
     // 标题模式（长文章标题）下菜单已隐藏，指示器也该收起
-    const show = !!active && !this.titleMode && window.innerWidth > DESKTOP_BREAKPOINT;
+    const show = !!active && !this.titleMode && window.innerWidth >= DESKTOP_BREAKPOINT;
     if (!show) {
       if (indicator.classList.contains('visible')) indicator.classList.remove('visible');
       return;
@@ -538,7 +538,7 @@ export class NavbarManager {
     const { navItems } = this.elements;
     if (!navItems || !this.initialized) return;
 
-    if (window.innerWidth <= DESKTOP_BREAKPOINT) {
+    if (window.innerWidth < DESKTOP_BREAKPOINT) {
       this.exitTitleMode();
       return;
     }
@@ -744,7 +744,7 @@ export function initMobileMenuToggle(): void {
   });
 
   window.addEventListener('resize', () => {
-    if (innerWidth > DESKTOP_BREAKPOINT) closeMenu();
+    if (innerWidth >= DESKTOP_BREAKPOINT) closeMenu();
   });
 
   onNavigation(closeMenu);

@@ -417,7 +417,7 @@ class AggregatedGenerator(OutputGenerator):
         html_content = self._render_list_page(
             items=articles,
             title="文章",
-            desc="这里有一些随便写的作文、技术博客……",
+            desc="随手写的作文、随笔与技术记录，按时间或标签慢慢翻。",
             type_name="article",
             json_key="__STATIC_ARTICLES_DATA"
         )
@@ -435,7 +435,7 @@ class AggregatedGenerator(OutputGenerator):
         html_content = self._render_list_page(
             items=work_dicts,
             title="作品",
-            desc="这里有一些我做的东西（可能有些稀奇古怪的小玩意？）",
+            desc="自己动手做的小工具、小实验与课件，有些还在维护，有些已归档。",
             type_name="work",
             json_key="__STATIC_WORKS_DATA",
             is_work=True
@@ -492,7 +492,7 @@ class AggregatedGenerator(OutputGenerator):
             clear_btn = '<button type="button" class="tag-button tag-button--clear">清除筛选</button>'
             tags_html = f'''
             <div id="{type_name}s-tags-filter" class="tags-filter">
-                <span class="filter-label">按标签筛选:</span>
+                <span class="filter-label">按标签筛选：</span>
                 {''.join(btns)}
                 {clear_btn}
             </div>
@@ -571,6 +571,23 @@ class AggregatedGenerator(OutputGenerator):
                     ''')
             list_html = f'<div class="{type_name}s-list">{"".join(list_items)}</div>'
 
+        # 作品条目不含字数，排序控件不提供无意义的字数排序
+        sort_options = [
+            ('updated_desc', '按更新时间降序', True),
+            ('updated_asc', '按更新时间升序', False),
+            ('date_desc', '按发布日期降序', False),
+            ('date_asc', '按发布日期升序', False),
+        ]
+        if not is_work:
+            sort_options[2:2] = [
+                ('wordcount_desc', '按字数降序', False),
+                ('wordcount_asc', '按字数升序', False),
+            ]
+        sort_options_html = ''.join(
+            f'<option value="{value}"{" selected" if selected else ""}>{label}</option>'
+            for value, label, selected in sort_options
+        )
+
         json_str = json.dumps(items, ensure_ascii=False, default=lambda o: o.__dict__ if hasattr(o, '__dict__') else str(o))
         page_path = "/works/" if is_work else "/articles/"
         seo_block = (
@@ -581,28 +598,29 @@ class AggregatedGenerator(OutputGenerator):
         )
         return f'''<!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="{escape(desc, quote=True)}"><title>{title} - 高新炀的小站</title>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="{escape(desc, quote=True)}"><title>{title} · 高新炀的小站</title>
     {seo_block}
-<link rel="stylesheet" href="/css/core.css"><noscript><style>#loading-overlay{{display:none!important}}</style></noscript><link rel="stylesheet" href="/css/components/loading-overlay.css"><link rel="stylesheet" href="/css/components/tooltip.css"><link rel="stylesheet" href="/css/pages/friends.css"><link rel="stylesheet" href="/css/components/comments.css">
+<noscript><style>#loading-overlay{{display:none!important}}</style></noscript>
+<link rel="stylesheet" href="/css/core.css"><link rel="stylesheet" href="/css/components/loading-overlay.css"><link rel="stylesheet" href="/css/components/tooltip.css">
 <script src="https://kit.fontawesome.com/a3c3c05703.js" crossorigin="anonymous" defer></script></head>
 <body>
 <div id="loading-overlay" role="status" aria-label="页面加载中"><div class="loading-glow"></div><div id="loading-content"><span class="loading-title">GaoXinYang</span></div></div>
 <div id="navbar-placeholder"></div>
 <div id="router-view">
     <div class="two-column-layout">
-        <aside class="sidebar-profile" data-ppt>
-            <div id="site-info-card-container"></div>
-        </aside>
         <main class="main-content-area" data-ppt>
             <div class="container">
-                <h2>{title}</h2>
+                <h1 class="page-title">{title}</h1>
                 <p>{desc}</p>
-                <div id="search-container"><input type="text" id="search-input" placeholder="搜索{title}..."><select id="search-field"><option value="all">全部</option><option value="title">标题</option><option value="tag">标签</option><option value="date">日期</option></select></div>
+                <div id="search-container"><label class="sr-only" for="search-input">搜索{title}</label><input type="text" id="search-input" placeholder="搜索{title}…"><label class="sr-only" for="search-field">搜索范围</label><select id="search-field"><option value="all">全部</option><option value="title">标题</option><option value="tag">标签</option><option value="date">日期</option></select></div>
                 {tags_html}
-                <div class="sort-controls"><label for="sort-order">排序方式：</label><select id="sort-order"><option value="updated_asc">按更新时间升序</option><option value="updated_desc" selected>按更新时间降序</option><option value="wordcount_asc">按字数升序</option><option value="wordcount_desc">按字数降序</option><option value="date_asc">按发布日期升序</option><option value="date_desc">按发布日期降序</option></select></div>
+                <div class="sort-controls"><label for="sort-order">排序方式：</label><select id="sort-order">{sort_options_html}</select></div>
                 <div id="{type_name}s-list-container">{list_html}</div>
             </div>
         </main>
+        <aside class="sidebar-profile" data-ppt>
+            <div id="site-info-card-container"></div>
+        </aside>
     </div>
 </div>
 <div id="footer-placeholder"></div>
@@ -810,11 +828,11 @@ class AggregatedGenerator(OutputGenerator):
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="description" content="友情链接 —— 互联网上志同道合的朋友们，双向奔赴的博客与小站。">
-        <title>友情链接 - 高新炀的小站</title>
+        <title>友情链接 · 高新炀的小站</title>
         {seo_head_tags(title="友情链接", description="互联网上志同道合的朋友们，双向奔赴的博客与小站。", path="/friends/")}
         {json_ld_webpage(name="友情链接", description="互联网上志同道合的朋友们，双向奔赴的博客与小站。", path="/friends/")}
-        <link rel="stylesheet" href="/css/core.css">
         <noscript><style>#loading-overlay{{display:none!important}}</style></noscript>
+        <link rel="stylesheet" href="/css/core.css">
         <link rel="stylesheet" href="/css/components/loading-overlay.css">
         <link rel="stylesheet" href="/css/components/tooltip.css">
         <link rel="stylesheet" href="/css/pages/friends.css">
@@ -826,12 +844,9 @@ class AggregatedGenerator(OutputGenerator):
         <div id="navbar-placeholder"></div>
         <div id="router-view">
             <div class="two-column-layout">
-                <aside class="sidebar-profile" data-ppt>
-                    <div id="site-info-card-container"></div>
-                </aside>
                 <main class="main-content-area" data-ppt>
                     <div class="container">
-                        <h2>我的朋友们</h2><br>
+                        <h1 class="page-title">我的朋友们</h1>
                         <div id="friends-stats-area" class="friends-stats">{count_text}</div>
                         <div class="friends-grid" id="friends-list-container-inner">
                             {cards_html}
@@ -843,46 +858,46 @@ class AggregatedGenerator(OutputGenerator):
                             </div>
                         </div>
                         <div class="info-card">
-                            <div class="info-card-toggle" role="button" tabindex="0" aria-expanded="false">
+                            <div class="info-card-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="friend-info-content">
                                 <span class="toggle-text">互换友链</span>
                                 <span class="toggle-icon">▸</span>
                             </div>
-                            <div class="info-card-content" style="display: none;">
+                            <div class="info-card-content" id="friend-info-content" style="display: none;">
                                 <div class="requirements-section">
-                                    <div class="section-subtitle">申请要求</div>
+                                    <h3 class="section-subtitle">申请要求</h3>
                                     <div class="requirements-grid">
                                         <div class="requirement-item">
                                             <div class="requirement-title">双向奔赴</div>
-                                            <p class="requirement-desc">先加上我的链接，再告诉我你的，这样我们就是朋友啦！</p>
+                                            <p class="requirement-desc">先在本站加上你的链接，再告诉我，我会尽快回访。</p>
                                         </div>
                                         <div class="requirement-item">
                                             <div class="requirement-title">让我认识你</div>
-                                            <p class="requirement-desc">名字、简介、头像，缺一不可哦，不然我怎么记住你呢？</p>
+                                            <p class="requirement-desc">附上名称、简介与头像，方便彼此认识。</p>
                                         </div>
                                         <div class="requirement-item">
                                             <div class="requirement-title">做个好邻居</div>
-                                            <p class="requirement-desc">原创为主，不搞违规，和谐相处，友谊长存。</p>
+                                            <p class="requirement-desc">以原创内容为主，友善交流，共同维护良好的链接环境。</p>
                                         </div>
                                         <div class="requirement-item">
                                             <div class="requirement-title">常来常往</div>
-                                            <p class="requirement-desc">偶尔更新一下，让我们知道你还在，内容不限，期待你的独特分享！</p>
+                                            <p class="requirement-desc">不定期更新就好，期待看到你的新内容。</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="provide-info-section">
-                                    <div class="section-subtitle">本站信息</div>
+                                    <h3 class="section-subtitle">本站信息</h3>
                                     <div class="provide-info-text" id="provideInfoText">
                                         <!-- 主要信息 -->
                                         <div><span class="info-label">名称：</span><span class="info-value">高新炀的小站</span></div>
                                         <div><span class="info-label">地址：</span><span class="info-value">{SITE_URL}</span></div>
                                         <div><span class="info-label">头像：</span><span class="info-value">{SITE_URL}/assets/avatar.webp</span></div>
-                                        <div><span class="info-label">描述：</span><span class="info-value">一个装着些稀奇古怪东西的个人小站，欢迎来逛逛~</span></div>
+                                        <div><span class="info-label">描述：</span><span class="info-value">一个装着些稀奇古怪东西的个人小站，欢迎来逛逛。</span></div>
                                         <!-- 次要信息 -->
                                         <div class="info-secondary" data-tooltip="本站的小图标"><span class="info-label">图标：</span><span class="info-value">{SITE_URL}/favicon.ico</span></div>
                                         <div class="info-secondary" data-tooltip="网站截图"><span class="info-label">截图：</span><span class="info-value">https://s41.ax1x.com/2026/08/29/pnPVN6S.png</span></div>
                                         <div class="info-secondary" data-tooltip="一种内容订阅协议，让你在阅读器里自动聚合接收网站的最新更新，无需逐个访问网页\n一些网站的“朋友圈”可能会用到此文件"><span class="info-label">订阅：</span><span class="info-value">{SITE_URL}/rss.xml</span></div>
                                         <div class="info-secondary" data-tooltip="一个列出网站所有重要网址及其最后更新时间等信息的文件，旨在向搜索引擎爬虫清晰展示网站结构"><span class="info-label">站点地图：</span><span class="info-value">{SITE_URL}/sitemap.xml</span></div>
-                                        <div class="info-secondary" data-tooltip="网站的未构建源代码开源\n如果你想看某个功能是如何实现的话\n可能有些屎山（划掉）"><span class="info-label">开源：</span><span class="info-value">https://github.com/Xinyang-Gao/xinyang-gao.github.io</span></div>
+                                        <div class="info-secondary" data-tooltip="网站的未构建源代码开源，欢迎查看某个功能的实现方式"><span class="info-label">开源：</span><span class="info-value">https://github.com/Xinyang-Gao/xinyang-gao.github.io</span></div>
                                     </div>
                                     <div class="info-actions">
                                         <button class="info-btn" id="copyInfoBtn">复制信息</button>
@@ -893,12 +908,15 @@ class AggregatedGenerator(OutputGenerator):
                         <div id="twikoo-comments" class="twikoo-container"></div>
                     </div>
                 </main>
+                <aside class="sidebar-profile" data-ppt>
+                    <div id="site-info-card-container"></div>
+                </aside>
             </div>
         </div>
         <div id="footer-placeholder"></div>
         <script>window.__STATIC_FRIENDS_DATA = {json.dumps(friends_list, ensure_ascii=False)};</script>
         <script src="/js/entry/main.js" type="module"></script>
-        <script src="/js/vendor/vercount.min.js"></script>
+        <script src="/js/vendor/vercount.min.js" defer></script>
     </body>
     </html>'''
 

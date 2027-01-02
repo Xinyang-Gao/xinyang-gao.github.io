@@ -410,7 +410,7 @@
   gap: 20px 40px;
   margin-top: clamp(18px, 2.6vw, 28px);
 }
-@media (min-width: 760px) { .air-tags { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+@media (min-width: 768px) { .air-tags { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
 
 .air-tags-title {
   display: flex;

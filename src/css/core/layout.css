@@ -5,7 +5,7 @@
 
 /* ---------- 主容器 ---------- */
 .container {
-  max-width: var(--container-max-width);
+  max-width: var(--page-max-width);
   margin: calc(var(--nav-height) + 16px) auto 30px auto;
   background: var(--surface-color);
   border: 1px solid var(--border-color);
@@ -26,7 +26,7 @@
 .articles-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--content-gap);
   width: 100%;
 }
 
@@ -84,10 +84,7 @@
   transform: scaleY(1);
 }
 
-/* 间距统一交给网格 gap，卡片不再各自带下边距 */
-.articles-list .list-item {
-  width: 100%;
-}
+/* 卡片由网格 stretch 撑满列宽，间距统一交给网格 gap */
 
 .list-item-header {
   display: flex;
@@ -242,13 +239,15 @@
   opacity: 0.85;
 }
 
-/* ---------- 双栏布局 ---------- */
+/* ---------- 双栏布局 ----------
+   DOM 中主内容在前、侧栏在后（语义与键盘顺序优先）；
+   视觉顺序由 order 控制：移动端主内容在上，桌面端侧栏在左。 */
 .two-column-layout {
-  max-width: 1280px;
+  max-width: var(--page-max-width);
   margin: calc(var(--nav-height) + 16px) auto 30px auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--content-gap);
   padding: 0 12px;
   position: relative;
 }
@@ -683,17 +682,16 @@
   .works-list,
   .articles-list {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 26px;
   }
   .list-item { padding: 22px; }
   .list-item-title { font-size: 1.3rem; }
-  .two-column-layout { padding: 0 16px; gap: 26px; }
+  .two-column-layout { padding: 0 16px; }
   .tag-interest { padding: 5px 16px; }
   .landing-hero { padding: 40px 0 32px; }
   .landing-hero h1 { font-size: clamp(2.4rem, 5.5vw, 3.6rem); }
 }
 
-/* 平板 (≥ 768px) */
+/* 平板 (≥ 768px) — 桌面形态分界 */
 @media (min-width: 768px) {
   .container {
     margin: calc(var(--nav-height) + 20px) auto 40px auto;
@@ -701,7 +699,6 @@
   .works-list,
   .articles-list {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 30px;
   }
   .list-item { padding: 26px; }
   .list-item-title { font-size: 1.4rem; }
@@ -715,14 +712,13 @@
   .list-item-meta { order: 2; }
   .two-column-layout {
     flex-direction: row;
-    gap: 30px;
     padding: 0 20px;
     margin: calc(var(--nav-height) + 20px) auto 40px auto;
   }
   .sidebar-profile {
     flex: 1.2;
-    min-width: 240px;
-    max-width: 280px;
+    min-width: calc(var(--sidebar-width) - 20px);
+    max-width: calc(var(--sidebar-width) + 20px);
     position: sticky;
     top: calc(var(--nav-height) + 20px);
     height: fit-content;
@@ -747,13 +743,12 @@
   .works-list,
   .articles-list {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 32px;
   }
   .list-item { padding: 28px; }
   .list-item-title { font-size: 1.45rem; }
   .list-item:hover { transform: translateY(-6px); }
-  .two-column-layout { gap: 32px; padding: 0 24px; }
-  .sidebar-profile { min-width: 260px; max-width: 320px; }
+  .two-column-layout { padding: 0 24px; }
+  .sidebar-profile { min-width: var(--sidebar-width); max-width: calc(var(--sidebar-width) + 60px); }
   .profile-card { margin-bottom: 28px; }
   .landing-hero {
     padding: 64px 0 40px;
@@ -771,7 +766,5 @@
 
 /* 超大屏 (≥ 1280px) */
 @media (min-width: 1280px) {
-  .two-column-layout { padding: 0 32px; gap: 40px; }
-  .works-list,
-  .articles-list { gap: 36px; }
+  .two-column-layout { padding: 0 32px; }
 }

@@ -59,8 +59,6 @@
      文字场景改用本令牌（= accent-dark 5.51:1）；装饰性边框/渐变仍用 accent-light */
   --accent-hover: #984a52;
   --accent-rgb: 171, 79, 87;
-  --accent-light-rgb: 205, 129, 137;
-  --accent-dark-rgb: 152, 74, 82;
   --border-color: #e4e1da;
   --border-light: #edebe5;
   --shadow-color: rgba(35, 35, 31, 0.06);
@@ -112,7 +110,7 @@
   /* ---------- 行高 ---------- */
   --line-height-base: 1.65;
   --line-height-heading: 1.25;
-  --paragraph-margin: 0 0 1.2em 0;
+  --paragraph-margin: 0 0 1em 0;
   --reading-width: 42rem;
 
   /* ---------- 间距 ---------- */
@@ -173,21 +171,26 @@
                           opacity var(--transition-normal),
                           transform var(--transition-normal);
 
-  /* ---------- 布局 ---------- */
+  /* ---------- 布局 ----------
+     全站共享一套宽度与间距基线，页面级宽度只允许派生自这些令牌：
+     --page-max-width  常规内容页（关于/列表/友链/时间线/统计/文章）的统一上限
+     --wide-max-width  宽屏例外（画廊）
+     --sidebar-width   两栏布局的侧栏基准宽度
+     --content-gap     栏间距 / 网格间距，随断点在下方逐级放大 */
   --nav-height: 60px;
   --nav-height-mobile: 52px;
-  --container-max-width: 1100px;
+  --container-max-width: 1200px;
+  --page-max-width: 1200px;
+  --wide-max-width: 1600px;
+  --sidebar-width: 260px;
   --container-padding: 20px;
   --content-gap: 24px;
 
   /* ---------- Z-index ---------- */
-  --z-back: -1;
-  --z-normal: 1;
   --z-nav: 30;
   --z-modal-overlay: 999;
   --z-modal: 1000;
   --z-animation-paper: 1001;
-  --z-transition: 1000;
   --z-back-to-top: 99;
 }
 
@@ -208,8 +211,6 @@
   /* 暗色下 accent-light 对 #101015 已有 6:1，hover 直接沿用 */
   --accent-hover: #a3d4ff;
   --accent-rgb: 90, 169, 255;
-  --accent-light-rgb: 163, 212, 255;
-  --accent-dark-rgb: 47, 127, 217;
   --border-color: #2c2c37;
   --border-light: #24242e;
   --shadow-color: rgba(0, 0, 0, 0.5);

@@ -2,9 +2,9 @@
 /* 统计仪表板：主指标 → 图表 → 洞察 三段式，遵循主站设计令牌 */
 
 .stats-root {
-    max-width: 1400px;
+    max-width: var(--page-max-width);
     margin: calc(var(--nav-height) + 30px) auto 60px;
-    padding: 0 24px;
+    padding: 0 var(--container-padding);
     animation: fadeIn 0.5s ease;
 }
 

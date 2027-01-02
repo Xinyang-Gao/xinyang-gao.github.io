@@ -3,8 +3,7 @@
    ============================================ */
 
 :root {
-  --article-max-width: 1200px;
-  --sidebar-width: 260px;
+  /* 宽度与侧栏宽度统一继承 variables.css 的 --page-max-width / --sidebar-width */
   --content-padding: clamp(1.5rem, 4vw, 3rem);
   --article-font-size: 1.0625rem;
   --article-line-height: 1.8;
@@ -13,7 +12,7 @@
 
 /* ========== 双栏网格容器 ========== */
 .article-grid {
-  max-width: var(--article-max-width);
+  max-width: var(--page-max-width);
   margin: var(--sidebar-sticky-top) auto 60px;
   padding: 0 var(--container-padding);
   display: grid;
@@ -307,7 +306,7 @@
   padding: 1.8rem;
   box-shadow: var(--shadow-sm);
 }
-.comments-card h3 {
+.comments-card h2 {
   font-size: 1.2rem;
   margin: 0 0 1rem;
   display: flex;
@@ -316,7 +315,7 @@
   color: var(--accent-color);
   border-bottom: none;
 }
-.comments-card h3::after { display: none; }
+.comments-card h2::after { display: none; }
 
 /* ========== 侧边栏卡片 ========== */
 .sidebar-card {
@@ -504,6 +503,10 @@
 .image-modal .close {
   position: absolute;
   top: 20px; right: 30px;
+  background: none;
+  border: 0;
+  padding: 0;
+  line-height: 1;
   color: #fff;
   font-size: 2rem;
   cursor: pointer;

@@ -21,7 +21,7 @@
   --gallery-gap: var(--spacing-md);
   --gallery-gutter: clamp(20px, 4vw, 56px);
   --gallery-radius: var(--radius-lg);
-  --gallery-max-width: 1600px;
+  --gallery-max-width: var(--wide-max-width);
 
   /* 图片上的浮层是「同色相的手挑深色」，不是白字降透明度；
      明暗主题各给一套，避免暗色下浮层被浅色文字带亮。 */

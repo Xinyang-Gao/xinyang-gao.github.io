@@ -723,14 +723,14 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
         <span class="meta-item"><i class="fas fa-calendar-alt"></i> {formatted_date}</span>
         <span class="meta-item"><i class="fas fa-user"></i> {author if author else "高新炀"}</span>
         <span class="meta-item"><i class="fas fa-folder-open"></i> {html.escape(category) if category else "未分类"}</span>
-        <span class="meta-item"><i class="fas fa-file-alt"></i> {word_count}字</span>
+        <span class="meta-item"><i class="fas fa-file-alt"></i> {word_count} 字</span>
         <span class="meta-item"><i class="fas fa-clock"></i> {read_time_str}</span>
     </div>
     '''
     if formatted_last_updated:
         meta_html += f'<div class="article-meta-line article-meta-updated"><span class="meta-item"><i class="fas fa-edit"></i> 更新于 {formatted_last_updated}</span></div>'
 
-    meta_description = description if description else f"{title} - GaoXinYang的文章"
+    meta_description = description if description else f"{title} - 高新炀的小站"
 
     # 生成 TOC HTML
     headings = json.loads(headings_json) if headings_json else []
@@ -763,10 +763,10 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="{meta_description}">
-    <meta name="author" content="{author if author else 'GaoXinYang'}">
+    <meta name="author" content="{author if author else '高新炀'}">
     {f'<meta name="keywords" content="{", ".join(tags) if tags else ""}">' if tags else ''}
     {robots_meta}
-    <title>{title} - 高新炀的小站</title>
+    <title>{title} · 高新炀的小站</title>
     {seo_block}
     <noscript><style>#loading-overlay{{display:none!important}}</style></noscript>
     <link rel="stylesheet" href="/css/core.css?v={cache_buster}">
@@ -798,7 +798,7 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
                 </div>
 
                 <div class="comments-card">
-                    <h3>评论</h3>
+                    <h2>评论</h2>
                     <div id="twikoo-comments"></div>
                 </div>
             </article>
@@ -809,7 +809,7 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
                         <i class="fas fa-list-ul"></i>
                         <span>目录</span>
                     </div>
-                    <nav class="toc-nav" id="toc-list-container">
+                    <nav class="toc-nav" id="toc-list-container" aria-label="文章目录">
                         {toc_html}
                     </nav>
                 </div>
@@ -819,14 +819,14 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
                         <i class="fas fa-chart-line"></i>
                         <div>
                             <span class="info-label">阅读量</span>
-                            <span class="info-value" id="vercount_value_page_pv">加载中...</span>
+                            <span class="info-value" id="vercount_value_page_pv">加载中…</span>
                         </div>
                     </div>
                     <div class="info-item">
                         <i class="fas fa-users"></i>
                         <div>
                             <span class="info-label">访客数</span>
-                            <span class="info-value" id="vercount_value_page_uv">加载中...</span>
+                            <span class="info-value" id="vercount_value_page_uv">加载中…</span>
                         </div>
                     </div>
                     {f'<div class="info-item"><i class="fas fa-code-branch"></i><div><span class="info-label">修订次数</span><span class="info-value">{modify_count}</span></div></div>' if modify_count is not None else ''}
@@ -834,8 +834,8 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
             </aside>
         </main>
 
-        <div id="imageModal" class="image-modal">
-            <span class="close">&times;</span>
+        <div id="imageModal" class="image-modal" role="dialog" aria-label="图片预览" aria-modal="true">
+            <button type="button" class="close" aria-label="关闭图片预览">&times;</button>
             <img id="modalImage" src="" alt="">
         </div>
     </div>
@@ -843,7 +843,7 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
     <div id="footer-placeholder"></div>
 
     <script>window.ARTICLE_HEADINGS = {headings_json};</script>
-    <script src="https://vercount.one/js" defer></script>
+    <script src="/js/vendor/vercount.min.js" defer></script>
     <script src="/js/entry/main.js?v={cache_buster}" type="module"></script>
     <script src="/js/pages/article.js?v={cache_buster}" type="module"></script>
 {katex_block}

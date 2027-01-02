@@ -513,7 +513,7 @@ export class SearchController {
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => a.name.localeCompare(b.name, 'zh'));
 
-    this.tagsContainer.innerHTML = `<span class="filter-label">按标签筛选:</span>`;
+    this.tagsContainer.innerHTML = `<span class="filter-label">按标签筛选：</span>`;
 
     const maxCount = Math.max(...tags.map((t) => t.count), 1);
 

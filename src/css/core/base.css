@@ -131,7 +131,9 @@ h1 {
   font-weight: 700;
 }
 
-h2 {
+/* 页面主标题：语义用 h1（每页唯一），视觉沿用 h2 的带强调线下划线样式，
+   保证文档大纲完整的同时不改变既有观感 */
+h2, h1.page-title {
   font-size: var(--font-size-h2);
   display: inline-block;
   padding-bottom: 0.35em;
@@ -139,8 +141,13 @@ h2 {
   border-bottom: 2px solid var(--border-color);
   position: relative;
 }
+h1.page-title {
+  text-align: left;
+  margin-top: 0.4em;
+  font-weight: 600;
+}
 /* 强调色短下划线，替代整条粗线 */
-h2::after {
+h2::after, h1.page-title::after {
   content: '';
   position: absolute;
   left: 0;
@@ -151,7 +158,7 @@ h2::after {
   border-radius: var(--radius-full);
   transition: width var(--transition-normal);
 }
-h2:hover::after {
+h2:hover::after, h1.page-title:hover::after {
   width: 100%;
 }
 
@@ -159,7 +166,7 @@ h3 { font-size: var(--font-size-h3); }
 h4 { font-size: var(--font-size-h4); }
 
 p {
-  margin-bottom: 1em;
+  margin: var(--paragraph-margin);
   font-size: var(--font-size-base);
   line-height: 1.7;
   color: var(--text-color);
@@ -258,11 +265,10 @@ a:hover::after { width: 100%; }
 :focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18);
-  border-radius: 6px;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
 }
 
-/* ---------- 减少动画偏好 ---------- */
 /* ---------- 全面屏：避开刘海 / Home 指示条 ----------
    env(safe-area-inset-*) 在非全面屏设备上解析为 0，可无条件使用。
    需要 viewport meta 含 viewport-fit=cover 才生效（见 base.html）。 */
@@ -295,8 +301,8 @@ a:hover::after { width: 100%; }
 
 /* ---------- 大屏排版增强 ---------- */
 @media (min-width: 768px) {
-  h1 { margin-top: 0.5em; margin-bottom: 1.2em; }
-  h2 { padding-bottom: 0.4em; margin-bottom: 1.2em; }
+  h1:not(.page-title) { margin-top: 0.5em; margin-bottom: 1.2em; }
+  h2, h1.page-title { padding-bottom: 0.4em; margin-bottom: 1.2em; }
   blockquote { padding: 1.2em 1.6em; margin: 1.8em 0; }
   pre { padding: 1em; }
 }
