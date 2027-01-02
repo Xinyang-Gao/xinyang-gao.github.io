@@ -6,6 +6,7 @@ import type { PageManager } from '/js/core/page-manager.js';
 import { closeCurrentModal } from '/js/core/modal-base.js';
 import { initNavbar, refreshNavbarTitle, initNavigation } from '/js/ui/navbar-manager.js';
 import type { NavbarManager } from '/js/ui/navbar-manager.js';
+import { cleanupElementEntrance, stageElementEntrance } from '/js/ui/page-entrance.js';
 
 // 保持对外的兼容 API：导航栏相关工具函数实际定义在 navbar-manager。
 // 通过 re-export 保证旧引用路径继续可用，同时打破 router 与 navbar-manager 循环依赖。
@@ -434,7 +435,14 @@ function replaceContentWithTransition(mainHtml: string, afterSwap?: () => void):
     return Promise.resolve(true);
   }
 
-  const transition = document.startViewTransition(update);
+  /**
+   * 快照捕获前把关键视觉块拆成独立快照层：每个块按文档顺序错峰进场
+   * （PPT 式切换）。必须在回调内同步做 —— 回调一返回浏览器就拍新快照。
+   */
+  const transition = document.startViewTransition(() => {
+    update();
+    stageElementEntrance();
+  });
 
   /**
    * 转场被跳过时（典型场景：上一次转场还没结束就又点了别的链接），
@@ -442,13 +450,21 @@ function replaceContentWithTransition(mainHtml: string, afterSwap?: () => void):
    * 只处理 finished 的话，另外两个会变成 unhandled rejection，控制台刷
    * "Transition was skipped. New ViewTransition started"。这里一并吞掉 ——
    * 那一刻 DOM 其实已经换好了，跳过动画不影响结果。
+   * settle 后都要摘除快照层命名：残留的名字会让下一次转场把旧元素
+   * 拆成独立层，交叉淡化露馅。
    */
   transition.ready.catch(() => {});
   transition.updateCallbackDone.catch(() => {});
 
   return transition.finished.then(
-    () => true,
-    () => true,
+    () => {
+      cleanupElementEntrance();
+      return true;
+    },
+    () => {
+      cleanupElementEntrance();
+      return true;
+    },
   );
 }
 

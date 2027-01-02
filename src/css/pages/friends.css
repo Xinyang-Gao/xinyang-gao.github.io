@@ -487,8 +487,8 @@ code {
     }
 }
 
-/* --- 手机横屏 / 小平板 (≤ 768px) --- */
-@media (max-width: 768px) {
+/* --- 手机横屏 / 小平板 (≤ 767px) --- */
+@media (max-width: 767px) {
     .friends-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 20px;

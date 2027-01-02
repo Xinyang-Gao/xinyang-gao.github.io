@@ -151,8 +151,16 @@
 .article-body h3:hover .anchor,
 .article-body h4:hover .anchor { opacity: 1; }
 
+/* 统一正文可读行宽：段落、标题、列表、引用左侧对齐，宽屏下右缘不参差；
+   代码块与表格允许占满卡片宽度，长内容继续靠自身 overflow-x 滚动 */
+.article-body > * { max-width: var(--reading-width); }
+.article-body > .code-block-wrapper,
+.article-body > pre,
+.article-body > table,
+.article-body > img { max-width: 100%; }
+
 /* 段落与文本 */
-.article-body p { margin-bottom: 1.2em; max-width: var(--reading-width); }
+.article-body p { margin-bottom: 1.2em; }
 .article-body strong { font-weight: 600; color: var(--accent-color); }
 .article-body a { 
   color: var(--accent-color); 
@@ -524,7 +532,16 @@
 }
 .article-sidebar-overlay.open { opacity: 1; visibility: visible; }
 
-@media (max-width: 768px) {
+/* 平板双栏：收窄目录侧栏、缩小栏距，把宽度让给正文 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .article-grid {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 1.5rem;
+  }
+  .article-sidebar { gap: 1rem; }
+}
+
+@media (max-width: 767px) {
   :root {
     --content-padding: 1.5rem;
     --article-font-size: var(--font-size-base);

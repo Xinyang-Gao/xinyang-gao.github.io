@@ -17,6 +17,7 @@ import {
 } from '/js/router/router.js';
 import { initButtons, refreshButtonsOnNavigation } from '/js/ui/button-manager.js';
 import { ensureGround } from '/js/ui/ground.js';
+import { armFirstLoadEntrance, playFirstLoadEntrance } from '/js/ui/page-entrance.js';
 import type { NavbarManager } from '/js/ui/navbar-manager.js';
 
 /** 覆盖层模块与首屏并行预取，finalize 时直接 await，不额外等一轮网络 */
@@ -175,11 +176,16 @@ export class AppInitializer {
     const overlayManager = new LoadingOverlayManager();
     await overlayManager.show();
 
+    // 覆盖层还盖着时先布场：关键视觉块藏好并记下错峰延迟，
+    // 揭幕（覆盖层淡出）后按序进场 —— PPT 式首屏揭幕
+    armFirstLoadEntrance();
+
     // 覆盖层有 0.8s 淡出：等它彻底不可见，再让导航栏入场并勾边 LOGO
     await this.waitOverlayFullyHidden();
     if (this.navbarInstance && typeof this.navbarInstance.playEntranceAnimation === 'function') {
       this.navbarInstance.playEntranceAnimation();
     }
+    playFirstLoadEntrance();
 
     // 导航栏 LOGO 不再单独勾边登场：由欢迎遮罩或首页标题的交接动画落位
     document.body.setAttribute('data-loaded', 'true');

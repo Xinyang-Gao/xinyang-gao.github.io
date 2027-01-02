@@ -153,7 +153,7 @@ function shouldShowTocButton(): boolean {
     document.querySelector('.article-page-container') || document.getElementById('articleBody')
   );
   if (!isArticlePage) return false;
-  return window.innerWidth <= CONFIG.BREAKPOINTS.MOBILE;
+  return window.innerWidth < CONFIG.BREAKPOINTS.MOBILE;
 }
 
 /**

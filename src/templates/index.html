@@ -58,7 +58,7 @@
       <!-- 第一屏：天空。四层主次自上而下逐级放大再收束：
            ① 眉标 / 问候（最弱）→ ② 站名（主角）→ ③ 一句简介
            → ④ 时间 · 日期 · 天气（等宽刻度）。各层随背景做差速视差。 -->
-      <section class="home-sky" aria-label="站点抬头">
+      <section class="home-sky" data-ppt aria-label="站点抬头">
         <div class="sky-headline">
           <p class="headline-kicker" data-depth="0.30">
             <span class="kicker-dot" aria-hidden="true"></span>
@@ -97,7 +97,7 @@
       </section>
 
       <!-- 第二屏：半空。统计与标签悬浮在半空中 -->
-      <section class="home-air" id="homeAir" aria-label="站内概览">
+      <section class="home-air" data-ppt id="homeAir" aria-label="站内概览">
         <div class="air-float">
           <div class="air-head">
             <span class="air-index">01</span>
@@ -124,7 +124,7 @@
       </section>
 
       <!-- 第三屏：地面。每日一言悬浮在地面上空（地面本体是全局组件，在其下方） -->
-      <section class="home-ground" aria-label="每日一言">
+      <section class="home-ground" data-ppt aria-label="每日一言">
         <div class="quote-float">
           <blockquote class="inspire-quote">
             <i class="fas fa-quote-left quote-mark" aria-hidden="true"></i>
@@ -142,11 +142,10 @@
   </div>
 
 
-  <div id="pageTransition" class="page-transition"></div>
+  <div id="footer-placeholder"></div>
 
   <script src="/js/vendor/vercount.min.js" defer></script>
   <script src="/js/entry/main.js" type="module"></script>
-  <div id="footer-placeholder"></div>
 </body>
 
 </html>

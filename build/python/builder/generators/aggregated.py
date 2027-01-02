@@ -489,7 +489,7 @@ class AggregatedGenerator(OutputGenerator):
         if tag_counter:
             sorted_tags = sorted(tag_counter.items(), key=lambda x: x[0])
             btns = [f'<button type="button" class="tag-button" data-tag="{escape(tag)}">{escape(tag)} ({cnt})</button>' for tag, cnt in sorted_tags]
-            clear_btn = '<button type="button" class="tag-button" style="margin-left: auto;">清除筛选</button>'
+            clear_btn = '<button type="button" class="tag-button tag-button--clear">清除筛选</button>'
             tags_html = f'''
             <div id="{type_name}s-tags-filter" class="tags-filter">
                 <span class="filter-label">按标签筛选:</span>
@@ -583,17 +583,17 @@ class AggregatedGenerator(OutputGenerator):
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="{escape(desc, quote=True)}"><title>{title} - 高新炀的小站</title>
     {seo_block}
-<link rel="stylesheet" href="/css/core.css"><link rel="stylesheet" href="/css/components/loading-overlay.css"><link rel="stylesheet" href="/css/components/tooltip.css"><link rel="stylesheet" href="/css/pages/friends.css"><link rel="stylesheet" href="/css/components/comments.css">
+<link rel="stylesheet" href="/css/core.css"><noscript><style>#loading-overlay{{display:none!important}}</style></noscript><link rel="stylesheet" href="/css/components/loading-overlay.css"><link rel="stylesheet" href="/css/components/tooltip.css"><link rel="stylesheet" href="/css/pages/friends.css"><link rel="stylesheet" href="/css/components/comments.css">
 <script src="https://kit.fontawesome.com/a3c3c05703.js" crossorigin="anonymous" defer></script></head>
 <body>
 <div id="loading-overlay" role="status" aria-label="页面加载中"><div class="loading-glow"></div><div id="loading-content"><span class="loading-title">GaoXinYang</span></div></div>
 <div id="navbar-placeholder"></div>
 <div id="router-view">
     <div class="two-column-layout">
-        <aside class="sidebar-profile">
+        <aside class="sidebar-profile" data-ppt>
             <div id="site-info-card-container"></div>
         </aside>
-        <main class="main-content-area">
+        <main class="main-content-area" data-ppt>
             <div class="container">
                 <h2>{title}</h2>
                 <p>{desc}</p>
@@ -814,6 +814,7 @@ class AggregatedGenerator(OutputGenerator):
         {seo_head_tags(title="友情链接", description="互联网上志同道合的朋友们，双向奔赴的博客与小站。", path="/friends/")}
         {json_ld_webpage(name="友情链接", description="互联网上志同道合的朋友们，双向奔赴的博客与小站。", path="/friends/")}
         <link rel="stylesheet" href="/css/core.css">
+        <noscript><style>#loading-overlay{{display:none!important}}</style></noscript>
         <link rel="stylesheet" href="/css/components/loading-overlay.css">
         <link rel="stylesheet" href="/css/components/tooltip.css">
         <link rel="stylesheet" href="/css/pages/friends.css">
@@ -825,10 +826,10 @@ class AggregatedGenerator(OutputGenerator):
         <div id="navbar-placeholder"></div>
         <div id="router-view">
             <div class="two-column-layout">
-                <aside class="sidebar-profile">
+                <aside class="sidebar-profile" data-ppt>
                     <div id="site-info-card-container"></div>
                 </aside>
-                <main class="main-content-area">
+                <main class="main-content-area" data-ppt>
                     <div class="container">
                         <h2>我的朋友们</h2><br>
                         <div id="friends-stats-area" class="friends-stats">{count_text}</div>

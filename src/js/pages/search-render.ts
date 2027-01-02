@@ -552,9 +552,8 @@ export class SearchController {
     // 清除筛选按钮
     const clear = document.createElement('button');
     clear.type = 'button';
-    clear.className = 'tag-button';
+    clear.className = 'tag-button tag-button--clear';
     clear.textContent = '清除筛选';
-    clear.style.marginLeft = 'auto';
     clear.addEventListener('click', () => {
       this.selectedTags = [];
       this.applyTagsToButtons();

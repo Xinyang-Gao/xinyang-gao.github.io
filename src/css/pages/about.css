@@ -37,7 +37,7 @@
   background: var(--surface-color-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  box-shadow: none;
+  box-shadow: var(--shadow-md), var(--shadow-offset);
   padding: var(--container-padding);
   margin: 0;
   opacity: 1;
@@ -832,11 +832,13 @@
   margin-bottom: 14px;
 }
 
-@media (min-width: 640px) {
+/* 双列延后到桌面宽屏，避免窄屏下卡片过挤；个人简介通栏作导语，
+   剩余「人格档案 / 兴趣爱好」正好并排，不留孤行卡片 */
+@media (min-width: 1024px) {
   .about-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .about-footer {
+  .bio-card {
     grid-column: 1 / -1;
   }
 }
@@ -1079,7 +1081,7 @@
 /* ============================================================
    12. 响应式
    ============================================================ */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .archive-header { padding: 1.35rem 1.25rem 1.2rem; }
   .life-meter { padding: 1.05rem 1.15rem; }
 
@@ -1166,7 +1168,7 @@
   .milestone-badge { width: 32px; height: 32px; font-size: var(--font-size-tag); }
   .milestone-note-text { font-size: var(--font-size-xs); max-width: 110px; }
 
-  .skill-tree { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.55rem; }
+  .skill-tree { gap: 0.55rem; }
   .skill-ring { width: 60px; height: 60px; }
   .skill-ring-icon > i,
   .skill-ring-icon > svg,

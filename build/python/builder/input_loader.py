@@ -768,6 +768,7 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
     {robots_meta}
     <title>{title} - 高新炀的小站</title>
     {seo_block}
+    <noscript><style>#loading-overlay{{display:none!important}}</style></noscript>
     <link rel="stylesheet" href="/css/core.css?v={cache_buster}">
     <link rel="stylesheet" href="/css/components/loading-overlay.css?v={cache_buster}">
     <link rel="stylesheet" href="/css/components/tooltip.css?v={cache_buster}">
@@ -785,7 +786,7 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
         </div>
 
         <main class="article-grid">
-            <article class="article-main">
+            <article class="article-main" data-ppt>
                 <div class="article-card">
                     <h1 class="article-title">{title}</h1>
                     {f'<p class="article-subtitle">{description}</p>' if description else ''}
@@ -802,7 +803,7 @@ def _create_html_page(title, date, content_html, headings_json, description, tag
                 </div>
             </article>
 
-            <aside class="article-sidebar">
+            <aside class="article-sidebar" data-ppt>
                 <div class="sidebar-card toc-card">
                     <div class="toc-header">
                         <i class="fas fa-list-ul"></i>

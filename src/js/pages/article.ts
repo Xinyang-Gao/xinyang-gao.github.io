@@ -470,7 +470,7 @@ export class ArticlePageManager extends PageBase {
   // ---------- 移动端侧边栏 ----------
   private initMobileSidebar(): void {
     const checkMobile = (): void => {
-      const isMobile = window.innerWidth <= CONFIG.BREAKPOINTS.MOBILE;
+      const isMobile = window.innerWidth < CONFIG.BREAKPOINTS.MOBILE;
       const floating = document.querySelector<HTMLElement>('.floating-buttons');
       if (floating) floating.style.display = isMobile ? 'flex' : 'none';
       if (this.tocScrollWrapper) {
